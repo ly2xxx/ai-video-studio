@@ -77,7 +77,8 @@ browser → frontend (Nginx) → api (stateless) → Postgres + pgvector   runs,
 - **Tests**: pytest and Vitest, deterministic and offline: no network, keys, AWS, Docker, or real sleeping (inject a clock).
   Use the mock gateways and SQLite; never patch `studio` internals. Tests that need real Postgres are marked
   `@pytest.mark.postgres`, use `STUDIO_TEST_POSTGRES_URL`, skip without it and run in `ci.yml`. Test behaviour and
-  failure paths, not getters.
+  failure paths, not getters. Files are `tests/<package>/test_<module>.py`; every test folder has an `__init__.py`, and
+  valid objects come from `tests/builders.py`.
 - **Quality gates**: `ruff check .`, `ruff format --check .` and `mypy` (strict for `src/studio`) pass with no blanket ignores.
   Functions stay short, names say what they mean, comments say why. No dead code, no unused options, no `# type: ignore`
   without its code and a reason.
