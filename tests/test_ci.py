@@ -29,3 +29,14 @@ def test_ci_has_a_real_postgres_and_a_real_redis() -> None:
     """Without their addresses the tests that need them are skipped, and nobody would notice."""
     assert {"image: pgvector/pgvector:pg16", "image: redis:7-alpine"} <= set(re.findall(r"image: \S+", CI))
     assert {"STUDIO_TEST_POSTGRES_URL", "STUDIO_TEST_REDIS_URL"} <= set(re.findall(r"STUDIO_TEST_\w+", CI))
+
+
+def test_ci_makes_a_film_in_the_containers() -> None:
+    """In this order: what is written, the parts together, and a film from them."""
+    config, up = (
+        "docker compose --profile litellm --profile observability config --quiet",
+        "docker compose up --build --wait",
+    )
+    places = [CI.find(f"- run: {step}") for step in (config, up, "scripts/smoke.sh")]
+    assert -1 not in places
+    assert places == sorted(places)

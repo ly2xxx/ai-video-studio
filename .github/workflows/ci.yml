@@ -1,6 +1,6 @@
 name: CI
 
-# The checks every change passes. They need no key, no account and no network service.
+# The checks every change passes. They need no key, no account and no service on the network.
 
 on:
   pull_request:
@@ -73,3 +73,17 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run types && git diff --exit-code -- frontend/src/api/schema.ts
+
+  # The images, all the parts together, and one film through the front door.
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose --profile litellm --profile observability config --quiet
+      - run: docker compose up --build --wait --wait-timeout 300
+      - run: scripts/smoke.sh
+      - if: failure()
+        run: docker compose ps --all && docker compose logs --no-color --tail 200

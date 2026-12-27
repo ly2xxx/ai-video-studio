@@ -46,3 +46,24 @@ Deviations:
 - The settings that the plan guesses have their real names: the worker's health port is 8081 with `/readyz`, and only `STUDIO_EMBEDDING_PROFILE` chooses a model, because the others are chosen for each film.
 - `tests/test_compose.py` checks what a person could change by mistake and nobody would notice: ports, restarts, and the proxy's retries. That the file works is proved by starting it, in CI.
 - Without `num_retries: 0`, LiteLLM asked a stand-in for a provider three times for one clip. With it, once.
+
+## Phase 4: A film in CI, README and Makefile
+
+Status: done
+
+Files: the six targets of the plan.
+
+Built: CI's job `stack`, the smoke test, the README and the Makefile.
+
+Verify: `python -m pytest tests/test_ci.py tests/test_readme.py -v` → 7 passed in 0.03s
+
+Deviations:
+- `scripts/smoke.sh` needs no token when the studio has none, as after a plain `docker compose up`.
+- `make down` keeps the films. In the plan it would have deleted them.
+- `make check` runs all that CI runs without containers, the evals and the build of the page, too.
+- The README links to the books and the code of each piece, not to the files of the pipeline. `help` is made from the comments in the Makefile.
+- The tests have other names than in the plan.
+
+## Review fixes
+
+The code was reviewed before this build, with `code-review`. It found six faults, and all are fixed here: any website could start films in a studio without a token; LiteLLM's proxy could order, and pay, a clip three times; the database, the queue and the storage stayed down after a restart of the computer; Nginx kept the API's old address for ever; the model for clips had been retired by its provider; the README had links to nowhere. While checking the last model, the one for scripts turned out to be retired, too.
