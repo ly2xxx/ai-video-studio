@@ -8,6 +8,8 @@ from studio.domain import (
     ApprovalDecision,
     ApprovalGrant,
     CharacterSpec,
+    CompensationKind,
+    CompensationTask,
     EvidenceRef,
     FilmRun,
     FilmScript,
@@ -139,3 +141,15 @@ def make_grant(**fields: Any) -> ApprovalGrant:
         "decided_at": NOW,
     }
     return ApprovalGrant(**defaults | fields)
+
+
+def make_compensation(**fields: Any) -> CompensationTask:
+    defaults = {
+        "id": "task-1",
+        "run_id": RUN_ID,
+        "kind": CompensationKind.DELETE_OBJECTS,
+        "object_keys": ("tmp/r/a.mp4",),
+        "reason": "the run was cancelled",
+        "created_at": NOW,
+    }
+    return CompensationTask(**defaults | fields)

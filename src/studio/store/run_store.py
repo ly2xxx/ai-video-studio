@@ -10,11 +10,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from studio.domain import (
     ApprovalGrant,
     AuditEvent,
+    CompensationTask,
     DomainModel,
     FilmRun,
     FilmScript,
     ModelUsage,
     PolicyDecision,
+    RenderJob,
+    RenderResult,
     RunStatus,
     StateChange,
     Text,
@@ -29,7 +32,10 @@ from studio.store.tables import (
     AuditEventRow,
     Base,
     Body,
+    CompensationTaskRow,
     PolicyDecisionRow,
+    RenderJobRow,
+    RenderResultRow,
     RunRow,
     ScriptRow,
 )
@@ -47,6 +53,12 @@ class RecordNotFound(LookupError):
 
 class AlreadyRecorded(ValueError):
     """The same script version, approval, job or result was saved before: somebody else was faster."""
+
+
+class StaleJob(RuntimeError):
+    def __init__(self, job_id: str) -> None:
+        super().__init__(f"job {job_id} has changed since it was read")
+        self.job_id = job_id
 
 
 class Step(DomainModel):
@@ -133,6 +145,68 @@ class RunStore:
         query = select(rows.body).where(rows.run_id == run_id).order_by(rows.script_version.desc()).limit(1)
         return next(iter(self._read(query, ApprovalGrant)), None)
 
+    # Renders
+
+    def add_jobs(self, run_id: str, jobs: Sequence[RenderJob], step: Step) -> None:
+        """All of a script's jobs at once, so that a crash never leaves half a film."""
+        with self._locked(run_id) as (session, _):
+            keys = select(RenderJobRow.idempotency_key).where(
+                RenderJobRow.idempotency_key.in_([job.idempotency_key for job in jobs])
+            )
+            if session.scalars(keys).first() is not None:
+                raise AlreadyRecorded(f"run {run_id} already has a job with one of these idempotency keys")
+            session.add_all(_job_row(job) for job in jobs)
+            changes = [_recorded(f"render_jobs.{job.scene_id}", job) for job in jobs]
+            self._append(session, run_id, step, changes)
+
+    def get_job(self, job_id: str) -> RenderJob:
+        return self._read_one(select(RenderJobRow.body).where(RenderJobRow.id == job_id), RenderJob, f"job {job_id}")
+
+    def list_jobs(self, run_id: str) -> tuple[RenderJob, ...]:
+        """In the order of the scenes; for one scene, in the order they were made."""
+        jobs = self._read(select(RenderJobRow.body).where(RenderJobRow.run_id == run_id), RenderJob)
+        return tuple(sorted(jobs, key=lambda job: (job.scene_id, job.script_version)))
+
+    def update_job(self, job: RenderJob, step: Step) -> RenderJob:
+        """Save a changed job. It must have the revision it was read with, so that two workers can't undo each other."""
+        with self._locked(job.run_id) as (session, _):
+            row = _find(session, RenderJobRow, job.id, f"job {job.id}")
+            if row.revision != job.revision:
+                raise StaleJob(job.id)
+            before = RenderJob.model_validate(row.body)
+            saved = evolve(job, revision=job.revision + 1, updated_at=self._clock())
+            row.status, row.revision, row.body = saved.status, saved.revision, _body(saved)
+            self._append(session, job.run_id, step, state_changes(before, saved, f"render_jobs.{job.scene_id}."))
+        return saved
+
+    def add_result(self, result: RenderResult, step: Step) -> None:
+        with self._locked(result.run_id) as (session, _):
+            _refuse_second(session, RenderResultRow, result.job_id)
+            session.add(RenderResultRow(job_id=result.job_id, run_id=result.run_id, body=_body(result)))
+            self._append(session, result.run_id, step, (_recorded(f"render_results.{result.scene_id}", result),))
+
+    def list_results(self, run_id: str) -> tuple[RenderResult, ...]:
+        results = self._read(select(RenderResultRow.body).where(RenderResultRow.run_id == run_id), RenderResult)
+        return tuple(sorted(results, key=lambda result: (result.scene_id, result.created_at)))
+
+    # Compensation
+
+    def add_compensation(self, task: CompensationTask, step: Step) -> None:
+        with self._locked(task.run_id) as (session, _):
+            session.add(CompensationTaskRow(id=task.id, run_id=task.run_id, status=task.status, body=_body(task)))
+            self._append(session, task.run_id, step, (_recorded(f"compensation_tasks.{task.id}", task),))
+
+    def update_compensation(self, task: CompensationTask, step: Step) -> None:
+        with self._locked(task.run_id) as (session, _):
+            row = _find(session, CompensationTaskRow, task.id, f"compensation task {task.id}")
+            before = CompensationTask.model_validate(row.body)
+            row.status, row.body = task.status, _body(task)
+            self._append(session, task.run_id, step, state_changes(before, task, f"compensation_tasks.{task.id}."))
+
+    def list_compensations(self, run_id: str) -> tuple[CompensationTask, ...]:
+        rows = CompensationTaskRow
+        return self._read(select(rows.body).where(rows.run_id == run_id).order_by(rows.id), CompensationTask)
+
     # Audit
 
     def record_event(self, run_id: str, step: Step) -> None:
@@ -191,6 +265,24 @@ def _read_run(session: Session, run_id: str, *, lock: bool = False) -> FilmRun:
 def _write_run(session: Session, run: FilmRun) -> None:
     row = session.get_one(RunRow, run.id)
     row.status, row.body = run.status, _body(run)
+
+
+def _find[Row: Base](session: Session, row: type[Row], key: str, what: str) -> Row:
+    if (found := session.get(row, key)) is None:
+        raise RecordNotFound(f"there is no {what}")
+    return found
+
+
+def _job_row(job: RenderJob) -> RenderJobRow:
+    return RenderJobRow(
+        id=job.id,
+        run_id=job.run_id,
+        scene_id=job.scene_id,
+        idempotency_key=job.idempotency_key,
+        status=job.status,
+        revision=job.revision,
+        body=_body(job),
+    )
 
 
 def _refuse_second(session: Session, row: type[Base], key: object) -> None:

@@ -24,3 +24,12 @@
   - `save_script` records the change of `script_version`; the script itself is in `scripts`, so the event doesn't repeat it.
   - `latest_approval` is the one of the highest script version, because a version is decided once.
   - The writes are proven by one table of writes instead of one test each: each appends one event, and each leaves every table as it was when its event can't be saved.
+
+## Phase 3: Jobs, results, compensation and events
+
+- **Status**: done.
+- **Files**: `src/studio/store/run_store.py`, `tests/builders.py`, `tests/store/test_run_store.py`.
+- **Built**: render jobs that are saved together and refuse a stale copy, one result for each job, and compensation tasks.
+- **Verify**: `python -m pytest tests/store/test_run_store.py -v`: 30 passed, 31 skipped without Postgres; 61 passed with Postgres 16. `ruff check .`, `ruff format --check .`, `mypy`: clean.
+- **Also checked**: without the lock on the run's row, the test with 8 threads fails on Postgres, so it does prove that writers take turns.
+- **Deviations**: lists are tuples, and refusals say what is missing, as in phase 2.

@@ -10,18 +10,24 @@ from sqlalchemy import Engine, event, text
 
 from studio.domain import (
     ApprovalDecision,
+    CompensationStatus,
     InvalidTransition,
+    JobStatus,
     ModelUsage,
     RunStatus,
+    evolve,
 )
 from studio.store import make_session_factory
-from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, RunStore, Step
+from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, RunStore, StaleJob, Step
 from studio.store.tables import AuditEventRow
 from tests.builders import (
     NOW,
     RUN_ID,
+    make_compensation,
     make_decision,
     make_grant,
+    make_job,
+    make_result,
     make_run,
     make_script,
 )
@@ -140,6 +146,62 @@ def test_a_script_version_is_decided_once(store: RunStore) -> None:
         store.record_approval(make_grant(decision=ApprovalDecision.REJECTED, reason="on second thought"), STEP)
 
 
+# Renders
+
+
+def test_jobs_are_saved_together_or_not_at_all(store: RunStore) -> None:
+    store.add_jobs(RUN_ID, [make_job()], STEP)
+    other = make_job(id="job-2", scene_id="s02", idempotency_key="b" * 64)
+    with pytest.raises(AlreadyRecorded):
+        store.add_jobs(RUN_ID, [other, make_job(id="job-3")], STEP)
+    assert store.list_jobs(RUN_ID) == (make_job(),)
+
+
+def test_a_changed_job_tells_what_changed(store: RunStore) -> None:
+    store.add_jobs(RUN_ID, [make_job()], STEP)
+    saved = store.update_job(evolve(make_job(), status=JobStatus.SUBMITTED, provider_job_id="p1"), STEP)
+    assert store.get_job("job-1") == saved
+    assert (saved.revision, saved.updated_at) == (2, LATER)
+    assert last_changes(store) == {
+        "render_jobs.s01.status": ("pending", "submitted"),
+        "render_jobs.s01.provider_job_id": (None, "p1"),
+    }
+
+
+def test_the_slower_of_two_workers_is_refused(store: RunStore) -> None:
+    store.add_jobs(RUN_ID, [make_job()], STEP)
+    read_by_both = store.get_job("job-1")
+    store.update_job(evolve(read_by_both, status=JobStatus.SUBMITTED), STEP)
+    with pytest.raises(StaleJob):
+        store.update_job(evolve(read_by_both, status=JobStatus.CANCELLED), STEP)
+    assert store.get_job("job-1").status is JobStatus.SUBMITTED
+
+
+def test_a_missing_job_is_not_found(store: RunStore) -> None:
+    with pytest.raises(RecordNotFound, match="job nobody"):
+        store.get_job("nobody")
+    with pytest.raises(RecordNotFound, match="job job-1"):
+        store.update_job(make_job(), STEP)
+
+
+def test_a_job_has_one_result(store: RunStore) -> None:
+    store.add_jobs(RUN_ID, [make_job()], STEP)
+    store.add_result(make_result(), STEP)
+    with pytest.raises(AlreadyRecorded):
+        store.add_result(make_result(cost_usd=Decimal(9)), STEP)
+    assert store.list_results(RUN_ID) == (make_result(),)
+
+
+def test_a_compensation_is_ticked_off(store: RunStore) -> None:
+    store.add_compensation(make_compensation(), STEP)
+    done = evolve(make_compensation(), status=CompensationStatus.DONE, completed_at=LATER)
+    store.update_compensation(done, STEP)
+    assert store.list_compensations(RUN_ID) == (done,)
+    assert last_changes(store)["compensation_tasks.task-1.status"] == ("pending", "done")
+    with pytest.raises(RecordNotFound, match="compensation task other"):
+        store.update_compensation(evolve(done, id="other"), STEP)
+
+
 # Audit
 
 
@@ -157,6 +219,8 @@ WRITES: dict[str, Callable[[RunStore], object]] = {
     "save_script": lambda store: store.save_script(RUN_ID, make_script(), STEP),
     "record_policy": lambda store: store.record_policy(RUN_ID, 1, make_decision(), STEP),
     "record_approval": lambda store: store.record_approval(make_grant(), STEP),
+    "add_jobs": lambda store: store.add_jobs(RUN_ID, [make_job()], STEP),
+    "add_compensation": lambda store: store.add_compensation(make_compensation(), STEP),
 }
 
 
@@ -190,7 +254,7 @@ def test_a_change_without_its_event_is_undone(
 
 
 def snapshot(engine: Engine) -> dict[str, list[str]]:
-    tables = ("runs", "scripts", "policy_decisions", "approvals", "audit_events")
+    tables = ("runs", "scripts", "policy_decisions", "approvals", "render_jobs", "compensation_tasks", "audit_events")
     with engine.connect() as connection:
         return {
             table: [str(row) for row in connection.execute(text(f"SELECT * FROM {table}"))]  # noqa: S608
