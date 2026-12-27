@@ -1,0 +1,327 @@
+{
+  "film": "009-pay-for-the-snail-once",
+  "title": "Pay for the Snail Once",
+  "logline": "A number blows off a bridge, and the studio learns how to ask twice and pay once.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "The house down the road",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "A snail in the rain needs a big camera, a big lamp and a lot of rain. The studio has none of these. So it sends each scene to a film house down the road.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "他们连雨都有。",
+              "gloss": "They even have rain."
+            }
+          ],
+          "shot": "The film maker stands beside a big film camera and a lamp in the film house; a snail sits on a low table in front of the lens.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "camera",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "Pip hands in a ticket. It says what to film, how many seconds, and how wide. The house doesn't hand back a film. It hands back a number, because good rain takes time.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "只有一个号码？",
+              "gloss": "Only a number?"
+            }
+          ],
+          "shot": "Outside the film house, the little runner holds a round yellow token with a number; the ticket lies on the sill of the wide window.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "Is it ready?",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "From then on Pip only asks. There are three answers: still filming, ready, or it went wrong, and why. Pip doesn't stand there and wait. There are other scenes to carry.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "好了没有？",
+              "gloss": "Is it ready?"
+            }
+          ],
+          "shot": "Three round lights over the window of the film house: yellow, green and red. The little runner looks up at them with the token in the hand.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "When it is ready, Pip brings the reel home. A reel that breaks on the way goes into the basket at once. In the studio a scene is there, or it isn't. Nobody gets half a snail.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "半只蜗牛不算。",
+              "gloss": "Half a snail doesn't count."
+            }
+          ],
+          "shot": "The little runner holds up a whole reel; the director points at the red basket with torn film in it.",
+          "characters": [
+            "pip",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "reel",
+              "form": "usual"
+            },
+            {
+              "id": "basket",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "The number that flew away",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "On a windy Tuesday the number flew off the bridge. Was the house filming already? It might be. It might not. A new order could mean two snails, and two bills.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "我的号码！",
+              "gloss": "My number!"
+            }
+          ],
+          "shot": "The little runner on a bridge throws up its arms; the yellow token flies away over the water.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "So Pip goes back with the very same ticket. Every ticket has a long name in its corner, made from the film, the scene and the words. The same scene always has the same name.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "同一张票，同一个名字。",
+              "gloss": "Same ticket, same name."
+            }
+          ],
+          "shot": "The gatekeeper points at a big ticket on the wall; a coloured stripe in its corner is its name. The little runner holds the same ticket, small.",
+          "characters": [
+            "bo",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "A good house looks in its book. This name is here already: the same snail, the same number, one bill. Asking again was free. That is the best thing a name can do.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "一只蜗牛，一张账单。",
+              "gloss": "One snail, one bill."
+            }
+          ],
+          "shot": "The film maker stands behind an open ledger on a table; the ticket and the yellow token lie beside it.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p4",
+          "narration": "Not every house keeps such a book. So Mara has one of her own. The moment a number arrives, she writes it down, before anybody takes another step.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "先写，再走。",
+              "gloss": "First write, then walk."
+            }
+          ],
+          "shot": "The director holds the token over her open ledger; the little runner waits on one side with a hand on the hip.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Any house will do",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "Some houses sell only four, six or eight seconds. A scene of five costs six. Bo reckons with six before anybody says yes, so the bill is never a surprise.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "五秒，付六秒。",
+              "gloss": "Five seconds, pay for six."
+            }
+          ],
+          "shot": "Three strips of film, short, middle and long, hang on the wall; the gatekeeper points at the middle one.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "board",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "Sometimes a house says no to a scene. Pip doesn't ask again, because a no stays a no. The words go back to Mara, who writes them differently or picks another house.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "那我换个说法。",
+              "gloss": "Then I'll say it differently."
+            }
+          ],
+          "shot": "The director looks at a ticket with a red cross, a hand at the chin; a crumpled scrap lies on the table.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "For practice there is a house made of cardboard. It has the same window and gives the same numbers. It can be busy, or lose an answer, whenever somebody wants to see what happens then.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "纸板也会忙？",
+              "gloss": "Can cardboard be busy?"
+            }
+          ],
+          "shot": "On the workbench stands a little cardboard house with the same sign and window; the film maker bends his head over it.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "token",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p4",
+          "narration": "Programmers call the window a gateway, and the long name an idempotency key. It is a hard word for a kind promise: ask as often as you must, and pay once.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "这个词，我也只学一次。",
+              "gloss": "I'll learn that word once, too."
+            }
+          ],
+          "shot": "The studio with crates on a shelf; the little runner lifts a reel in joy, a snail sits on the table beside the ticket.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "reel",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            },
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
