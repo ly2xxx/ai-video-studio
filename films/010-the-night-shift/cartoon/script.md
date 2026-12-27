@@ -24,7 +24,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **2-p2**
 
 - Sometimes the film house is too busy. Then Pip comes back with the same ticket: after ten seconds, after twenty, after forty. Shouting every second has never made a house less busy.
-- **3. Pip:** I'll wait for the next look.
+- **3. Pip:** Still busy? Then I come back later.
 - Pip: I'm in no hurry.
 
 **2-p3**
@@ -47,7 +47,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p3**
 
 - Another night the wind emptied the tray.
-- **5. Quill:** Paper beats wind.
+- **5. Quill:** The wind can't carry my ledger.
 - That was no trouble either. Once a minute somebody reads the ledger, and for every line that isn't finished there is soon a ticket in the tray again.
 - Quill: The ledger remembers.
 
@@ -61,7 +61,7 @@ Numbered lines are new. Everything else is the book, word for word.
 
 - By the door there is a small green lamp. It shines while the shift is awake. If it goes out, Bo doesn't ask questions. Bo sends the next one in.
 - Bo: Green means awake.
-- **7. Bo:** Red means ask tomorrow.
+- **7. Bo:** Dark means next, please.
 
 **4-p3**
 

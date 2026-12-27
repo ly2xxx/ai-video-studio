@@ -1,7 +1,7 @@
 {
   "film": "010-the-night-shift",
   "title": "The Night Shift",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -94,7 +94,7 @@
     {
       "panel": "2-p2",
       "who": "pip",
-      "text": "I'll wait for the next look.",
+      "text": "Still busy? Then I come back later.",
       "mood": "deadpan",
       "added": true,
       "id": "2-p2-2"
@@ -182,7 +182,7 @@
     {
       "panel": "3-p3",
       "who": "quill",
-      "text": "Paper beats wind.",
+      "text": "The wind can't carry my ledger.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p3-2"
@@ -246,7 +246,7 @@
     {
       "panel": "4-p2",
       "who": "bo",
-      "text": "Red means ask tomorrow.",
+      "text": "Dark means next, please.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p2-3"
