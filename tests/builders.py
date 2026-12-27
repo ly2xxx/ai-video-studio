@@ -5,11 +5,15 @@ from decimal import Decimal
 from typing import Any
 
 from studio.domain import (
+    ApprovalDecision,
+    ApprovalGrant,
     CharacterSpec,
     EvidenceRef,
     FilmRun,
     FilmScript,
+    PolicyDecision,
     PolicyInput,
+    PolicyViolation,
     RenderJob,
     RenderResult,
     SceneSpec,
@@ -115,3 +119,23 @@ def make_result(**fields: Any) -> RenderResult:
         "created_at": NOW,
     }
     return RenderResult(**defaults | fields)
+
+
+def make_decision(*problems: str) -> PolicyDecision:
+    return PolicyDecision(
+        allow=not problems,
+        violations=tuple(PolicyViolation(rule="max_scenes", message=problem) for problem in problems),
+        policy_version="1",
+        estimated_render_cost_usd=Decimal("0.40"),
+    )
+
+
+def make_grant(**fields: Any) -> ApprovalGrant:
+    defaults = {
+        "run_id": RUN_ID,
+        "script_version": 1,
+        "decision": ApprovalDecision.APPROVED,
+        "actor": "mara",
+        "decided_at": NOW,
+    }
+    return ApprovalGrant(**defaults | fields)
