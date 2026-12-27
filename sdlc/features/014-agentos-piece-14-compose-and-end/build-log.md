@@ -31,3 +31,18 @@ Deviations:
 - uv comes from PyPI at its exact version, not from an image, so that every image comes from one registry.
 - FFmpeg is copied from a stage of its own, so the worker doesn't carry the Python package around it.
 - `tests/test_skeleton.py` checks that every group of dependencies is pinned. The images' rules are proved by building and using them in CI's job `stack` (phase 4), not by reading the Dockerfiles.
+
+## Phase 3: One Compose command
+
+Status: done
+
+Files: the six targets of the plan.
+
+Built: the whole studio from one command, with Garage as its storage, and the two profiles. On a real Docker: healthy in 16 seconds, one offline film made and fetched, a page of another website refused, the API found again under a new address, and everything back after a restart of all containers.
+
+Verify: `python -m pytest tests/test_compose.py -v` → 3 passed in 0.02s
+
+Deviations:
+- The settings that the plan guesses have their real names: the worker's health port is 8081 with `/readyz`, and only `STUDIO_EMBEDDING_PROFILE` chooses a model, because the others are chosen for each film.
+- `tests/test_compose.py` checks what a person could change by mistake and nobody would notice: ports, restarts, and the proxy's retries. That the file works is proved by starting it, in CI.
+- Without `num_retries: 0`, LiteLLM asked a stand-in for a provider three times for one clip. With it, once.
