@@ -6,6 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
+from studio.artifacts import ArtifactNotFound
 from studio.domain import ALLOWED_TRANSITIONS, RunStatus, storable
 from studio.gateways.catalog import UnknownProfile
 from studio.gateways.errors import ModelError
@@ -14,8 +15,8 @@ from studio.rag.loader import SourceError
 from studio.store.run_lock import RunLock
 from studio.store.run_store import RunStore, Step
 
-STOPS_THE_RUN = (SourceError, NoEvidence, UnknownProfile, ModelError)
-"""What a person can mend. After any other error the run stays where it is, for the next try."""
+STOPS_THE_RUN = (ArtifactNotFound, SourceError, NoEvidence, UnknownProfile, ModelError)
+"""What a person can mend, or nobody can. After any other error the run stays where it is, for the next try."""
 
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
 

@@ -23,14 +23,14 @@ def free_port() -> int:
         return port
 
 
-def wait_until_ready(client: httpx2.Client) -> None:
+def wait_until_ready(client: httpx2.Client, path: str = "/readyz") -> None:
     for _ in range(200):
         try:
-            if client.get("/readyz").status_code == 200:
+            if client.get(path).status_code == 200:
                 return
         except httpx2.TransportError:
             time.sleep(0.1)
-    raise AssertionError("the API didn't start")
+    raise AssertionError("it didn't start")
 
 
 def test_a_studio_that_is_told_to_stop_finishes_what_it_was_asked(tmp_path: Path) -> None:

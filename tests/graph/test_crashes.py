@@ -4,10 +4,12 @@ from contextlib import suppress
 from itertools import count
 from typing import Any
 
+import pytest
 from langgraph.checkpoint.base import Checkpoint
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import Engine, event
 
+from studio.artifacts import ArtifactNotFound, InMemoryArtifactStore
 from studio.domain import EditScript, FilmRun, ReviseScript, RunStatus, evolve
 from studio.store.run_store import Step
 from tests.graph.studio import SNAILS, Studio, approve, assert_rendering
@@ -144,3 +146,16 @@ def test_a_crash_in_the_middle_of_a_step_changes_nothing(engine: Engine) -> None
         if not bomb.went_off:
             break
     assert crash_at > 10
+
+
+def test_a_file_that_is_gone_ends_the_run(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No other try brings it back. While the storage is away, a run waits instead."""
+    studio = Studio(engine)
+    run = studio.create(SNAILS)
+
+    def gone(_: InMemoryArtifactStore, key: str) -> bytes:
+        raise ArtifactNotFound(key)
+
+    monkeypatch.setattr(InMemoryArtifactStore, "get", gone)
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.FAILED

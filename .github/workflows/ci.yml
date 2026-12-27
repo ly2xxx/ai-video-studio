@@ -40,8 +40,13 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust # it lives as long as this job, and nothing else can reach it
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U studio" --health-interval 2s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 20
     env:
       STUDIO_TEST_POSTGRES_URL: postgresql+psycopg://studio@localhost:5432/studio
+      STUDIO_TEST_REDIS_URL: redis://localhost:6379/5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -2,15 +2,17 @@
 
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy import Engine, text
 
+from studio.artifacts import ArtifactStore
 from studio.artifacts.factory import make_artifact_store
 from studio.gateways.catalog import ModelCatalog, load_catalog
 from studio.gateways.factory import make_embedding, make_scripting_gateway
 from studio.gateways.scripting import ScriptingGateway
 from studio.graph.checkpointer import open_checkpointer
+from studio.graph.dispatcher import RenderDispatcher
 from studio.graph.nodes import StudioNodes
 from studio.graph.runner import WorkflowRunner, build_graph
 from studio.graph.service import RunService
@@ -21,22 +23,24 @@ from studio.settings import Settings
 from studio.store import Base, make_engine, make_session_factory
 from studio.store.run_lock import make_run_lock
 from studio.store.run_store import RunStore
-from studio.worker.inline import InlineDispatcher
 
 
 @dataclass(frozen=True)
 class Container:
     settings: Settings
+    environ: Mapping[str, str] = field(repr=False)
     catalog: ModelCatalog
     store: RunStore
+    artifacts: ArtifactStore
     service: RunService
-    dispatcher: InlineDispatcher
+    runner: WorkflowRunner
+    dispatcher: RenderDispatcher
     checks: Mapping[str, Callable[[], None]]
     """What has to answer before the studio can work, by name. A check raises when it doesn't."""
 
 
 @contextmanager
-def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[Container]:
+def open_container(settings: Settings, environ: Mapping[str, str], dispatcher: RenderDispatcher) -> Iterator[Container]:
     """`environ` holds the models' keys, under the names that the catalog gives."""
     catalog = load_catalog(settings.model_catalog)
     engine = make_engine(settings)
@@ -45,7 +49,7 @@ def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[C
             Base.metadata.create_all(engine)  # Postgres has migrations
         with open_checkpointer(settings) as checkpointer:
             store = RunStore(make_session_factory(engine))
-            artifacts, dispatcher = make_artifact_store(settings), InlineDispatcher()
+            artifacts = make_artifact_store(settings)
             embedding = catalog.embedding_profile(settings.embedding_profile)
 
             def scripting(profile_id: str) -> ScriptingGateway:
@@ -60,12 +64,14 @@ def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[C
                 dispatcher=dispatcher,
             )
             runner = WorkflowRunner(store, make_run_lock(engine), build_graph(nodes, checkpointer))
-            dispatcher.connect(runner.advance)
             yield Container(
                 settings=settings,
+                environ=environ,
                 catalog=catalog,
                 store=store,
+                artifacts=artifacts,
                 service=RunService(store, artifacts, dispatcher),
+                runner=runner,
                 dispatcher=dispatcher,
                 checks={"database": lambda: _ask(engine), "artifact store": artifacts.check},
             )
