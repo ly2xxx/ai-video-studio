@@ -1,7 +1,7 @@
 {
   "film": "006-the-chair-by-the-last-door",
   "title": "The Chair by the Last Door",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -54,7 +54,7 @@
     {
       "panel": "1-p2",
       "who": "pip",
-      "text": "Only if the stamp says so.",
+      "text": "Only when the check says no.",
       "mood": "deadpan",
       "added": true,
       "id": "1-p2-3"

@@ -13,7 +13,7 @@ Numbered lines are new. Everything else is the book, word for word.
 
 - Nobody has to know the whole way by heart. At each door Pip asks only two things: what is done, and which door comes next? One door can even send you back.
 - Tomas: Back to writing? Again?
-- **2. Pip:** Only if the stamp says so.
+- **2. Pip:** Only when the check says no.
 
 **2-p1**
 
