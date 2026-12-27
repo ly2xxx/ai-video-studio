@@ -108,7 +108,7 @@ def person(
     parts = []
     if legs:
         for foot in (-14, 14):
-            d = f"M{foot * 0.8} -88 L{foot} -6"
+            d = f"M{round(foot * 0.8)} -88 L{foot} -6"
             parts += [path(d, width=23), path(d, width=16, stroke=trousers), ellipse(foot * 1.4, -2, 14, 6, INK, 2)]
     parts.append(path("M-30 -160 Q0 -170 30 -160 L26 -86 L-26 -86 Z", shirt, 5))
     if look["style"] == "robot":

@@ -22,10 +22,11 @@ here was tried in a prototype: use these names, types and values as they stand. 
   evidence_ids: tuple[str, …]` with at least one`)`; `FilmScript(version ≥ 1, title, logline, characters, scenes` with at least one`, evidence)`. A script is refused when an id repeats among its characters, scenes or evidence, or a scene names an unknown character or evidence; the message names the scene and the ids.
 - **`policy.py`**: `VideoModelConfig(profile, provider, model, resolution: Text, cost_per_second_usd: UsdAmount)`. `PolicyInput(run_id, script, video_model, auto_approve_script)`, whose property `estimated_render_cost_usd` is all scenes' seconds × the price of a second. `PolicyViolation(rule, message)`.
   `PolicyDecision(allow, violations, policy_version, estimated_render_cost_usd)`, refused unless `allow` is true exactly when there are no violations. `ApprovalGrant(run_id, script_version, decision: ApprovalDecision, actor, reason: Text | None = None, decided_at)`: a rejection needs a reason.
-- **`render.py`**: `idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig) -> str` = SHA-256 hex of `json.dumps([run_id, script_version, scene_id, video_model.model_dump(mode="json")], sort_keys=True, separators=(",", ":"))`. `IdempotencyKey` = 64 hex digits; `Attempt` = int ≥ 1.
+- **`render.py`**: `idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig) -> str` = SHA-256 hex of `json.dumps([run_id, script_version, scene_id, <video_model as JSON>], sort_keys=True, separators=(",", ":"))`, with the price as `f"{price.normalize():f}"`: 0.05 and 0.050 are one price and must not be billed as two jobs. `IdempotencyKey` = 64 hex digits; `Attempt` = int ≥ 1.
   `RetryState(idempotency_key, attempt, max_attempts, last_error_kind: RenderErrorKind, last_error: Text, next_attempt_at: UtcTime)`. `RenderJob(id, run_id, script_version, scene_id, video_model, idempotency_key, status = pending, attempt = 1, provider_job_id: Text | None = None, retry: RetryState | None = None, revision ≥ 1 = 1, created_at, updated_at)`.
   `RenderResult(job_id, run_id, scene_id, idempotency_key, clip_key: Text, duration_seconds: float > 0, cost_usd: UsdAmount, created_at)`. `CompensationTask(id, run_id, kind: CompensationKind, object_keys: tuple[Text, …], reason: Text, status = pending, created_at, completed_at: UtcTime | None = None)`.
 - **`run.py`**: `FilmRun(id, brief: Text, status = created, outcome: OutcomePath | None = None, stop_reason: Text | None = None, auto_approve_script = False, script_model: Text, video_model: VideoModelConfig, script_version: int ≥ 1 | None = None, film_key: Text | None = None, created_at, updated_at)`.
+  A run that is `stopped_without_render` or `failed` is refused without a `stop_reason`.
   `transition(run, to, **changes) -> FilmRun` raises `InvalidTransition(run_id, current, to)`, a `ValueError`, unless the read-only mapping `ALLOWED_TRANSITIONS` has the step:
 
   | From | To |
@@ -51,24 +52,30 @@ here was tried in a prototype: use these names, types and values as they stand. 
 
 ## Piece 2: Run store and audit trail
 
-Every step of a run is saved with the reason, in one transaction, so a stopped run can explain itself.
+Every step of a run is saved with the reason, in one transaction, so a stopped run can explain itself. Tried in a prototype on SQLite and on Postgres 16: use
+these names and shapes as they stand. Three phases: settings, engine and tables; `RunStore`; migrations and CI.
 
-- **`src/studio/store/tables.py`**: SQLAlchemy 2 typed tables `runs`, `scripts` (run, version), `policy_decisions`, `approvals`, `render_jobs` (unique `idempotency_key`),
-  `render_results`, `compensation_tasks`, `audit_events` (unique run and sequence). Columns for what is queried; the model's own JSON in a `body` column.
-- **`src/studio/store/run_store.py`**: `RunStore(session_factory, clock)`. `create_run`, `get_run` (raises `RunNotFound`), `list_runs(limit, before)`,
-  `transition(run_id, to, step: Step, **changes) -> FilmRun`, `save_script`, `get_script(run_id, version=None)`, `record_policy`, `record_approval`,
-  `latest_policy`, `latest_approval`, `add_jobs`, `get_job`, `list_jobs`, `update_job(job, step)`, `add_result`, `list_results`, `add_compensation`, `update_compensation`,
-  `list_compensations`, `record_event`, `list_events`. `Step(actor, node, event, trace_id=None, usage=None)` says who and why.
-- Every writing method appends exactly one `AuditEvent` in the same transaction, with the `StateChange`s worked out from the old and new models. The next sequence
-  number is taken while holding the run's row (`with_for_update`; SQLite ignores it), so two writers can't share one.
-- **Stale writes lose**: `transition` applies the domain's rule to the row as it is now; `update_job` compares the stored job's `revision` and raises `StaleJob`.
-- **Immutable audit**: SQLAlchemy events raise `AuditIsImmutable` on an update or delete of an audit row; `RunStore` has no method for either.
-- **Migrations**: Alembic in `migrations/`, first revision written by hand; the URL comes from `STUDIO_DATABASE_URL`. `create_all` is for tests only.
-- **`src/studio/settings.py`**: `Settings` (pydantic-settings, prefix `STUDIO_`) with `database_url: SecretStr`. **`src/studio/store/engine.py`**: `make_engine(settings)`,
-  `make_session_factory(engine)`; foreign keys on for SQLite.
-- **`ci.yml`**: a job with a `pgvector/pgvector:pg16` service runs `alembic upgrade head` and `pytest -m postgres`.
-- **Tests**: a failure between the change and its event leaves neither; two threads writing events for one run on Postgres get different sequence numbers; migrated
-  tables equal the metadata (Alembic's `compare_metadata`); each refusal above.
+- **Dependencies**: `alembic==1.20.1`, `psycopg[binary,pool]==3.3.11`, `pydantic-settings==2.16.4`, `sqlalchemy==2.0.59`. Pytest gains `markers = ["postgres: needs a real Postgres at STUDIO_TEST_POSTGRES_URL"]`; mypy's `files` gain `migrations`.
+- **`src/studio/settings.py`**: `Settings(BaseSettings)`, `env_prefix="STUDIO_"`, frozen, with `database_url: SecretStr` (`postgresql+psycopg://…` or `sqlite:///…`).
+- **`src/studio/store/engine.py`**: `make_engine(settings) -> Engine` (`pool_pre_ping=True`; for SQLite a `connect` listener runs `PRAGMA foreign_keys = ON`), `make_session_factory(engine) -> sessionmaker[Session]`.
+- **`src/studio/store/tables.py`**: SQLAlchemy 2 typed classes. `Base` has a naming convention and maps `Body = dict[str, Any]` to `JSON().with_variant(JSONB(), "postgresql")`, `datetime` to `DateTime(timezone=True)`, `str` to `Text()`. Every table has `body`, the whole model as JSON, and every table but `runs` a foreign key `run_id`:
+  `RunRow` runs (id, status indexed, created_at; index on created_at and id) · `ScriptRow` scripts (key run_id + version) · `PolicyDecisionRow` policy_decisions (own integer id, script_version) · `ApprovalRow` approvals (key run_id + script_version) · `RenderJobRow` render_jobs (id, scene_id, unique idempotency_key,
+  status indexed, revision) · `RenderResultRow` render_results (key job_id → render_jobs) · `CompensationTaskRow` compensation_tasks (id, status indexed) · `AuditEventRow` audit_events (id, sequence; unique run_id + sequence).
+- **Immutable audit**: the **database** refuses it, so ORM code, bulk statements and a person at a prompt are all refused. Triggers on `audit_events` raise "audit events are never changed or deleted" before an update or delete: an `after_create` listener on the table makes them for Postgres and SQLite, and the migration makes the Postgres one.
+- **`src/studio/store/changes.py`**: `state_changes(before: DomainModel | None, after, prefix="") -> tuple[StateChange, …]`: the fields whose JSON values differ, without `revision` and `updated_at`.
+- **`src/studio/store/run_store.py`**: `Step(actor, node, event, usage: ModelUsage | None = None)`, a `DomainModel`. `RunStore(sessions, clock=utc_now)`:
+  `create_run(run, step) -> FilmRun`, `get_run(run_id)`, `list_runs(limit=50, before=None)` (newest first; `before` is the last id of the page before), `transition(run_id, to, step, **changes) -> FilmRun`,
+  `save_script(run_id, script, step) -> FilmRun` (also sets the run's `script_version`), `get_script(run_id, version=None)`, `record_policy(run_id, script_version, decision, step)`, `latest_policy(run_id)`, `record_approval(grant, step)`, `latest_approval(run_id)`,
+  `add_jobs(run_id, jobs, step)`, `get_job(job_id)`, `list_jobs(run_id)`, `update_job(job, step) -> RenderJob`, `add_result(result, step)`, `list_results(run_id)`, `add_compensation(task, step)`, `update_compensation(task, step)`, `list_compensations(run_id)`, `record_event(run_id, step)`, `list_events(run_id)`.
+- **One transaction**: every writing method but `create_run` starts with a context manager that opens `sessions.begin()` and reads the run's row `with_for_update`, so writers of one run take turns; it changes the rows, then appends exactly one `AuditEvent` with the next sequence number. `trace_id` is the run's id. New records are told as
+  `StateChange(field="approval", before=None, after=<the record>)`, and `render_jobs.<scene>`, `render_results.<scene>`, `compensation_tasks.<id>`; changed ones field by field, `render_jobs.s01.status`.
+- **Refusals**: `RunNotFound(run_id)`; `RecordNotFound` for a script or job; `AlreadyRecorded` for a second script version, approval of a version, job with a known idempotency key (none of the list is saved) or result; `StaleJob(job_id)` when `update_job` gets a job whose `revision` isn't the stored one (saving adds one). `transition` applies the domain's rule to the status
+  the run has **now**, so the slower of two decisions gets `InvalidTransition`.
+- **Migrations**: `alembic.ini` and `migrations/` (`env.py` reads `Settings()` and disposes its engine; `versions/0001_runs_and_audit.py` written by hand, with a downgrade). `create_all` is for tests only.
+- **`ci.yml`**: a job `postgres` with the service `pgvector/pgvector:pg16` runs `pytest -q -m postgres` with `STUDIO_TEST_POSTGRES_URL`.
+- **Tests**: `tests/conftest.py`: `postgres_url` (an empty schema of its own through `options=-csearch_path=…`, dropped afterwards; skips without the variable), `database_url` (SQLite file, and Postgres marked `postgres`), `engine` (tables made). `tests/builders.py` gains `make_decision`, `make_grant`, `make_result`, `make_compensation`.
+  `test_run_store.py` runs on both databases: each method and refusal; one event for each write; a failure while the event is written (`before_insert` listener that raises) leaves every table as it was; an update and a delete of audit rows are refused; on Postgres 40 events from 8 threads get the numbers 2 to 41.
+  `test_migrations.py` (Postgres): `compare_metadata` finds no difference after `upgrade head`; the migrated audit table refuses changes; `downgrade base` leaves nothing.
 
 ## Piece 3: Policy engine
 
