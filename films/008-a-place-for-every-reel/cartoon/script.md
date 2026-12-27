@@ -50,18 +50,17 @@ Numbered lines are new. Everything else is the book, word for word.
 
 - Mara wanted to show a film to a friend in town. The studio gave her a paper pass for one reel, good for one hour. The friend went to the store with it, and nobody carried anything.
 - Mara: Only one hour?
-- **8. Friend:** I'll watch fast.
 
 **4-p2**
 
 - Nobody carries a key to the store either. The door knows who works here, and what that work is. Pip may bring and fetch, and nothing more. A key that doesn't exist can't get lost.
 - Pip: I have no key.
-- **9. Pip:** The door likes me.
+- **8. Pip:** The door likes me.
 
 **4-p3**
 
 - Cuttings and first tries go into the red basket by the door. It is emptied every night, and nobody has to think of it.
-- **10. Bo:** I never look inside.
+- **9. Bo:** I never look inside.
 - Whatever matters has its place on the shelves.
 - Bo: The basket goes every night.
 
@@ -69,4 +68,4 @@ Numbered lines are new. Everything else is the book, word for word.
 
 - Programmers call this an object store. Tiny in the attic or huge in the city, it is asked in the same way. And the workshop can be swept every Friday now.
 - Tomas: Sweep away!
-- **11. Pip:** I'll guard my lunch.
+- **10. Pip:** I'll guard my lunch.

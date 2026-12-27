@@ -1,7 +1,7 @@
 {
   "film": "008-a-place-for-every-reel",
   "title": "A Place for Every Reel",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -202,14 +202,6 @@
       "mood": "excited",
       "added": false,
       "id": "4-p1-2"
-    },
-    {
-      "panel": "4-p1",
-      "who": "friend",
-      "text": "I'll watch fast.",
-      "mood": "happy",
-      "added": true,
-      "id": "4-p1-3"
     },
     {
       "panel": "4-p2",
