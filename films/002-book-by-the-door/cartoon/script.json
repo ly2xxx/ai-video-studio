@@ -1,0 +1,271 @@
+{
+  "film": "002-book-by-the-door",
+  "title": "The Book by the Door",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "One Monday, the snail film was standing still.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "I only watched it.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Nobody had stopped it. Everybody was quite sure about that.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "Why did it stop?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Mara blamed Friday. Tomas blamed the snail.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "mara",
+      "text": "Snails have alibis.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Pip looked under the table, where reasons sometimes fall.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "mara",
+      "text": "I do not remember.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So Bo the gatekeeper put a big book by the door. Whoever changed a film had to write one line: who, where, and what was different now.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "What if my line is boring?",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "bo",
+      "text": "Write first, then go.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "One day Tomas moved a film forward, and only then looked for the pen. It was empty.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "tomas",
+      "text": "I can use my finger.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "So Bo moved the film back to where it had been.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "bo",
+      "text": "No line, no change.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "On Friday Mara made a silly choice. That night she came back with a rubber, and rubbed until her arm hurt.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "The rubber is broken.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "The page did not give up a single letter.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "It will not rub out!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Bo showed her the next empty line. A mistake is never taken out of the book. The better choice goes underneath it, and both are true.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "So my mistake stays?",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Write it underneath.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Then Mara and Tomas arrived together, both with news, and both wanted the pen.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "tomas",
+      "text": "Mine is urgent.",
+      "mood": "excited",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "Mine is more urgent.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Bo let them write one after the other, so every line had its own number.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "One at a time.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-5"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "The next Monday, another film was standing still. This time nobody looked under the table. Pip opened the book and read the last line out loud.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "Too expensive. Friday. Mara.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "mara",
+      "text": "I can explain.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Programmers call the book an audit trail, and keep it in Postgres. A change and its line are one transaction: both are saved, or neither is.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "No half-saved mistakes.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "At least it spelled my name right.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    }
+  ]
+}

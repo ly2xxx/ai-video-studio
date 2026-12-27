@@ -7,8 +7,15 @@ from uuid import uuid4
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
-Text = Annotated[str, StringConstraints(pattern=r"\S")]
-"""Text with at least one character that isn't a space."""
+
+def _without_nul(value: str) -> str:
+    if "\0" in value:
+        raise ValueError("text can't contain the NUL character")
+    return value
+
+
+Text = Annotated[str, StringConstraints(pattern=r"\S"), AfterValidator(_without_nul)]
+"""Text with at least one character that isn't a space, and without NUL, which Postgres can't keep."""
 
 UsdAmount = Annotated[Decimal, Field(ge=0, allow_inf_nan=False)]
 
