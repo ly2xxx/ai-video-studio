@@ -1,0 +1,319 @@
+{
+  "film": "008-a-place-for-every-reel",
+  "title": "A Place for Every Reel",
+  "logline": "Forty reels go missing under a clean workbench, and the studio learns to give everything a name and a place.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/1-p1.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/1-p1.svg",
+      "narration": "Every film leaves things behind: reels, sounds, slips from the library. Tomas kept them all under the workbench. It was close, it cost nothing, and only Tomas knew where anything was.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "我找得到。",
+          "gloss": "I can find it."
+        }
+      ],
+      "shot": "A workbench with a heap of reels, slips and paper below it; the film maker stands beside it with a hand on the hip.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/1-p2.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/1-p2.svg",
+      "narration": "On Friday the workshop was cleaned. On Monday the floor was shiny and forty reels were gone. The broom had done nothing wrong. Nobody had told it what was worth keeping.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "四十卷，全没了？",
+          "gloss": "All forty of them?"
+        }
+      ],
+      "shot": "The same workbench with nothing below it; the little runner stands with a broom, the director throws up her hands.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/2-p1.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/2-p1.svg",
+      "narration": "So the studio rented a store across the yard. It has one hatch and very long shelves. You hand something in, you say its name, and later you get it back by that name.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "叫什么名字？",
+          "gloss": "Under what name?"
+        }
+      ],
+      "shot": "The librarian stands behind the wide hatch of the store, shelves of crates behind; the film maker hands in a reel.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/2-p2.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/2-p2.svg",
+      "narration": "The name is the whole trick. First the number of the film, then the kind of thing, then the thing itself. Two films can both have a reel called snail, and the two never meet.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "先说片号。",
+          "gloss": "The film's number first."
+        }
+      ],
+      "shot": "Two crates on a table, one with an orange label and one dot, one with a blue label and two dots; out of each looks a snail. The librarian points at them.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/2-p3.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/2-p3.svg",
+      "narration": "There is a tiny store in the attic as well, with a single shelf. It has the same hatch and asks the same questions. Pip practised everything up there before the big one opened.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "一模一样！",
+          "gloss": "Exactly the same!"
+        }
+      ],
+      "shot": "An attic under a slanted roof with one short shelf of three crates; the little runner lifts an arm in joy.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/3-p1.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/3-p1.svg",
+      "narration": "One morning a crate was missing. The store looked and said that it wasn't there. That is a real answer: the shelf was fine, the place was empty, and the scene had to be filmed again.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "那就重拍。",
+          "gloss": "Then I film it again."
+        }
+      ],
+      "shot": "Long shelves with crates and one empty place in the middle; the film maker looks at the gap with a hand at the chin.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/3-p2.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/3-p2.svg",
+      "narration": "Another morning the whole store was dark and the hatch stayed shut. That is no answer at all. The reels may be safe and sound, so nobody gives up a film. You wait a little and knock again.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "关门不等于没有。",
+          "gloss": "Closed doesn't mean empty."
+        }
+      ],
+      "shot": "The store at night with its shutter down; the gatekeeper holds up a hand, the director waits with a lamp behind her.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/4-p1.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/4-p1.svg",
+      "narration": "Mara wanted to show a film to a friend in town. The studio gave her a paper pass for one reel, good for one hour. The friend went to the store with it, and nobody carried anything.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "只有一个小时？",
+          "gloss": "Only one hour?"
+        }
+      ],
+      "shot": "The director holds a paper pass with a small clock on it; behind her a window and a shelf.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/4-p2.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/4-p2.svg",
+      "narration": "Nobody carries a key to the store either. The door knows who works here, and what that work is. Pip may bring and fetch, and nothing more. A key that doesn't exist can't get lost.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "我没有钥匙。",
+          "gloss": "I have no key."
+        }
+      ],
+      "shot": "A heavy door without a keyhole, with a round eye above it; the little runner stands before it with a crate, empty hand held out.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/4-p3.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/4-p3.svg",
+      "narration": "Cuttings and first tries go into the red basket by the door. It is emptied every night, and nobody has to think of it. Whatever matters has its place on the shelves.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "篮子每晚都倒。",
+          "gloss": "The basket goes every night."
+        }
+      ],
+      "shot": "The gatekeeper points at a red basket full of film cuttings that stands by the shelves.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "4-p4",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/008-a-place-for-every-reel/book/pictures/4-p4.jpg",
+      "illustration": "films/008-a-place-for-every-reel/book/illustrations/4-p4.svg",
+      "narration": "Programmers call this an object store. Tiny in the attic or huge in the city, it is asked in the same way. And the workshop can be swept every Friday now.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "扫吧！",
+          "gloss": "Sweep away!"
+        }
+      ],
+      "shot": "The clean workshop with one reel on the workbench; the little runner sweeps, the film maker spreads his arms.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "quill",
+      "kit": "cards/kit/quill.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "broom",
+      "kit": "cards/kit/broom.svg"
+    },
+    {
+      "card": "crate",
+      "kit": "cards/kit/crate.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "pass",
+      "kit": "cards/kit/pass.svg"
+    },
+    {
+      "card": "basket",
+      "kit": "cards/kit/basket.svg"
+    }
+  ],
+  "pdf": "a-place-for-every-reel.pdf"
+}
