@@ -23,7 +23,7 @@ def test_ci_runs_every_check() -> None:
     types = "npm run types && git diff --exit-code -- frontend/src/api/schema.ts"  # written from the API's contract
     web = ("npm run lint", "npm run typecheck", "npm test", "npm run build", types)
     terraform = ("terraform fmt -check -recursive", "terraform validate", "terraform test")
-    checks = (*python, *web, *terraform)
+    checks = (*python, *web, *terraform, "python -m pytest -q -m postgres", "python -m pytest -q -m helm")
     assert [check for check in checks if not re.search(rf"- run: .*{re.escape(check)}$", CI, re.MULTILINE)] == []
 
 

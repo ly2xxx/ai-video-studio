@@ -1,0 +1,127 @@
+# What the chart installs, and how much of it. As it stands: the whole studio in one namespace, with the
+# database and the queue in the cluster, offline models, and no way in from outside the cluster.
+#
+# Three things have no default: `images.*.repository`, `storage.bucket` and `inClusterPostgres.existingSecret`.
+# `make helm-values` writes what Terraform knows. No password and no key belongs in a file of values:
+# the chart takes only the names of Secrets that are there already.
+
+images:
+  # For all three. Without a tag, it is the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+  api: { repository: "" }
+  worker: { repository: "" }
+  frontend: { repository: "" }
+
+serviceAccount:
+  # Of the API and the worker. EKS Pod Identity gives the S3 role to this name in this namespace.
+  create: true
+  name: ai-video-studio
+  # For IRSA, where there is no Pod Identity: eks.amazonaws.com/role-arn
+  annotations: {}
+
+storage:
+  bucket: ""
+  region: ""
+  # Only for a storage that isn't AWS: how the pods reach it, and how a browser does.
+  endpointUrl: ""
+  publicEndpointUrl: ""
+
+auth:
+  # A Secret with the key `api-token`. Needed as soon as somebody outside the cluster can reach the studio.
+  existingSecret: ""
+
+models:
+  # A Secret whose keys become the environment of the API and the worker: OPENAI_API_KEY, LITELLM_API_KEY.
+  existingSecret: ""
+  # What finds evidence: mock, direct or litellm. Choose before the first film.
+  embeddingProfile: mock
+
+# Where traces go besides the database, for example http://collector:4318/v1/traces
+otlpEndpoint: ""
+
+api:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+worker:
+  replicas: 1
+  # How long a worker that has to stop may finish what it does. Kubernetes waits 30 seconds longer.
+  graceSeconds: 60
+  # FFmpeg takes all the processor it is given, so the worker has a limit for that, too.
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: "2", memory: 2Gi }
+  # Clips are put together here before they go to S3. It is on the node's disk, and goes with the pod.
+  scratchSize: 4Gi
+
+frontend:
+  replicas: 1
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 64Mi }
+  # The names by which the studio may be reached; the Ingress's host is added. Any other is refused, so
+  # that no website can point its own name at the studio.
+  hosts: [localhost, 127.0.0.1]
+  service:
+    # LoadBalancer opens the studio to the world: over plain HTTP, and only with auth.existingSecret.
+    type: ClusterIP
+    annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+  # A Secret with a certificate. Leave it empty when the controller has the certificate itself, as an ALB does.
+  tlsSecret: ""
+
+# One Postgres with pgvector: runs, checkpoints and the numbers that find evidence.
+inClusterPostgres:
+  enabled: true
+  # A Secret with the key `password`.
+  existingSecret: ""
+  size: 8Gi
+  # Empty is the cluster's default class. EKS has none: see deploy/helm/eks.yaml.
+  storageClass: ""
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+
+# Instead of it, for example RDS with the extension `vector`.
+externalDatabase:
+  enabled: false
+  # A Secret with the key `url`: postgresql+psycopg://user:password@host:5432/studio?sslmode=require
+  existingSecret: ""
+
+# The queue. It writes down what waits, and has it again after a restart.
+inClusterRedis:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+# Instead of it, for example ElastiCache.
+externalRedis:
+  enabled: false
+  # A Secret with the key `url`: rediss://:password@host:6379/0
+  existingSecret: ""
+
+# One door to many providers. The studio's catalog finds it by the name `litellm`.
+litellmProxy:
+  enabled: false
+  image: litellm/litellm:v1.115.1
+  # A Secret whose keys become its environment: LITELLM_API_KEY, which it asks for, and the providers' keys.
+  existingSecret: ""
+  resources:
+    requests: { cpu: 100m, memory: 1Gi }
+    limits: { memory: 2Gi }
+
+# A class of encrypted gp3 volumes, for a cluster with the EBS CSI driver.
+ebsStorageClass:
+  create: false
+  name: studio-gp3

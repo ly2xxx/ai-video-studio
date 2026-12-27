@@ -1,0 +1,15 @@
+# While nodes are replaced, one of several stays. With a single pod this would only hold the node up.
+{{- range $component := list "api" "worker" "frontend" }}
+{{- if gt (int (index $.Values $component).replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $.Release.Name }}-{{ $component }}
+  labels: {{- include "studio.labels" (dict "root" $ "component" $component) | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {{- include "studio.selector" (dict "root" $ "component" $component) | nindent 6 }}
+{{- end }}
+{{- end }}

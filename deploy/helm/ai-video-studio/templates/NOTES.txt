@@ -1,0 +1,11 @@
+The studio is in the namespace {{ .Release.Namespace }}.
+{{ if .Values.ingress.enabled }}
+  https://{{ .Values.ingress.host }}
+{{ else }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ .Release.Name }}-frontend 8080:80
+
+and open http://localhost:8080. Nobody else can reach it that way.
+{{ end }}
+After `helm uninstall`, the database's disk stays, and costs money, until its claim is deleted:
+
+  kubectl --namespace {{ .Release.Namespace }} delete pvc --selector app.kubernetes.io/instance={{ .Release.Name }}

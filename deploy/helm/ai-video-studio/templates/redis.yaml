@@ -1,0 +1,73 @@
+{{- if .Values.inClusterRedis.enabled }}
+{{- $part := dict "root" . "component" "redis" }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-redis
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-redis
+  replicas: 1
+  selector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "studio.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 999 | nindent 8 }}
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["redis-server", "--appendonly", "yes"]
+          ports:
+            - { name: redis, containerPort: 6379 }
+          readinessProbe: &answers
+            exec: { command: ["redis-cli", "ping"] }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe: *answers
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.inClusterRedis.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.inClusterRedis.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ .Values.inClusterRedis.size }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-redis
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {{- include "studio.selector" $part | nindent 4 }}
+  ports:
+    - { name: redis, port: 6379, targetPort: redis }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-redis
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range list "api" "worker" }}
+        - podSelector:
+            matchLabels: {{- include "studio.selector" (dict "root" $ "component" .) | nindent 14 }}
+        {{- end }}
+      ports:
+        - { port: redis }
+{{- end }}
