@@ -1,0 +1,253 @@
+{
+  "film": "001-ticket-with-boxes",
+  "title": "The Ticket with Boxes",
+  "logline": "A robot runner learns why soft words make the wrong film, and draws a ticket that checks every box.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/1-p1.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/1-p1.svg",
+      "narration": "At the Lantern Street film studio, every new film began as a wish on a scrap of paper. Mara the director wished out loud, and Pip the robot carried the scraps downstairs.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "我要一部蜗牛电影！不要太长。",
+          "gloss": "I want a snail film! Not too long."
+        }
+      ],
+      "shot": "Wide view of a sunny office; the director holds up a scrap of paper and the runner reaches for it.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/1-p2.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/1-p2.svg",
+      "narration": "Downstairs, Tomas turned the scrap one way, and then the other. How long was not too long? And which snail?",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "“不太长”是几秒？",
+          "gloss": "How many seconds is not too long?"
+        }
+      ],
+      "shot": "The workshop; the film maker studies the scrap while the runner waits beside a table.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/2-p1.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/2-p1.svg",
+      "narration": "So Tomas guessed. He guessed one hour. By the middle of the film, even the snail was asleep.",
+      "dialogue": [],
+      "shot": "A dark cinema; a very long road on the screen and the film maker proud beside it.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/2-p2.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/2-p2.svg",
+      "narration": "Nobody had lied, and nobody had been lazy. The words were just too soft to build on.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "这不是我要的。",
+          "gloss": "This is not what I meant."
+        },
+        {
+          "speaker": "Pip",
+          "line": "这些话没有形状。",
+          "gloss": "These words have no shape."
+        }
+      ],
+      "shot": "The office; the director and the runner stand among scraps of paper on the floor.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/3-p1.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/3-p1.svg",
+      "narration": "That night Pip drew a ticket with boxes. One for the film's name. One for the seconds, and it took only a number. One for everybody in the scene.",
+      "dialogue": [],
+      "shot": "Night; the runner works under a lamp at a table with a large ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/3-p2.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/3-p2.svg",
+      "narration": "In the morning, Mara wrote long-ish in the box for the seconds. The ticket shook its corner, and would not take it.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "它不收！",
+          "gloss": "It will not take it!"
+        },
+        {
+          "speaker": "Pip",
+          "line": "它要一个数字。",
+          "gloss": "It wants a number."
+        }
+      ],
+      "shot": "The office; a big ticket with a red cross stands between the director and the runner.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/3-p3.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/3-p3.svg",
+      "narration": "Mara thought about it properly, perhaps for the first time. Then she wrote eight, and the ticket rang like a small bell.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "八秒。",
+          "gloss": "Eight seconds."
+        }
+      ],
+      "shot": "Close on the director beside the ticket, all its boxes ticked.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/4-p1.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/4-p1.svg",
+      "narration": "Downstairs, Tomas read the ticket once. Eight seconds, one snail, one road. This time there was nothing to wonder about.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "现在我知道该做什么了。",
+          "gloss": "Now I know what to make."
+        }
+      ],
+      "shot": "The workshop; the film maker holds the ticket and the runner points at a reel.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/001-ticket-with-boxes/book/pictures/4-p2.jpg",
+      "illustration": "films/001-ticket-with-boxes/book/illustrations/4-p2.svg",
+      "narration": "Programmers call such a ticket a typed object, and Pydantic is the clerk that checks its boxes. It says no early, while a mistake is still only ink.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "早一点说“不”，大家都省力。",
+          "gloss": "An early no saves everybody work."
+        }
+      ],
+      "shot": "The cinema; everyone watches a wide-awake snail on the screen.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "scrap",
+      "kit": "cards/kit/scrap.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    }
+  ],
+  "pdf": "the-ticket-with-boxes.pdf"
+}
