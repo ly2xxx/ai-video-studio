@@ -1,7 +1,7 @@
 {
   "film": "014-the-studio-in-a-suitcase",
   "title": "The Studio in a Suitcase",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -174,7 +174,7 @@
     {
       "panel": "2-p3",
       "who": "narrator",
-      "text": "And nobody asks whether somebody is there. They ask whether somebody is ready.",
+      "text": "And nobody asks whether somebody is there. They ask whether somebody is ready. A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.",
       "mood": "",
       "added": false,
       "id": "2-p3-1"
@@ -182,26 +182,10 @@
     {
       "panel": "2-p3",
       "who": "bo",
-      "text": "Pajamas are allowed. Snoring is not.",
-      "mood": "deadpan",
-      "added": true,
-      "id": "2-p3-2"
-    },
-    {
-      "panel": "2-p3",
-      "who": "narrator",
-      "text": "A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.",
-      "mood": "",
-      "added": false,
-      "id": "2-p3-3"
-    },
-    {
-      "panel": "2-p3",
-      "who": "bo",
       "text": "Here isn't ready.",
       "mood": "excited",
       "added": false,
-      "id": "2-p3-4"
+      "id": "2-p3-2"
     },
     {
       "panel": "3-p1",
@@ -246,7 +230,7 @@
     {
       "panel": "3-p2",
       "who": "bo",
-      "text": "Ten films? And they pay? Nice try.",
+      "text": "Ten films? And we pay? Nice try.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p2-2"
@@ -310,7 +294,7 @@
     {
       "panel": "4-p1",
       "who": "quill",
-      "text": "The empty room tells me the truth.",
+      "text": "I trust what I have seen work.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p1-2"

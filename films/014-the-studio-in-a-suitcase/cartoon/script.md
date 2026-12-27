@@ -40,49 +40,47 @@ Numbered lines are new. Everything else is the book, word for word.
 
 **2-p3**
 
-- And nobody asks whether somebody is there. They ask whether somebody is ready.
-- **6. Bo:** Pajamas are allowed. Snoring is not.
-- A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.
+- And nobody asks whether somebody is there. They ask whether somebody is ready. A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.
 - Bo: Here isn't ready.
 
 **3-p1**
 
 - Bo looks through the suitcase before it's shut, and takes one thing out again: the key.
-- **7. Bo:** Keys are not studio equipment.
+- **6. Bo:** Keys are not studio equipment.
 - Whoever gets the suitcase would get the key, too. There's a slip in its place that says where to put your own.
 - Bo: No keys in the case.
 
 **3-p2**
 
 - The doors of the new studio open to the inside only. One day a stranger's note comes under the door: please make ten films, and pay for them.
-- **8. Bo:** Ten films? And they pay? Nice try.
+- **7. Bo:** Ten films? And we pay? Nice try.
 - Bo looks at where it comes from, and puts it back outside.
 - Bo: That isn't one of ours.
 
 **3-p3**
 
 - Without a key the studio still works.
-- **9. Tomas:** No key? Then I won't lose it.
+- **8. Tomas:** No key? Then I won't lose it.
 - It has a cardboard camera inside that makes colored little films for nothing. So the next town can try everything first, and fetch its purse later.
 - Tomas: Play now, pay later.
 
 **4-p1**
 
 - How do you know that nothing was forgotten? Not by looking into the suitcase.
-- **10. Quill:** The empty room tells me the truth.
+- **9. Quill:** I trust what I have seen work.
 - Before each journey Quill opens it in an empty room, plugs it in, and orders one film, from the wish to the last picture.
 - Quill: One film will do.
 
 **4-p2**
 
 - Four journeys are rehearsed.
-- **11. Tomas:** Four rehearsals. Four chances to mess up.
+- **10. Tomas:** Four rehearsals. Four chances to mess up.
 - Somebody says no. The film house is busy. One scene is refused. All goes well. And the film house keeps its own book, so that nobody has to believe the studio when it says: paid once.
 - Tomas: The books match exactly.
 
 **4-p3**
 
 - Programmers say: containers. What runs in the one box runs in the other, on a table or in a hall for thousands. The next journey goes to a very big hall.
-- **12. Pip:** Thousands? I know a bigger suitcase.
+- **11. Pip:** Thousands? I know a bigger suitcase.
 - Pip is already reaching for the suitcase.
 - Pip: Where to?
