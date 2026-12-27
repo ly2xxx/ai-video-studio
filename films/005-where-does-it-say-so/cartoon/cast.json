@@ -1,0 +1,155 @@
+{
+  "people": {
+    "tomas": {
+      "name": "Tomas"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "mara": {
+      "name": "Mara"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "snail",
+        "scrap"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "quill",
+        "tomas"
+      ],
+      "props": [
+        "scrap"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ledger",
+        "slip",
+        "second-slip",
+        "third-slip"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "cabinet",
+        "slip"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "cabinet",
+        "old-slip",
+        "slip"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "quill",
+        "mara"
+      ],
+      "props": [
+        "weather-slip",
+        "rain-slip",
+        "slip",
+        "second-slip",
+        "food-slip"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "question-slip",
+        "slip",
+        "second-slip",
+        "food-slip"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "tomas",
+        "quill"
+      ],
+      "props": [
+        "slip",
+        "book"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "scrap",
+        "slip"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "quill",
+        "pip"
+      ],
+      "props": [
+        "snail"
+      ]
+    }
+  }
+}

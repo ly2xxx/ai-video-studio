@@ -1,0 +1,464 @@
+{
+  "film": "005-where-does-it-say-so",
+  "source": "claude",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "best",
+          "who": "tomas",
+          "do": "look",
+          "to": "scrap"
+        },
+        {
+          "line": "1-p1-1",
+          "at": "gallops",
+          "who": "snail",
+          "do": "hop",
+          "to": "right"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "1-p1-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "1-p1-4",
+          "at": "end",
+          "who": "snail",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "Quill",
+          "who": "tomas",
+          "do": "look",
+          "to": "quill"
+        },
+        {
+          "line": "1-p2-1",
+          "at": "read",
+          "who": "quill",
+          "do": "look",
+          "to": "scrap"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "1-p2-4",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "camera"
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p1-1",
+          "at": "copies",
+          "who": "quill",
+          "do": "look",
+          "to": "ledger"
+        },
+        {
+          "line": "2-p1-1",
+          "at": "slips",
+          "who": "slip",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p1-1",
+          "at": "last",
+          "who": "second-slip",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "third-slip"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "quill",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "book",
+          "who": "pip",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "drawer",
+          "who": "pip",
+          "do": "look",
+          "to": "cabinet"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "end",
+          "who": "cabinet",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "2-p3": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p3-1",
+          "at": "new",
+          "who": "quill",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "2-p3-1",
+          "at": "throws",
+          "who": "old-slip",
+          "do": "drop",
+          "to": ""
+        },
+        {
+          "line": "2-p3-1",
+          "at": "throws",
+          "who": "room",
+          "do": "sound",
+          "to": "whoosh"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "end",
+          "who": "cabinet",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "rug",
+          "who": "mara",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "3-p1-1",
+          "at": "weather",
+          "who": "quill",
+          "do": "look",
+          "to": "weather-slip"
+        },
+        {
+          "line": "3-p1-1",
+          "at": "snails",
+          "who": "quill",
+          "do": "look",
+          "to": "second-slip"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "quill"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "3-p1-4",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "mara"
+        },
+        {
+          "line": "3-p1-4",
+          "at": "start",
+          "who": "quill",
+          "do": "face",
+          "to": "sly"
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "question",
+          "who": "question-slip",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "3-p2-1",
+          "at": "nearest",
+          "who": "pip",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "second-slip"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "end",
+          "who": "slip",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "green",
+          "who": "quill",
+          "do": "look",
+          "to": "book"
+        },
+        {
+          "line": "4-p1-1",
+          "at": "snail",
+          "who": "tomas",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "quill"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "scared"
+        },
+        {
+          "line": "4-p1-5",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "4-p1-5",
+          "at": "start",
+          "who": "quill",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "pinned",
+          "who": "tomas",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "4-p2-1",
+          "at": "number",
+          "who": "mara",
+          "do": "look",
+          "to": "slip"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "scrap"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "pull-back",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "look",
+          "who": "quill",
+          "do": "look",
+          "to": "snail"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "quill"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p3-4",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "pip"
+        },
+        {
+          "line": "4-p3-4",
+          "at": "end",
+          "who": "snail",
+          "do": "slide",
+          "to": "right"
+        }
+      ]
+    }
+  }
+}
