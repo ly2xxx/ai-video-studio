@@ -9,3 +9,6 @@ node_modules/
 # videos are downloads of a run, never part of the history
 *.mp4
 dist/
+
+# keys and settings of this computer
+.env

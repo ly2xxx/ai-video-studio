@@ -1,0 +1,27 @@
+# The proxy of `docker compose --profile litellm`. The names on the left are those that the studio's
+# catalog asks for (src/studio/gateways/catalog.yaml); behind each may stand any model that LiteLLM knows.
+# Providers retire their models: when one is refused, look for its successor. Keys come from .env. None is written here.
+model_list:
+  - model_name: studio-script
+    litellm_params:
+      model: openai/gpt-5.6-luna
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: studio-embedding
+    litellm_params:
+      model: openai/text-embedding-3-small
+      api_key: os.environ/OPENAI_API_KEY
+
+  # Paid by the second: look at your provider's price, and at `cost_per_second_usd` in the catalog.
+  - model_name: studio-video
+    litellm_params:
+      model: gemini/veo-3.1-generate-001
+      api_key: os.environ/GEMINI_API_KEY
+
+router_settings:
+  # The proxy would ask twice more by itself, and every clip that is asked for is paid. The studio's worker
+  # tries again, and writes it down.
+  num_retries: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_API_KEY
