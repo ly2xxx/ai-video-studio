@@ -9,8 +9,9 @@ from typing import Literal, TypedDict
 
 from langgraph.types import Command, interrupt
 
-from studio.artifacts import ArtifactStore, source_name, sources_prefix
+from studio.artifacts import ArtifactStore, film_key, source_name, sources_prefix
 from studio.domain import (
+    ALLOWED_TRANSITIONS,
     ApprovalDecision,
     ApprovalGrant,
     ApproveScript,
@@ -22,14 +23,14 @@ from studio.domain import (
     OutcomePath,
     PolicyInput,
     RejectScript,
-    RenderJob,
     ReviseScript,
     RunStatus,
+    clips_that_count,
     edited,
-    idempotency_key,
-    new_id,
+    plan_render,
     utc_now,
 )
+from studio.film.assembler import FilmAssembler
 from studio.gateways.scripting import ScriptingGateway, ScriptRequest
 from studio.graph.dispatcher import RenderDispatcher
 from studio.policy import PolicyEngine
@@ -44,6 +45,10 @@ BEFORE_RENDERING = {RunStatus.DRAFTING, RunStatus.AWAITING_APPROVAL}
 class NoEvidence(Exception):
     def __init__(self) -> None:
         super().__init__("there is nothing in the files to write about")
+
+
+class RunIsOver(Exception):
+    """Somebody cancelled it while a step was under way."""
 
 
 class StudioState(TypedDict):
@@ -61,6 +66,7 @@ class StudioNodes:
         scripting: Callable[[str], ScriptingGateway],
         policy: PolicyEngine,
         dispatcher: RenderDispatcher,
+        assembler: FilmAssembler,
     ) -> None:
         self._store = store
         self._artifacts = artifacts
@@ -68,6 +74,7 @@ class StudioNodes:
         self._scripting = scripting
         self._policy = policy
         self._dispatcher = dispatcher
+        self._assembler = assembler
 
     def ingest_sources(self, state: StudioState) -> None:
         if self._store.list_evidence(state["run_id"]):
@@ -81,13 +88,13 @@ class StudioNodes:
     def retrieve_evidence(self, state: StudioState) -> None:
         if self._store.list_evidence(state["run_id"]):
             return
-        evidence = self._index.retrieve(state["run_id"], self._store.get_run(state["run_id"]).brief)
+        evidence = self._index.retrieve(state["run_id"], self._unfinished(state["run_id"]).brief)
         if not evidence:
             raise NoEvidence
         self._store.save_evidence(state["run_id"], evidence, _step("retrieve_evidence", "evidence_found"))
 
     def draft_or_revise_script(self, state: StudioState) -> None:
-        run = self._store.get_run(state["run_id"])
+        run = self._unfinished(state["run_id"])
         request = self._script_request(run)
         if request is None:
             return  # this version was written, and paid for, before a crash
@@ -113,7 +120,7 @@ class StudioNodes:
     def evaluate_policy(
         self, state: StudioState
     ) -> Command[Literal["approval_gate", "dispatch_scene_renders", "stop_without_render"]]:
-        run, script = self._store.get_run(state["run_id"]), self._store.get_script(state["run_id"])
+        run, script = self._unfinished(state["run_id"]), self._store.get_script(state["run_id"])
         if run.status not in BEFORE_RENDERING:
             return Command(goto="dispatch_scene_renders")  # the script was approved before the bookmark was lost
         asked = PolicyInput(
@@ -159,17 +166,30 @@ class StudioNodes:
                 return Command(goto="evaluate_policy")
 
     def dispatch_scene_renders(self, state: StudioState) -> None:
-        run, script = self._store.get_run(state["run_id"]), self._store.get_script(state["run_id"])
+        run, script = self._unfinished(state["run_id"]), self._store.get_script(state["run_id"])
         step = _step("dispatch_scene_renders", "renders_planned")
         jobs = [job for job in self._store.list_jobs(run.id) if job.script_version == script.version]
         if not jobs:
-            jobs = _plan(run, script)
+            now = utc_now()
+            jobs = [plan_render(run.id, script.version, scene.id, run.video_model, now) for scene in script.scenes]
             self._store.add_jobs(run.id, jobs, step)
         if run.status in BEFORE_RENDERING:  # else its scenes are under way, and one may be waiting for a person
             self._move(run.id, RunStatus.RENDERING, step)
         for job in jobs:
             if job.status is JobStatus.PENDING:
                 self._dispatcher.render_scene(job.id)
+
+    def assemble_film(self, state: StudioState) -> None:
+        """The graph waits before this step until every scene has its clip."""
+        self._move(state["run_id"], RunStatus.ASSEMBLING, _step("assemble_film", "assembling_started"))
+        run, script = self._store.get_run(state["run_id"]), self._store.get_script(state["run_id"])
+        clips = clips_that_count(self._store.list_jobs(run.id), self._store.list_results(run.id))
+        self._assembler.assemble(run, script, clips)
+
+    def finalize(self, state: StudioState) -> None:
+        run, script = self._store.get_run(state["run_id"]), self._store.get_script(state["run_id"])
+        key, step = film_key(run.id, script.version), _step("finalize", "film_completed")
+        self._move(run.id, RunStatus.COMPLETED, step, outcome=OutcomePath.SUCCESS, film_key=key)
 
     def stop_without_render(self, state: StudioState) -> None:
         self._move(
@@ -179,6 +199,13 @@ class StudioNodes:
             outcome=OutcomePath.STOP_WITHOUT_RENDER,
             stop_reason=self._why_it_stops(state["run_id"]),
         )
+
+    def _unfinished(self, run_id: str) -> FilmRun:
+        """Asked before a step that costs money, or that promises to."""
+        run = self._store.get_run(run_id)
+        if not ALLOWED_TRANSITIONS[run.status]:
+            raise RunIsOver(run_id)
+        return run
 
     def _why_it_stops(self, run_id: str) -> str | None:
         policy, approval = self._store.latest_policy(run_id), self._store.latest_approval(run_id)
@@ -208,20 +235,3 @@ class StudioNodes:
 
 def _step(node: str, event: str, usage: ModelUsage | None = None, actor: str = AGENT) -> Step:
     return Step(actor=actor, node=node, event=event, usage=usage)
-
-
-def _plan(run: FilmRun, script: FilmScript) -> list[RenderJob]:
-    now = utc_now()
-    return [
-        RenderJob(
-            id=new_id(),
-            run_id=run.id,
-            script_version=script.version,
-            scene_id=scene.id,
-            video_model=run.video_model,
-            idempotency_key=idempotency_key(run.id, script.version, scene.id, run.video_model),
-            created_at=now,
-            updated_at=now,
-        )
-        for scene in script.scenes
-    ]

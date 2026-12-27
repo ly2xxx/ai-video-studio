@@ -1,5 +1,7 @@
 """A whole studio in memory: real store, retrieval, policy and graph, with a writer and a queue that remember."""
 
+from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -8,6 +10,8 @@ from sqlalchemy import Engine
 
 from studio.artifacts import InMemoryArtifactStore
 from studio.domain import ApproveScript, FilmRun, ReviewCommand, RunStatus
+from studio.film.assembler import FilmAssembler
+from studio.film.joiner import Clip
 from studio.gateways.catalog import MockEmbedding
 from studio.gateways.mock_scripting import MockScriptingGateway
 from studio.gateways.scripting import ScriptingGateway, ScriptReply, ScriptRequest
@@ -25,6 +29,19 @@ from tests.builders import make_video_model
 from tests.graph.queue import Queue
 
 SNAILS = SourceFile(name="snails.md", data=b"A snail carries its shell and crosses the road slowly.")
+
+
+class BytesJoiner:
+    """A film of a few bytes: what was joined, and how."""
+
+    def __init__(self) -> None:
+        self.error: Exception | None = None
+
+    def join(self, clips: Sequence[Clip], resolution: str, destination: Path) -> None:
+        if self.error is not None:
+            raise self.error
+        parts = [f"{clip.path.read_bytes().decode()} for {clip.seconds:g}s" for clip in clips]
+        destination.write_text(f"{resolution}: {', '.join(parts)}")
 
 
 class Writer:
@@ -48,22 +65,23 @@ class Studio:
     ) -> None:
         self._engine = engine
         self.store = RunStore(make_session_factory(engine))
-        self._lock = make_run_lock(engine)
-        self.queue, self.writer = Queue(), Writer()
+        self.lock = make_run_lock(engine)
+        self.queue, self.writer, self.joiner = Queue(), Writer(), BytesJoiner()
         self.checkpointer = checkpointer or InMemorySaver()
-        self._artifacts = InMemoryArtifactStore()
+        self.artifacts = InMemoryArtifactStore()
         profile = MockEmbedding(kind="mock", id="mock", dimensions=64)
-        self._index = EvidenceIndex(make_vector_store(engine, profile), HashEmbedding(dimensions=64))
-        self._policy = YamlPolicyEngine(rules or load_rules())
+        self.index = EvidenceIndex(make_vector_store(engine, profile), HashEmbedding(dimensions=64))
+        self.policy = YamlPolicyEngine(rules or load_rules())
         self.restart()
 
     def restart(self) -> None:
         """Another process: only the database, the files and the checkpoints are still there."""
         self._engine.dispose()
-        nodes = StudioNodes(self.store, self._artifacts, self._index, self._gateway, self._policy, self.queue)
-        graph = build_graph(nodes, self.checkpointer)
-        self.service = RunService(self.store, self._artifacts, self.queue)
-        self.runner = WorkflowRunner(self.store, self._lock, graph)
+        assembler = FilmAssembler(self.artifacts, self.joiner)
+        nodes = StudioNodes(self.store, self.artifacts, self.index, self._gateway, self.policy, self.queue, assembler)
+        self.graph = build_graph(nodes, self.checkpointer)
+        self.service = RunService(self.store, self.artifacts, self.queue)
+        self.runner = WorkflowRunner(self.store, self.lock, self.graph)
 
     def _gateway(self, profile_id: str) -> ScriptingGateway:
         assert profile_id == "mock"

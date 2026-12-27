@@ -101,7 +101,9 @@ class RenderService:
             if job.provider_job_id is None:
                 provider_job = await video.submit(await self._request(job))
                 # From here on nobody hands it in again, even if this process dies before the clip is there.
-                submitted = evolve(job, status=JobStatus.SUBMITTED, provider_job_id=provider_job.id)
+                submitted = evolve(
+                    job, status=JobStatus.SUBMITTED, provider_job_id=provider_job.id, provider_called=True
+                )
                 job = await self._save_submitted(submitted)
             else:
                 provider_job = await video.poll(job.provider_job_id)
@@ -110,7 +112,7 @@ class RenderService:
             if error.failure.kind.is_transient and job.provider_job_id is not None and not self._is_late(job):
                 log.warning("asking about job %s failed: %s", job.id, error)
                 return TROUBLE_SECONDS
-            await self._failed(job, error.failure)
+            await self._failed(evolve(job, provider_called=True), error.failure)
         except (UnknownProfile, MissingKey) as error:
             await self._failed(job, RenderFailure(kind=RenderErrorKind.PROVIDER_REJECTED, message=str(error)))
         except ArtifactStoreUnavailable as error:
