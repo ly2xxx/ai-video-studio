@@ -29,14 +29,15 @@ class UnreadableSource(SourceError):
     pass
 
 
+def check_type(name: str) -> None:
+    """Raises `UnsupportedSource`. The name is enough, so a file can be refused before it is kept."""
+    if _suffix(name) not in _READERS:
+        raise UnsupportedSource(f"{name}: only .txt, .md and .pdf files can be read")
+
+
 def load_source(name: str, data: bytes) -> SourceDocument:
-    match PurePosixPath(name).suffix.lower():
-        case ".txt" | ".md":
-            text = _read_text(name, data)
-        case ".pdf":
-            text = _read_pdf(name, data)
-        case _:
-            raise UnsupportedSource(f"{name}: only .txt, .md and .pdf files can be read")
+    check_type(name)
+    text = _READERS[_suffix(name)](name, data)
     # Postgres takes neither NUL nor half of a surrogate pair, and a PDF can have both.
     text = text.replace("\0", "").encode("utf-8", "replace").decode("utf-8")
     if not text.strip():
@@ -47,6 +48,10 @@ def load_source(name: str, data: bytes) -> SourceDocument:
         return SourceDocument(name=name, text=text)
     except ValidationError:  # the text is clean by now
         raise UnreadableSource(f"{name!r}: this name can't be kept") from None
+
+
+def _suffix(name: str) -> str:
+    return PurePosixPath(name).suffix.lower()
 
 
 def _too_long(name: str) -> UnreadableSource:
@@ -78,3 +83,6 @@ def _read_pdf(name: str, data: bytes) -> str:
         raise
     except Exception as error:  # a broken PDF can raise nearly anything in pypdf
         raise UnreadableSource(f"{name}: it is not a readable PDF") from error
+
+
+_READERS = {".txt": _read_text, ".md": _read_text, ".pdf": _read_pdf}

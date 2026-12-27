@@ -1,4 +1,4 @@
-# The models the studio may use. Another file with the same keys can take its place.
+# The models the studio may use. Another file with the same keys can take its place: STUDIO_MODEL_CATALOG.
 # A key is never written here: `api_key_env` is the name of the environment variable that holds it.
 # Prices are examples in US dollars. Check them against your provider's before you trust an estimate.
 scripting:
@@ -45,3 +45,12 @@ embedding:
     model: studio-embedding
     api_key_env: LITELLM_API_KEY
     dimensions: 1536
+
+# What makes the clips. A policy limits what a run may cost, so the price of a second matters.
+video:
+  - id: mock
+    kind: mock
+    label: Offline demo (coloured clips)
+    model: mock-video
+    resolution: 1280x720
+    cost_per_second_usd: 0.05

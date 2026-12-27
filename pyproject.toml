@@ -9,6 +9,7 @@ description = "AI Video Studio: an AgentOS that writes a film script from eviden
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",
+    "fastapi==0.168.5",
     "langgraph==1.3.6",
     "langgraph-checkpoint-postgres==3.3.0",
     "llama-index-core==0.14.26",
@@ -18,8 +19,10 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pypdf[crypto]==7.4.2",
+    "python-multipart==0.0.37",
     "pyyaml==6.0.5",
     "sqlalchemy==2.0.59",
+    "uvicorn==0.58.0",
 ]
 
 [dependency-groups]

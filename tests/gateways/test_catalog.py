@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -15,9 +16,16 @@ def test_default_catalog_loads() -> None:
 
 
 def test_choices_expose_only_id_and_label() -> None:
-    choices = load_catalog().scripting_choices()
-    assert choices[0] == ModelChoice(id="mock", label="Offline demo (no model)")
-    assert [choice.model_dump().keys() for choice in choices] == [{"id", "label"}] * 3
+    choices = load_catalog().choices()
+    assert choices.scripting[0] == ModelChoice(id="mock", label="Offline demo (no model)")
+    assert choices.video == (ModelChoice(id="mock", label="Offline demo (coloured clips)"),)
+    assert {name for choice in choices.scripting + choices.video for name in choice.model_dump()} == {"id", "label"}
+
+
+def test_a_run_remembers_what_its_video_model_is_and_costs() -> None:
+    config = load_catalog().video_profile("mock").config()
+    assert (config.profile, config.provider, config.model) == ("mock", "mock", "mock-video")
+    assert (config.resolution, config.cost_per_second_usd) == ("1280x720", Decimal("0.05"))
 
 
 def test_unknown_profile_raises_lookup_error() -> None:
