@@ -1,4 +1,7 @@
-"""What each step of the workflow does. A step may run again after a crash, so it first looks at what is saved."""
+"""What each step of the workflow does. A step may run again after a crash, so it first looks at what is saved.
+
+The checkpoints are only a bookmark. If they are lost, the workflow starts from the first step, and each step finds its
+work done."""
 
 from collections.abc import Callable
 from contextlib import suppress
@@ -35,6 +38,7 @@ from studio.rag.loader import load_source
 from studio.store.run_store import AlreadyRecorded, RunStore, Step
 
 AGENT = "agent"
+BEFORE_RENDERING = {RunStatus.DRAFTING, RunStatus.AWAITING_APPROVAL}
 
 
 class NoEvidence(Exception):
@@ -66,6 +70,8 @@ class StudioNodes:
         self._dispatcher = dispatcher
 
     def ingest_sources(self, state: StudioState) -> None:
+        if self._store.list_evidence(state["run_id"]):
+            return
         self._move(state["run_id"], RunStatus.DRAFTING, _step("ingest_sources", "drafting_started"))
         keys = self._artifacts.list_keys(sources_prefix(state["run_id"]))
         documents = [load_source(source_name(key), self._artifacts.get(key)) for key in keys]
@@ -73,6 +79,8 @@ class StudioNodes:
         self._store.record_event(state["run_id"], _step("ingest_sources", "sources_read"))
 
     def retrieve_evidence(self, state: StudioState) -> None:
+        if self._store.list_evidence(state["run_id"]):
+            return
         evidence = self._index.retrieve(state["run_id"], self._store.get_run(state["run_id"]).brief)
         if not evidence:
             raise NoEvidence
@@ -102,8 +110,12 @@ class StudioNodes:
             feedback=review.command.feedback,
         )
 
-    def evaluate_policy(self, state: StudioState) -> Command[Literal["approval_gate", "stop_without_render"]]:
+    def evaluate_policy(
+        self, state: StudioState
+    ) -> Command[Literal["approval_gate", "dispatch_scene_renders", "stop_without_render"]]:
         run, script = self._store.get_run(state["run_id"]), self._store.get_script(state["run_id"])
+        if run.status not in BEFORE_RENDERING:
+            return Command(goto="dispatch_scene_renders")  # the script was approved before the bookmark was lost
         asked = PolicyInput(
             run_id=run.id,
             script=script,
@@ -153,7 +165,8 @@ class StudioNodes:
         if not jobs:
             jobs = _plan(run, script)
             self._store.add_jobs(run.id, jobs, step)
-        self._move(run.id, RunStatus.RENDERING, step)
+        if run.status in BEFORE_RENDERING:  # else its scenes are under way, and one may be waiting for a person
+            self._move(run.id, RunStatus.RENDERING, step)
         for job in jobs:
             if job.status is JobStatus.PENDING:
                 self._dispatcher.render_scene(job.id)

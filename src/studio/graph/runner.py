@@ -6,16 +6,16 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
-from studio.domain import (
-    ALLOWED_TRANSITIONS,
-    RunStatus,
-)
+from studio.domain import ALLOWED_TRANSITIONS, RunStatus
 from studio.gateways.catalog import UnknownProfile
 from studio.gateways.errors import ModelError
 from studio.graph.nodes import AGENT, NoEvidence, StudioNodes, StudioState
 from studio.rag.loader import SourceError
 from studio.store.run_lock import RunLock
 from studio.store.run_store import RunStore, Step
+
+STOPS_THE_RUN = (SourceError, NoEvidence, UnknownProfile, ModelError)
+"""What a person can mend. After any other error the run stays where it is, for the next try."""
 
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
 
@@ -47,29 +47,32 @@ class WorkflowRunner:
     def advance(self, run_id: str) -> None:
         """Go on as far as possible. Called twice, or with nothing to do, it changes nothing."""
         with self._lock(run_id):
-            if ALLOWED_TRANSITIONS[self._store.get_run(run_id).status]:
-                self._advance(run_id)
+            self._advance(run_id)
 
     def _advance(self, run_id: str) -> None:
         config: RunnableConfig = {"configurable": {"thread_id": run_id}}
-        snapshot = self._graph.get_state(config)
-        if snapshot.values and not self._can_go_on(run_id, snapshot):
-            return
-        try:
-            self._graph.invoke(_what_next(run_id, snapshot), config, durability="sync")
-        except (SourceError, NoEvidence, UnknownProfile, ModelError) as error:
-            self._fail(run_id, self._graph.get_state(config).tasks[0].name, error)
+        while self._can_go_on(run_id, snapshot := self._graph.get_state(config)):
+            try:
+                self._graph.invoke(_what_next(run_id, snapshot), config, durability="sync")
+            except STOPS_THE_RUN as error:
+                self._fail(run_id, self._graph.get_state(config).tasks[0].name, error)
 
     def _can_go_on(self, run_id: str, snapshot: StateSnapshot) -> bool:
         """There are steps left, and none of them waits for a person. (`snapshot.next` leaves out steps that were done
         when the process died, so it can be empty in the middle.)"""
+        if not ALLOWED_TRANSITIONS[self._store.get_run(run_id).status]:
+            return False
+        if not snapshot.values:
+            return True
         decided = all(self._store.get_review(run_id, wait.value) is not None for wait in snapshot.interrupts)
         return bool(snapshot.tasks) and decided
 
     def _fail(self, run_id: str, node: str, error: Exception) -> None:
         usage = error.usage if isinstance(error, ModelError) else None
         step = Step(actor=AGENT, node=node, event="run_failed", usage=usage)
-        self._store.transition(run_id, RunStatus.FAILED, step, stop_reason=str(error))
+        # What a model or a file wrote can be in it, and Postgres takes neither NUL nor half of a surrogate pair.
+        reason = str(error).replace("\0", "\N{REPLACEMENT CHARACTER}").encode("utf-8", "replace").decode("utf-8")
+        self._store.transition(run_id, RunStatus.FAILED, step, stop_reason=reason)
 
 
 def _what_next(run_id: str, snapshot: StateSnapshot) -> StudioState | Command[None] | None:

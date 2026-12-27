@@ -1,5 +1,6 @@
 """The process may die at any moment. A run that is taken up again ends as if nothing had happened."""
 
+from contextlib import suppress
 from itertools import count
 from typing import Any
 
@@ -7,7 +8,8 @@ from langgraph.checkpoint.base import Checkpoint
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import Engine, event
 
-from studio.domain import EditScript, FilmRun, ReviseScript, evolve
+from studio.domain import EditScript, FilmRun, ReviseScript, RunStatus, evolve
+from studio.store.run_store import Step
 from tests.graph.studio import SNAILS, Studio, approve, assert_rendering
 
 
@@ -79,6 +81,55 @@ def test_a_crash_between_two_steps_changes_nothing(engine: Engine) -> None:
         if not bomb.went_off:
             break
     assert crash_at > 10
+
+
+def test_a_decision_that_comes_before_the_run_is_taken_up_again_is_acted_on(engine: Engine) -> None:
+    """The script is there to be read, and the worker died before it remembered that it waits. One message is enough."""
+    decided = 0
+    for crash_at in count(1):
+        bomb = Bomb(crash_at)
+        studio = Studio(engine, CrashingSaver(bomb))
+        run, bomb.armed = studio.create(SNAILS), True
+        with suppress(Crash):
+            studio.runner.advance(run.id)
+        bomb.armed = False
+        if studio.store.get_run(run.id).status is RunStatus.AWAITING_APPROVAL:
+            studio.service.review(run.id, approve(), "mara")
+            studio.restart()
+            studio.runner.advance(run.id)
+            assert_rendering(studio, studio.store.get_run(run.id), version=1)
+            decided += 1
+        if not bomb.went_off:
+            break
+    assert decided > 1
+
+
+def lose_the_checkpoints(studio: Studio) -> None:
+    studio.checkpointer = InMemorySaver()
+    studio.restart()
+
+
+def test_without_its_checkpoints_a_run_goes_on_from_what_is_saved(engine: Engine) -> None:
+    studio = Studio(engine)
+    run = studio.start()
+    lose_the_checkpoints(studio)
+    run = studio.review(run, ReviseScript(script_version=1, feedback="more rain"))
+    assert (run.status, run.script_version) == (RunStatus.AWAITING_APPROVAL, 2)
+    lose_the_checkpoints(studio)
+    run = studio.review(run, approve(2))
+    assert_rendering(studio, run, version=2)
+    assert len(studio.writer.requests) == 2
+
+
+def test_a_step_that_is_repeated_does_not_undo_what_came_after_it(engine: Engine) -> None:
+    studio = Studio(engine)
+    run = studio.review(studio.start(), approve())
+    step = Step(actor="worker", node="render_scene", event="human_takeover")
+    studio.store.transition(run.id, RunStatus.HUMAN_TAKEOVER, step)
+    lose_the_checkpoints(studio)
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.HUMAN_TAKEOVER
+    assert len(studio.store.list_jobs(run.id)) == 3
 
 
 def test_a_crash_in_the_middle_of_a_step_changes_nothing(engine: Engine) -> None:

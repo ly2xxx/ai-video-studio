@@ -1,6 +1,7 @@
 """On SQLite, and on Postgres when there is one."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from threading import Event
 
 import pytest
@@ -36,6 +37,15 @@ def test_a_worker_that_fails_lets_go(engine: Engine) -> None:
         raise RuntimeError("boom")
     with lock("run"):
         pass
+
+
+@pytest.mark.postgres
+def test_many_busy_workers_leave_the_pool_to_the_store(postgres_engine: Engine) -> None:
+    lock = make_run_lock(postgres_engine)
+    with ExitStack() as held:
+        for number in range(20):  # the pool has 15
+            held.enter_context(lock(f"run-{number}"))
+        assert postgres_engine.pool.checkedout() == 0  # type: ignore[attr-defined]
 
 
 @pytest.mark.postgres

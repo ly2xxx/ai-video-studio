@@ -16,7 +16,7 @@ from studio.domain import (
     evolve,
 )
 from studio.gateways.catalog import UnknownProfile
-from studio.gateways.errors import ModelUnavailable
+from studio.gateways.errors import ModelUnavailable, ScriptRejected
 from studio.gateways.factory import MissingKey
 from studio.graph.service import SourceFile
 from studio.policy import load_rules
@@ -155,6 +155,13 @@ def test_a_model_that_is_not_set_up_ends_the_run_and_says_what_is_missing(
     assert run.status is RunStatus.FAILED
     assert run.stop_reason is not None
     assert reason in run.stop_reason
+
+
+def test_a_reason_the_database_can_not_keep_is_kept_as_well_as_it_goes(studio: Studio) -> None:
+    """A model can write any key into its JSON, and the refusal repeats it."""
+    studio.writer.error = ScriptRejected("- a\0b\ud800: Extra inputs are not permitted")
+    run = studio.start()
+    assert (run.status, run.stop_reason) == (RunStatus.FAILED, "- a\ufffdb?: Extra inputs are not permitted")
 
 
 def test_a_fault_of_the_studio_leaves_the_run_where_it_is(studio: Studio) -> None:
