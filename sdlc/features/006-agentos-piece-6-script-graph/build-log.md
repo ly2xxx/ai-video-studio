@@ -48,3 +48,29 @@
 - `MissingKey` is a `ModelError` and no longer a `LookupError`: nobody caught it as one. Its words stay as they were.
 - The runs are written by the agent (`actor="agent"`), not by "system". A script that is approved by itself has no invented reason in its grant.
 - `test_crashes.py` lets the process die before every checkpoint and before every commit in turn, instead of at two chosen places.
+
+## Phase 4: Checkpointer and migration entry point
+
+**Status:** done
+
+**Files:** `pyproject.toml`, `uv.lock`, `src/studio/graph/checkpointer.py`, `src/studio/migrate.py`, `tests/graph/test_checkpointer.py`
+
+**Built:** the workflow keeps its place in Postgres, beside everything else, or in memory when the database is SQLite. `python -m studio.migrate` brings the database up to date: the studio's tables and those of the checkpoints.
+
+**Verify:** `python -m pytest tests/graph/test_checkpointer.py -v`: 2 passed on Postgres 16.
+
+**Deviations:**
+- `open_checkpointer` makes no tables, as the plan's would: LangGraph's `setup()` fails when two processes do it at once, so it belongs to the migration, which one process runs.
+
+## Review fixes
+
+A review of all four phases together found seven faults. Six are fixed, and each has a test that fails without its fix:
+
+- A decision that arrives after the worker died, and before the run is taken up again, is acted on with its first message: `advance` goes on until there is really nothing to do.
+- Repeating the dispatch step after a crash no longer sets a run that waits for a person back to `rendering`.
+- The run lock has connections of its own. Held through a slow model's answer, the engine's pool could run out.
+- The checkpoints are only a bookmark. If they are lost, as with SQLite after a restart, the workflow starts from the first step and each step finds its work done.
+- An error message with a NUL or half a surrogate pair, which a model can cause, is cleaned before it is saved. The run would have stayed in `drafting` and paid the model again.
+- A database address with a space in an option means the same for the checkpoints as for the tables.
+
+One is left to piece 10, whose recovery queues it again every minute: a run or a decision that was saved while the queue was away.
