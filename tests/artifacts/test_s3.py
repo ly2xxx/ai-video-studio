@@ -98,6 +98,10 @@ def test_a_storage_that_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None
         store.check()
 
 
-def test_the_kind_of_a_file_is_kept(s3: "S3Client") -> None:
-    S3ArtifactStore(s3, BUCKET).put("runs/1/film/1.mp4", b"", "video/mp4")
-    assert s3.head_object(Bucket=BUCKET, Key="runs/1/film/1.mp4")["ContentType"] == "video/mp4"
+def test_the_kind_of_a_file_is_kept(s3: "S3Client", tmp_path: Path) -> None:
+    store = S3ArtifactStore(s3, BUCKET)
+    (tmp_path / "film.mp4").touch()
+    store.put("bytes", b"", "video/mp4")
+    store.put_file("file", tmp_path / "film.mp4", "video/mp4")
+    for key in ("bytes", "file"):
+        assert s3.head_object(Bucket=BUCKET, Key=key)["ContentType"] == "video/mp4"
