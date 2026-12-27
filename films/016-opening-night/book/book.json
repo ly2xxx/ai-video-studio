@@ -1,0 +1,371 @@
+{
+  "film": "016-opening-night",
+  "title": "Opening Night",
+  "logline": "The hall stands, the suitcase is there, and one printed form decides how many counters open, who waits for whom, and how everybody changes coats without a visitor noticing.",
+  "pages": [
+    {
+      "page": 5,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/1-p1.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/1-p1.svg",
+      "narration": "The hall is ready, and Pip has the suitcase. But a hall isn't a kitchen table. How many counters? How big a night shift? Which storeroom? Everybody shouts a different number, and Tomas shouts two.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "听谁的？",
+          "gloss": "Who do I listen to?"
+        }
+      ],
+      "shot": "The little runner stands with a worried face beside the open suitcase, which has a reel in it; the hall is behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/1-p2.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/1-p2.svg",
+      "narration": "Quill has one printed form for all halls. What never changes is printed on it. What differs is a yellow blank: two counters here, one there. Whoever writes nonsense into a blank gets the form back.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "填空就行。",
+          "gloss": "Just fill in the blanks."
+        }
+      ],
+      "shot": "The librarian points to a big form with grey lines and three yellow blanks.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "1-p3",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/1-p3.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/1-p3.svg",
+      "narration": "There's no password on the form, because it hangs on the wall and everybody reads it. It only says in which drawer the password lies. Bo has the drawer. Bo is sitting in front of it.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "问我。",
+          "gloss": "Ask me."
+        }
+      ],
+      "shot": "The gatekeeper stands before a cabinet with drawers; a yellow key hangs above it.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/2-p1.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/2-p1.svg",
+      "narration": "In the hall there's a caretaker who reads the form all day long. It says: two counters. One has just fallen over. So the caretaker puts up a new one, and doesn't even ask who did it.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "不是我！",
+          "gloss": "It wasn't me!"
+        }
+      ],
+      "shot": "Two hatches with bells in the wall; the film maker holds up both hands.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/2-p2.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/2-p2.svg",
+      "narration": "Before anybody starts, the big book gets its lines, from one hand only. The others wait until they see the new lines. Once, three drew lines at the same time. It looked like a fishing net.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "一个人画线。",
+          "gloss": "One of us draws the lines."
+        }
+      ],
+      "shot": "The librarian leans over the open ledger on a table.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/2-p3.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/2-p3.svg",
+      "narration": "The parts of the studio talk to each other, and to nobody else. The counter may ask the book, the night shift may, too. A stranger from the next room knocks and hears nothing, not even a no.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "没人。",
+          "gloss": "Nobody's here."
+        }
+      ],
+      "shot": "The gatekeeper stands beside a closed shutter in the wall and holds up a hand.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/3-p1.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/3-p1.svg",
+      "narration": "On Thursday there are new coats, with a better pocket. Everybody changes, but not all at once. First a new coat stands at the counter. Only then may the old one go home. No visitor notices.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "换好了？",
+          "gloss": "Changed already?"
+        }
+      ],
+      "shot": "Two work coats hang on the wall, a grey one and a blue one; the director looks on, surprised.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/3-p2.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/3-p2.svg",
+      "narration": "The night shift does it the other way around, for there's only room for one camera. The old one finishes its scene and leaves. The next one carries on with scene four.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "先拍完。",
+          "gloss": "Finish the scene first."
+        }
+      ],
+      "shot": "The film maker stands behind a camera that looks at the snail on a table; the evening is dark.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/3-p3.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/3-p3.svg",
+      "narration": "The new coat doesn't fit? Quill has kept the last form. One word, and everything is as it was yesterday. Only the book keeps its new lines, drawn so that the old coats can read them, too.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "昨天的还在。",
+          "gloss": "I kept yesterday's."
+        }
+      ],
+      "shot": "The librarian holds two forms side by side above the open ledger.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/4-p1.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/4-p1.svg",
+      "narration": "The way there is written in a booklet: build the hall, send the boxes, fill in the form, order one film. Mara has never built a thing. After the last line there's a snail on the wall.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "连我都行！",
+          "gloss": "Even I can do it!"
+        }
+      ],
+      "shot": "The director cheers beside a clipboard with green signs; the snail shines on a cloth on the wall.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 15,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/4-p2.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/4-p2.svg",
+      "narration": "Then the whole town sits there. Every sentence of this film knows where it comes from. The four rules were kept, somebody said yes, and every scene was paid for once. Bo has checked it. Twice.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "可以开始。",
+          "gloss": "You may begin."
+        }
+      ],
+      "shot": "In the dark hall the gatekeeper stands beside the big bright cloth with the snail.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 16,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/016-opening-night/book/pictures/4-p3.jpg",
+      "illustration": "films/016-opening-night/book/illustrations/4-p3.svg",
+      "narration": "Programmers say: Kubernetes and Helm. Pip says: a hall and a form. The snail crosses the finish line, very slowly, and everybody claps. Outside stands the red suitcase, shut and ready. There are other towns, too.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "再来一部？",
+          "gloss": "One more film?"
+        }
+      ],
+      "shot": "The little runner waves beside the shut red suitcase; the hall behind has a red roof.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "quill",
+      "kit": "cards/kit/quill.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "suitcase",
+      "kit": "cards/kit/suitcase.svg"
+    },
+    {
+      "card": "hall",
+      "kit": "cards/kit/hall.svg"
+    },
+    {
+      "card": "form",
+      "kit": "cards/kit/form.svg"
+    },
+    {
+      "card": "cabinet",
+      "kit": "cards/kit/cabinet.svg"
+    },
+    {
+      "card": "key",
+      "kit": "cards/kit/key.svg"
+    },
+    {
+      "card": "hatch",
+      "kit": "cards/kit/hatch.svg"
+    },
+    {
+      "card": "ledger",
+      "kit": "cards/kit/ledger.svg"
+    },
+    {
+      "card": "coat",
+      "kit": "cards/kit/coat.svg"
+    },
+    {
+      "card": "camera",
+      "kit": "cards/kit/camera.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "checklist",
+      "kit": "cards/kit/checklist.svg"
+    },
+    {
+      "card": "picture",
+      "kit": "cards/kit/picture.svg"
+    }
+  ],
+  "pdf": "opening-night.pdf"
+}
