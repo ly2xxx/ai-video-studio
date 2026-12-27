@@ -1,7 +1,7 @@
 {
   "film": "001-ticket-with-boxes",
   "title": "The Ticket with Boxes",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -13,19 +13,11 @@
     },
     {
       "panel": "1-p1",
-      "who": "pip",
-      "text": "Define not too long.",
-      "mood": "deadpan",
-      "added": true,
-      "id": "1-p1-2"
-    },
-    {
-      "panel": "1-p1",
       "who": "mara",
       "text": "I want a snail film! Not too long.",
       "mood": "excited",
       "added": false,
-      "id": "1-p1-3"
+      "id": "1-p1-2"
     },
     {
       "panel": "1-p2",
@@ -38,7 +30,7 @@
     {
       "panel": "1-p2",
       "who": "tomas",
-      "text": "Maybe not too long means long-ish.",
+      "text": "Long for a snail, or long for us?",
       "mood": "happy",
       "added": true,
       "id": "1-p2-2"
@@ -70,7 +62,7 @@
     {
       "panel": "2-p1",
       "who": "tomas",
-      "text": "One hour is safe. Safe and sleepy.",
+      "text": "One hour. Nobody ever complained about one hour.",
       "mood": "deadpan",
       "added": true,
       "id": "2-p1-2"
@@ -102,18 +94,10 @@
     {
       "panel": "2-p2",
       "who": "pip",
-      "text": "Soft words wobble.",
-      "mood": "deadpan",
-      "added": true,
-      "id": "2-p2-3"
-    },
-    {
-      "panel": "2-p2",
-      "who": "pip",
       "text": "These words have no shape.",
       "mood": "excited",
       "added": false,
-      "id": "2-p2-4"
+      "id": "2-p2-3"
     },
     {
       "panel": "3-p1",
@@ -126,7 +110,7 @@
     {
       "panel": "3-p1",
       "who": "pip",
-      "text": "Boxes stop words from wobbling.",
+      "text": "A box asks one thing, and only one thing.",
       "mood": "happy",
       "added": true,
       "id": "3-p1-2"
@@ -182,18 +166,10 @@
     {
       "panel": "3-p3",
       "who": "mara",
-      "text": "Who knew a number could feel strict?",
-      "mood": "happy",
-      "added": true,
-      "id": "3-p3-2"
-    },
-    {
-      "panel": "3-p3",
-      "who": "mara",
       "text": "Eight seconds.",
       "mood": "excited",
       "added": false,
-      "id": "3-p3-3"
+      "id": "3-p3-2"
     },
     {
       "panel": "4-p1",
@@ -206,7 +182,7 @@
     {
       "panel": "4-p1",
       "who": "tomas",
-      "text": "No wondering. This feels illegal.",
+      "text": "Every box is full. I love full boxes.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p1-2"
@@ -246,7 +222,7 @@
     {
       "panel": "4-p2",
       "who": "mara",
-      "text": "Then let us collect early nos.",
+      "text": "And this time the snail stayed awake!",
       "mood": "happy",
       "added": true,
       "id": "4-p2-3"
@@ -254,7 +230,7 @@
     {
       "panel": "4-p2",
       "who": "tomas",
-      "text": "I will start with the snail.",
+      "text": "So did I.",
       "mood": "happy",
       "added": true,
       "id": "4-p2-4"
