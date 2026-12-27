@@ -2,9 +2,11 @@ import asyncio
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
-from studio.domain import RenderErrorKind
-from studio.gateways.clip_makers import BytesClipMaker
+from studio.domain import RenderErrorKind, RenderFailure
+from studio.ffmpeg import Ffmpeg
+from studio.gateways.clip_makers import BytesClipMaker, FfmpegClipMaker
 from studio.gateways.mock_video import MockFailure, MockVideoAdapter
 from studio.gateways.video import ProviderJob, VideoGatewayError
 from tests.builders import make_video_request
@@ -14,6 +16,13 @@ REQUEST = make_video_request()
 
 def submit(video: MockVideoAdapter, prompt: str = REQUEST.prompt) -> ProviderJob:
     return asyncio.run(video.submit(make_video_request(prompt=prompt)))
+
+
+@pytest.mark.parametrize(("state", "failed"), [("running", True), ("succeeded", True), ("failed", False)])
+def test_a_job_has_a_failure_exactly_when_it_failed(state: str, failed: bool) -> None:
+    failure = RenderFailure(kind=RenderErrorKind.TIMEOUT, message="too slow") if failed else None
+    with pytest.raises(ValidationError):
+        ProviderJob.model_validate({"id": "j", "state": state, "failure": failure})
 
 
 def test_the_same_key_is_one_job_and_one_bill() -> None:
@@ -61,3 +70,11 @@ def test_a_job_outlives_the_process_that_handed_it_in(tmp_path: Path) -> None:
     assert (tmp_path / "s01.mp4").read_text() == f"clip {REQUEST.idempotency_key} 8s 1280x720"
     with pytest.raises(VideoGatewayError):
         asyncio.run(another.fetch("video_1", tmp_path / "s01.mp4"))
+
+
+def test_a_clip_that_cannot_be_made_is_the_providers_failure(tmp_path: Path) -> None:
+    video = MockVideoAdapter(FfmpegClipMaker(Ffmpeg("/nowhere/ffmpeg")))
+    with pytest.raises(VideoGatewayError) as told:
+        asyncio.run(video.fetch(submit(video).id, tmp_path / "s01.mp4"))
+    assert told.value.failure.kind is RenderErrorKind.PROVIDER_REJECTED
+    assert list(tmp_path.iterdir()) == []

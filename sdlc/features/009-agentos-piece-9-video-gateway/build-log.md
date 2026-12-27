@@ -6,11 +6,12 @@
 
 **Files:** `src/studio/domain/{__init__,policy,render}.py`, `src/studio/gateways/catalog.{py,yaml}`, `contracts/`, `docs/policy.md`, `tests/domain/{test_policy,test_render}.py`, `tests/fixtures/opa/input.json`, `tests/gateways/test_catalog.py`, `tests/api/test_runs.py`
 
-**Built:** a model that makes clips of 4, 6 or 8 seconds is paid for those lengths, and policy reckons with them. A job says why it needs a person. The catalog offers the offline model, LiteLLM and a provider of one's own.
+**Built:** a model that makes clips of 4, 6 or 8 seconds is paid for those lengths, and policy reckons with them. A job says why it needs a person. The catalog knows three kinds of video model, and its file names the offline one and LiteLLM.
 
 **Verify:** `python -m pytest tests/domain/test_policy.py tests/domain/test_render.py tests/gateways/test_catalog.py tests/api/test_runs.py tests/api/test_contract.py tests/policy/test_docs.py tests/policy/test_opa.py -v`: 81 passed
 
 **Deviations:**
+- `catalog.yaml` has no `direct` entry, as the design says: the example's dialect belongs to no real vendor, so a profile of it could never work. The plan took it that one was there already.
 - The lengths are checked by the field's type (`Field(ge=1)`), where the plan has a validator of its own. The same values are refused.
 - The example in `docs/policy.md` keeps the offline model, which makes every length, so its cost stays easy to follow. The Rego has the rule for fixed lengths.
 - The tests have shorter names than the plan's; each behaviour of the plan has one.
@@ -27,6 +28,8 @@
 
 **Deviations:**
 - `Ffmpeg.run` and the clip makers are `async`, as the design says, where the plan has a blocking `Popen`. A worker makes several scenes at once in one event loop, and a cancelled scene has to stop its FFmpeg.
+- When its work is cancelled, FFmpeg is killed and the cancel goes on (`CancelledError`), where the spec asks for `FfmpegFailed`. A cancel that turns into another error would be taken for a failed render.
+- A job that will be blocked is not billed, because that is what providers do.
 - An offline clip is as long and as large as it was asked for, and its picture comes from the key. The plan's clip is always one black second of 32 by 32, so a film of them would show nothing.
 - The offline model remembers in its job's id what it needs, as planned; the id also holds the length and the size.
 - The tests have other names than the plan's; each behaviour of the plan has one.
@@ -43,6 +46,8 @@
 
 **Deviations:**
 - The clip makers in the factory's signature are the protocol `ClipMaker`, where the plan lists the two classes.
+- An answer that is no job says "did not answer with a job", and a damaged body "sent an answer that can't be read", as the design has it. The spec has only the second.
+- The example dialect has fields of its own (`jobs`, `duration`, `width`, `height`, `video_url`), so that the tests show two vendors that differ.
 - Messages begin with the profile's name, as those of the script models do ("litellm can't be reached").
 - The tests have other names than the plan's; each behaviour of the plan has one.
 
