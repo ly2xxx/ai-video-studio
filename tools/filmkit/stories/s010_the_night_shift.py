@@ -2,7 +2,6 @@ from draw import (
     bell,
     circle,
     clock,
-    flat,
     hatch,
     lamp,
     ledger,
