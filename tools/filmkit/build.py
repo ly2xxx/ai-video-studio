@@ -70,6 +70,8 @@ PROPS = {
     "desk": ("The desk", "a wooden desk with a big pale sheet in an orange frame that shows what the studio is doing"),
     "page": ("The page", "a page of a script with an old line crossed out in red and a new line in green"),
     "lamps": ("The lamps", "a row of small lamps, one for each scene, with a tick, three dots or a cross"),
+    "suitcase": ("The suitcase", "a red suitcase with brass locks that holds a whole studio"),
+    "plug": ("The plug", "a big green plug with two pins and a black cable"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -132,6 +134,8 @@ def cards(root: Path) -> None:
         "thread": draw.thread(200, 220, ((-105, -30), (-35, 20), (35, -40), (105, 10)), 1.5),
         "desk": draw.desk(200, 410, [draw.lamps(0, -180, (True, None, False), 0.8)], 1.2),
         "page": draw.page(200, 250, 2.1),
+        "suitcase": draw.suitcase(200, 380, 1.1, [draw.reel(-60, -120, 0.7), draw.ticket(40, -140, scale=0.7)]),
+        "plug": draw.plug(190, 230, 2.2),
         "lamps": draw.lamps(200, 250, (True, True, None, False), 1.2),
     }
     for name, (shown, look) in PROPS.items():

@@ -1,0 +1,233 @@
+from draw import (
+    camera,
+    clock,
+    desk,
+    hatch,
+    key,
+    lamp,
+    lamps,
+    ledger,
+    person,
+    plug,
+    rect,
+    reel,
+    room,
+    scrap,
+    shelf,
+    slip,
+    snail,
+    suitcase,
+    table,
+    ticket,
+    tray,
+    window,
+)
+
+HALL = room("#f0d9b0", "#a97a4e")
+WORKSHOP = room("#cfdcc4", "#8d7a5c")
+OFFICE = room("#e6c9bd", "#94664a")
+YARD = room("#bfe0e6", "#9bb27a")
+DOOR = rect(560, 150, 170, 310, "#8a5a34", 6, 4) + rect(690, 300, 14, 14, "#e0a526", 3, 7)
+
+STORY = {
+    "film": "014-the-studio-in-a-suitcase",
+    "title": "The Studio in a Suitcase",
+    "logline": "The studio works, but only in one house, until Pip packs all of it into a red suitcase, and everybody learns what had been forgotten.",
+    "lesson": "Piece 14 of the AgentOS film studio: one command that starts every part in the right order, ports that only this computer reaches, no keys in the box, a provider that keeps its own ledger, and a test that makes a real film.",
+    "scenes": [
+        {
+            "title": "It works at home",
+            "prop": "suitcase",
+            "panels": [
+                {
+                    "narration": "A letter comes from the next town. They would like a studio, too. Tomas writes down how to build one. The list has forty lines, and after line nine nobody in the next town is speaking to anybody.",
+                    "dialogue": [("tomas", "在我这儿没问题。", "It works at my place.")],
+                    "shot": "The film maker shrugs beside a table covered with scraps of paper; a camera stands by the window.",
+                    "characters": ["tomas"],
+                    "props": ["scrap", "camera"],
+                    "draw": [
+                        OFFICE,
+                        window(80, 80),
+                        table(280, 430, 300, 100),
+                        scrap(340, 404, -6, 0.9),
+                        scrap(430, 402, 8, 0.9),
+                        scrap(515, 404, -3, 0.9),
+                        camera(690, 560, 1.15),
+                        person("tomas", 150, 565, "smile", "wide", "wide", 1.6),
+                    ],
+                },
+                {
+                    "narration": "So Pip fetches a suitcase, and packs not the list but the studio: the desk, the big book, the tray, the camera, the reels. Everything goes in exactly as it is, down to the last screw.",
+                    "dialogue": [("pip", "全部带走！", "We take everything!")],
+                    "shot": "An open red suitcase with a reel, a ticket and the ledger in it; the little runner throws up both arms.",
+                    "characters": ["pip"],
+                    "props": ["suitcase", "reel", "ticket", "ledger"],
+                    "draw": [
+                        WORKSHOP,
+                        shelf(40, 70, 210, 1),
+                        suitcase(
+                            500,
+                            555,
+                            1.5,
+                            [reel(-92, -118, 0.78), ledger(6, -126, 0.72), ticket(96, -132, scale=0.8, turn=6)],
+                        ),
+                        person("pip", 150, 565, "open", "up", "up", 1.6),
+                    ],
+                },
+                {
+                    "narration": "In the next town somebody opens the suitcase and pushes in one plug. That's the whole list now. One line, and it can't be read wrongly, not even late in the evening.",
+                    "dialogue": [("mara", "一插就行？", "Just plug it in?")],
+                    "shot": "The director holds up a hand toward a big green plug whose cable leads into the open suitcase.",
+                    "characters": ["mara"],
+                    "props": ["plug", "suitcase", "reel"],
+                    "draw": [
+                        YARD,
+                        plug(420, 190, 1.7),
+                        suitcase(610, 555, 1.0, [reel(60, -120, 0.7)]),
+                        person("mara", 180, 565, "open", "hip", "reach", 1.6),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "Who gets up first",
+            "prop": "clock",
+            "panels": [
+                {
+                    "narration": "The first morning goes wrong. Everybody wakes up at once. Pip wants to write in the big book, and the big book is still asleep. So Pip falls over it, gets up, and falls over it again.",
+                    "dialogue": [("pip", "它还没醒！", "It isn't awake yet!")],
+                    "shot": "The closed ledger lies on the table; the little runner beside it is worried, a clock hangs above.",
+                    "characters": ["pip"],
+                    "props": ["ledger", "clock"],
+                    "draw": [
+                        HALL,
+                        clock(420, 160, 1.7, 5),
+                        table(290, 430, 280, 100),
+                        ledger(430, 370, 1.0, 0, False),
+                        person("pip", 160, 565, "worry", "wide", "chin", 1.6),
+                    ],
+                },
+                {
+                    "narration": "Now there's an order. First the book wakes up and says so. Then its pages are ruled. Then the counter opens and the night shift comes in. Last of all, the desk lights up.",
+                    "dialogue": [("quill", "一个一个来。", "One after the other.")],
+                    "shot": "The librarian points to four lamps on the wall; the first three have ticks, the last one has dots.",
+                    "characters": ["quill"],
+                    "props": ["lamps", "ledger"],
+                    "draw": [
+                        WORKSHOP,
+                        lamps(470, 170, (True, True, True, None), 1.7),
+                        table(360, 430, 280, 100),
+                        ledger(500, 382, 1.05),
+                        person("quill", 150, 565, "smile", "hip", "up", 1.6),
+                    ],
+                },
+                {
+                    "narration": "And nobody asks whether somebody is there. They ask whether somebody is ready. A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.",
+                    "dialogue": [("bo", "在，不等于好了。", "Here isn't ready.")],
+                    "shot": "The gatekeeper stands by the hatch and points to its bell.",
+                    "characters": ["bo"],
+                    "props": ["hatch"],
+                    "draw": [
+                        HALL,
+                        hatch(540, 230, 1.5),
+                        person("bo", 200, 565, "flat", "hip", "reach", 1.6),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "What stays out",
+            "prop": "key",
+            "panels": [
+                {
+                    "narration": "Bo looks through the suitcase before it's shut, and takes one thing out again: the key. Whoever gets the suitcase would get the key, too. There's a slip in its place that says where to put your own.",
+                    "dialogue": [("bo", "钥匙不进箱子。", "No keys in the case.")],
+                    "shot": "The gatekeeper stands beside the open suitcase, a yellow key above, a slip inside.",
+                    "characters": ["bo"],
+                    "props": ["key", "suitcase", "slip"],
+                    "draw": [
+                        OFFICE,
+                        suitcase(530, 555, 1.45, [slip(-50, -130, -5, 0.95), reel(80, -122, 0.75)]),
+                        key(330, 130, 1.5, -10),
+                        person("bo", 180, 565, "flat", "hip", "up", 1.6),
+                    ],
+                },
+                {
+                    "narration": "The doors of the new studio open to the inside only. One day a stranger's note comes under the door: please make ten films, and pay for them. Bo looks at where it comes from, and puts it back outside.",
+                    "dialogue": [("bo", "不是我们家的。", "That isn't one of ours.")],
+                    "shot": "The gatekeeper stands before a closed wooden door and holds up a hand; a scrap lies on the floor.",
+                    "characters": ["bo"],
+                    "props": ["scrap"],
+                    "draw": [
+                        HALL,
+                        DOOR,
+                        scrap(520, 540, 8, 1.05),
+                        person("bo", 290, 565, "flat", "hip", "up", 1.6),
+                    ],
+                },
+                {
+                    "narration": "Without a key the studio still works. It has a cardboard camera inside that makes colored little films for nothing. So the next town can try everything first, and fetch its purse later.",
+                    "dialogue": [("tomas", "先玩，后付。", "Play now, pay later.")],
+                    "shot": "A camera of cardboard looks at the snail on a table; the film maker is pleased.",
+                    "characters": ["tomas"],
+                    "props": ["camera", "snail"],
+                    "draw": [
+                        WORKSHOP,
+                        camera(350, 555, 1.6, "#d9b98a"),
+                        table(520, 440, 230, 90),
+                        snail(630, 402, 0.85),
+                        person("tomas", 140, 565, "open", "hip", "reach", 1.6),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "One real film",
+            "prop": "reel",
+            "panels": [
+                {
+                    "narration": "How do you know that nothing was forgotten? Not by looking into the suitcase. Before each journey Quill opens it in an empty room, plugs it in, and orders one film, from the wish to the last picture.",
+                    "dialogue": [("quill", "一部就够。", "One film will do.")],
+                    "shot": "In an empty room the open suitcase shows a lit row of lamps; the librarian holds a ticket's end.",
+                    "characters": ["quill"],
+                    "props": ["suitcase", "ticket", "lamps"],
+                    "draw": [
+                        HALL,
+                        suitcase(520, 555, 1.45, [lamps(0, -160, (True, True, None), 0.85)]),
+                        ticket(300, 210, (True, True, None), 0.95, -5),
+                        person("quill", 160, 565, "smile", "hip", "point", 1.6),
+                    ],
+                },
+                {
+                    "narration": "Four journeys are rehearsed. Somebody says no. The film house is busy. One scene is refused. All goes well. And the film house keeps its own book, so that nobody has to believe the studio when it says: paid once.",
+                    "dialogue": [("tomas", "对账，一分不差。", "The books match exactly.")],
+                    "shot": "Two ledgers lie on a long table; the film maker leans over them, content, a tray of tickets beside.",
+                    "characters": ["tomas"],
+                    "props": ["ledger", "tray"],
+                    "draw": [
+                        OFFICE,
+                        lamp(480, 60),
+                        person("tomas", 150, 565, "smile", "hip", "reach", 1.6),
+                        table(250, 430, 500, 100),
+                        ledger(350, 384, 0.95),
+                        ledger(520, 384, 0.95),
+                        tray(670, 421, 2, 0.85),
+                    ],
+                },
+                {
+                    "narration": "Programmers say: containers. What runs in the one box runs in the other, on a table or in a hall for thousands. The next journey goes to a very big hall. Pip is already carrying the suitcase.",
+                    "dialogue": [("pip", "去哪儿？", "Where to?")],
+                    "shot": "The little runner waves beside the shut red suitcase in the yard; the desk with the snail stands behind.",
+                    "characters": ["pip"],
+                    "props": ["suitcase", "desk", "snail"],
+                    "draw": [
+                        YARD,
+                        desk(570, 500, [snail(-6, -168, 0.92)], 1.15),
+                        suitcase(330, 565, 0.95, open_=False),
+                        person("pip", 130, 565, "open", "up", "reach", 1.6),
+                    ],
+                },
+            ],
+        },
+    ],
+}
