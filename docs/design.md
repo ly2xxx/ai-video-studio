@@ -121,7 +121,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
 
 ## Done
 
-Nothing yet.
+- **Piece 1** (`src/studio/domain/`): every model, enum and rule of the studio, exported from `studio.domain`; `tests/builders.py` makes a valid one of each (`make_run`, `make_script`, `make_job`, …). `contracts/domain.schema.json` is the
+  contract with the browser, and `frontend/src/domain.ts` holds its lists of values, checked by `npm test`. CI has the jobs `python` and `web`.
 
 ## Extension points
 
