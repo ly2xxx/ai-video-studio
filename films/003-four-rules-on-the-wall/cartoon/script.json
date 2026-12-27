@@ -1,7 +1,7 @@
 {
   "film": "003-four-rules-on-the-wall",
   "title": "Four Rules on the Wall",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -165,19 +165,11 @@
     },
     {
       "panel": "3-p3",
-      "who": "gregore",
-      "text": "I have had that name all my life.",
-      "mood": "deadpan",
-      "added": true,
-      "id": "3-p3-2"
-    },
-    {
-      "panel": "3-p3",
       "who": "mara",
       "text": "That is his name!",
       "mood": "excited",
       "added": false,
-      "id": "3-p3-3"
+      "id": "3-p3-2"
     },
     {
       "panel": "4-p1",
