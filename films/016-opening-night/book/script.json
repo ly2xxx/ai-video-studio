@@ -1,0 +1,323 @@
+{
+  "film": "016-opening-night",
+  "title": "Opening Night",
+  "logline": "The hall stands, the suitcase is there, and one printed form decides how many counters open, who waits for whom, and how everybody changes coats without a visitor noticing.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "Fill in the blanks",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "The hall is ready, and Pip has the suitcase. But a hall isn't a kitchen table. How many counters? How big a night shift? Which storeroom? Everybody shouts a different number, and Tomas shouts two.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "听谁的？",
+              "gloss": "Who do I listen to?"
+            }
+          ],
+          "shot": "The little runner stands with a worried face beside the open suitcase, which has a reel in it; the hall is behind.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "suitcase",
+              "form": "usual"
+            },
+            {
+              "id": "hall",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "Quill has one printed form for all halls. What never changes is printed on it. What differs is a yellow blank: two counters here, one there. Whoever writes nonsense into a blank gets the form back.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "填空就行。",
+              "gloss": "Just fill in the blanks."
+            }
+          ],
+          "shot": "The librarian points to a big form with grey lines and three yellow blanks.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "form",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p3",
+          "narration": "There's no password on the form, because it hangs on the wall and everybody reads it. It only says in which drawer the password lies. Bo has the drawer. Bo is sitting in front of it.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "问我。",
+              "gloss": "Ask me."
+            }
+          ],
+          "shot": "The gatekeeper stands before a cabinet with drawers; a yellow key hangs above it.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "cabinet",
+              "form": "usual"
+            },
+            {
+              "id": "key",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "Somebody is always there",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "In the hall there's a caretaker who reads the form all day long. It says: two counters. One has just fallen over. So the caretaker puts up a new one, and doesn't even ask who did it.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "不是我！",
+              "gloss": "It wasn't me!"
+            }
+          ],
+          "shot": "Two hatches with bells in the wall; the film maker holds up both hands.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "Before anybody starts, the big book gets its lines, from one hand only. The others wait until they see the new lines. Once, three drew lines at the same time. It looked like a fishing net.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "一个人画线。",
+              "gloss": "One of us draws the lines."
+            }
+          ],
+          "shot": "The librarian leans over the open ledger on a table.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p3",
+          "narration": "The parts of the studio talk to each other, and to nobody else. The counter may ask the book, the night shift may, too. A stranger from the next room knocks and hears nothing, not even a no.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "没人。",
+              "gloss": "Nobody's here."
+            }
+          ],
+          "shot": "The gatekeeper stands beside a closed shutter in the wall and holds up a hand.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "New coats",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "On Thursday there are new coats, with a better pocket. Everybody changes, but not all at once. First a new coat stands at the counter. Only then may the old one go home. No visitor notices.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "换好了？",
+              "gloss": "Changed already?"
+            }
+          ],
+          "shot": "Two work coats hang on the wall, a grey one and a blue one; the director looks on, surprised.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "coat",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "The night shift does it the other way around, for there's only room for one camera. The old one finishes its scene and leaves. The next one carries on with scene four.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "先拍完。",
+              "gloss": "Finish the scene first."
+            }
+          ],
+          "shot": "The film maker stands behind a camera that looks at the snail on a table; the evening is dark.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "camera",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "The new coat doesn't fit? Quill has kept the last form. One word, and everything is as it was yesterday. Only the book keeps its new lines, drawn so that the old coats can read them, too.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "昨天的还在。",
+              "gloss": "I kept yesterday's."
+            }
+          ],
+          "shot": "The librarian holds two forms side by side above the open ledger.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "form",
+              "form": "usual"
+            },
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "The light goes out",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "The way there is written in a booklet: build the hall, send the boxes, fill in the form, order one film. Mara has never built a thing. After the last line there's a snail on the wall.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "连我都行！",
+              "gloss": "Even I can do it!"
+            }
+          ],
+          "shot": "The director cheers beside a clipboard with green signs; the snail shines on a cloth on the wall.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "checklist",
+              "form": "usual"
+            },
+            {
+              "id": "picture",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "Then the whole town sits there. Every sentence of this film knows where it comes from. The four rules were kept, somebody said yes, and every scene was paid for once. Bo has checked it. Twice.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "可以开始。",
+              "gloss": "You may begin."
+            }
+          ],
+          "shot": "In the dark hall the gatekeeper stands beside the big bright cloth with the snail.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "picture",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "Programmers say: Kubernetes and Helm. Pip says: a hall and a form. The snail crosses the finish line, very slowly, and everybody claps. Outside stands the red suitcase, shut and ready. There are other towns, too.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "再来一部？",
+              "gloss": "One more film?"
+            }
+          ],
+          "shot": "The little runner waves beside the shut red suitcase; the hall behind has a red roof.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "suitcase",
+              "form": "usual"
+            },
+            {
+              "id": "hall",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

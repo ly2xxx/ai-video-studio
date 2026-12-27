@@ -603,6 +603,72 @@ def plug(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
     return group("prop:plug", x, y, parts, scale, turn)
 
 
+def blueprint(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    """Blue paper with the plan of a hall: what there should be."""
+    white = "#eaf4f7"
+    parts = [
+        rect(-120, -78, 240, 156, "#2f6f9f", 5, 4),
+        rect(-92, -54, 184, 108, "none", 4, 0, white),
+        path("M-20 -54 L-20 10 M-20 34 L-20 54 M-20 -8 L92 -8 M36 -8 L36 54", width=4, stroke=white),
+        path("M-92 10 A30 30 0 0 1 -62 40", width=3, stroke=white),
+        circle(36, -32, 9, "none", 3, white),
+    ]
+    return group("prop:blueprint", x, y, parts, scale, turn)
+
+
+def hall(x: float, y: float, scale: float = 1, *, odd: bool = False, fill: str = "#d9b98a") -> str:
+    """A big hall with a round roof that stands on `y`. An odd one has its door on the roof."""
+    door = [rect(-20, -62, 40, 62, "#8a5a34", 4, 3), circle(10, -30, 3, "#e0a526", 2)]
+    parts = [path("M-130 -100 Q0 -210 130 -100 Z", "#c2543f", 5), rect(-120, -100, 240, 100, fill, 5)]
+    parts += [rect(x0, -76, 34, 34, "#a9dcea", 4) for x0 in (-98, 64)]
+    parts.append(group("part:door", 40, -128, door, 1, 14) if odd else "".join(door))
+    return group("prop:hall", x, y, parts, scale)
+
+
+def checklist(x: float, y: float, rows: Sequence[bool | None], scale: float = 1, turn: float = 0) -> str:
+    """A clipboard. A row has a green plus for a thing to build, a red minus for one to tear down, or nothing."""
+    high = 44 + 30 * len(rows)
+    parts = [rect(-66, -high / 2, 132, high, "#c08a5a", 5, 6), rect(-54, -high / 2 + 14, 108, high - 26, "#fdf8ea", 3)]
+    parts.append(rect(-22, -high / 2 - 8, 44, 18, "#7d7a86", 4, 4))
+    for number, row in enumerate(rows):
+        y0 = -high / 2 + 38 + 30 * number
+        parts.append(path(f"M-14 {y0} L42 {y0}", width=5, stroke="#8a8577"))
+        if row is not None:
+            down = "" if row is False else f" M-32 {y0 - 9} L-32 {y0 + 9}"
+            parts.append(path(f"M-42 {y0} L-22 {y0}{down}", width=6, stroke="#2f8f5b" if row else "#c23b30"))
+    return group("prop:checklist", x, y, parts, scale, turn)
+
+
+def form(x: float, y: float, scale: float = 1, turn: float = 0, filled: int = 3) -> str:
+    """The printed form: grey lines that are always the same, yellow blanks to fill in."""
+    parts = [rect(-70, -90, 140, 180, "#fdf8ea", 5, 4), rect(-54, -76, 108, 16, "#2f9bb3", 3, 3)]
+    for number, y0 in enumerate((-38, 6, 50)):
+        parts.append(path(f"M-54 {y0} L-6 {y0} M-54 {y0 + 16} L-20 {y0 + 16}", width=5, stroke="#8a8577"))
+        parts.append(rect(6, y0 - 12, 50, 30, "#f6d877", 3, 3))
+        if number < filled:
+            parts.append(path(f"M14 {y0 + 6} q8 -14 14 0 q6 12 18 -4", width=4))
+    return group("prop:form", x, y, parts, scale, turn)
+
+
+def coat(x: float, y: float, scale: float = 1, fill: str = "#2f9bb3") -> str:
+    """A work coat on its hook, which is at (x, y)."""
+    parts = [
+        path("M0 0 q14 -14 14 -24 q0 -14 -14 -14", width=5),
+        path(
+            "M-20 0 L20 0 L54 26 L70 104 L46 110 L38 66 L40 150 L-40 150 L-38 66 L-46 110 L-70 104 L-54 26 Z", fill, 5
+        ),
+        path("M0 4 L0 150 M-20 0 L0 24 L20 0", width=4),
+        rect(10, 92, 24, 26, "#e0a526", 3, 2),
+    ]
+    return group("prop:coat", x, y, parts, scale)
+
+
+def picture(x: float, y: float, parts: Sequence[str] = (), scale: float = 1) -> str:
+    """The big white cloth on the wall, with what is shown on it."""
+    cloth = [rect(-170, -110, 340, 220, "#fdf8ea", 7, 4), rect(-184, -124, 368, 18, "#8a5a34", 5, 6)]
+    return group("prop:picture", x, y, [*cloth, *parts], scale)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
