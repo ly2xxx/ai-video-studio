@@ -1,0 +1,343 @@
+{
+  "film": "015-the-hall-on-paper",
+  "title": "The Hall on Paper",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The suitcase stands in a very big field. Here the studio is to make films for thousands. But there's no hall, no floor and no socket.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "I need three adapters.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Pip holds up the plug and turns around twice.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "Plug it in where?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Tomas has built halls before, all from memory.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "It's all in my head.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Some walls here, a door there. The last one had its door on the roof. Nobody ever found out why, and nobody could build it a second time.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "So Quill unrolls blue paper. On it stands what there should be, not what to do: one piece of land, one floor, three shelves, one storeroom. Whoever builds from it builds the same hall. Always.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "quill",
+      "text": "Write what you want.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Before anybody lifts a stone, the paper is held against the field. What's missing? What's too much?",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "I want a shorter list.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "That makes a list: many things to add, nothing to change, nothing to tear down.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "First the list, please.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Mara reads the list in peace. In the last line it says: tear down the storeroom, with all films in it.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "mara",
+      "text": "My hands are shaking.",
+      "mood": "shock",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "mara",
+      "text": "Wait a moment!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "One word was changed on the paper, nothing more. The list came before the hammer. Luckily.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "What has been built is written in one book. Two builders with two books would soon have two halls.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "quill",
+      "text": "One is enough.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "So there's only one, in a safe place, and whoever writes in it locks the door first.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Halls cost money by the hour, even when nobody is in them. So Mara crosses out what isn't needed: the second tower, the golden gate, and a gatehouse that alone would cost more than the floor.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "Smaller, please.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "The night shift needs the storeroom. Tomas would hand out keys.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "I want no keys.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Keys get lost, Bo says, and gives out a badge. It opens this one storeroom, it's good for a few hours, and then there's a new one.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Show the badge.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "And who may give orders in the hall? The paper has a line for that, and nobody has filled it in.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "Who? Write it down.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "Preferably before lunch.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "So nothing is built. An empty line doesn't mean everybody. It means: please think first.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "Cardboard first.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "First everything is built of cardboard, by builders who only nod.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "I want one nod.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "It costs nothing and takes a few seconds. Is the door in the right place? Is the badge right? Then the cardboard goes back into the drawer.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "In the evening all of it goes, and nothing that costs money may stay behind. But the broom stops at the storeroom. There are still films inside.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "There are films inside.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Somebody has to say it out loud: throw them away.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "I vote keep them.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers say: infrastructure as code. The hall is on paper, the paper is on the shelf, and tomorrow the same hall stands there again. It's still empty.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "I want a crowd.",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Pip is already at the door with the suitcase.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "My turn now!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-4"
+    }
+  ]
+}
