@@ -1,7 +1,7 @@
 {
   "film": "016-opening-night",
   "title": "Opening Night",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -14,7 +14,7 @@
     {
       "panel": "1-p1",
       "who": "bo",
-      "text": "I want three counters.",
+      "text": "Three counters. Final answer.",
       "mood": "excited",
       "added": true,
       "id": "1-p1-2"
@@ -30,7 +30,7 @@
     {
       "panel": "1-p1",
       "who": "quill",
-      "text": "I want one answer, please.",
+      "text": "There's a form for that.",
       "mood": "deadpan",
       "added": true,
       "id": "1-p1-4"
@@ -54,7 +54,7 @@
     {
       "panel": "1-p2",
       "who": "pip",
-      "text": "I want to use a pencil.",
+      "text": "Can I use a pencil?",
       "mood": "excited",
       "added": true,
       "id": "1-p2-3"
@@ -78,7 +78,7 @@
     {
       "panel": "1-p3",
       "who": "pip",
-      "text": "I want the password.",
+      "text": "What's the password?",
       "mood": "excited",
       "added": true,
       "id": "1-p3-3"
@@ -86,7 +86,7 @@
     {
       "panel": "1-p3",
       "who": "bo",
-      "text": "I want a better question.",
+      "text": "Nice try, Pip.",
       "mood": "deadpan",
       "added": true,
       "id": "1-p3-4"
@@ -142,7 +142,7 @@
     {
       "panel": "2-p2",
       "who": "bo",
-      "text": "I wanted my line to be the knot.",
+      "text": "Mine was the straight one.",
       "mood": "deadpan",
       "added": true,
       "id": "2-p2-4"
@@ -198,7 +198,7 @@
     {
       "panel": "3-p2",
       "who": "bo",
-      "text": "I want the camera all to myself.",
+      "text": "One camera. One at a time.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p2-2"
@@ -246,7 +246,7 @@
     {
       "panel": "3-p3",
       "who": "pip",
-      "text": "I want yesterday's pocket back.",
+      "text": "I liked yesterday's pocket.",
       "mood": "happy",
       "added": true,
       "id": "3-p3-4"
@@ -270,7 +270,7 @@
     {
       "panel": "4-p1",
       "who": "quill",
-      "text": "I want the snail left outside.",
+      "text": "That wasn't in the instructions.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p1-3"
@@ -286,7 +286,7 @@
     {
       "panel": "4-p2",
       "who": "pip",
-      "text": "I want to start now.",
+      "text": "Psst. Can we start?",
       "mood": "excited",
       "added": true,
       "id": "4-p2-2"
@@ -310,7 +310,7 @@
     {
       "panel": "4-p3",
       "who": "quill",
-      "text": "I want one more form.",
+      "text": "I'll print more forms.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p3-2"

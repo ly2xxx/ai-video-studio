@@ -5,22 +5,22 @@ Numbered lines are new. Everything else is the book, word for word.
 **1-p1**
 
 - The hall is ready, and Pip has the suitcase. But a hall isn't a kitchen table. How many counters? How big a night shift? Which storeroom? Everybody shouts a different number, and Tomas shouts two.
-- **1. Bo:** I want three counters.
+- **1. Bo:** Three counters. Final answer.
 - Pip: Who do I listen to?
-- **2. Quill:** I want one answer, please.
+- **2. Quill:** There's a form for that.
 
 **1-p2**
 
 - Quill has one printed form for all halls. What never changes is printed on it. What differs is a yellow blank: two counters here, one there. Whoever writes nonsense into a blank gets the form back.
 - Quill: Just fill in the blanks.
-- **3. Pip:** I want to use a pencil.
+- **3. Pip:** Can I use a pencil?
 
 **1-p3**
 
 - There's no password on the form, because it hangs on the wall and everybody reads it. It only says in which drawer the password lies. Bo has the drawer. Bo is standing in front of it.
 - Bo: Ask me.
-- **4. Pip:** I want the password.
-- **5. Bo:** I want a better question.
+- **4. Pip:** What's the password?
+- **5. Bo:** Nice try, Pip.
 
 **2-p1**
 
@@ -33,7 +33,7 @@ Numbered lines are new. Everything else is the book, word for word.
 - Before anybody starts, the big book gets its lines, from one hand only.
 - Quill: One of us draws the lines.
 - The others wait until they see the new lines. Once, three drew lines at the same time. It looked like a fishing net.
-- **6. Bo:** I wanted my line to be the knot.
+- **6. Bo:** Mine was the straight one.
 
 **2-p3**
 
@@ -49,7 +49,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p2**
 
 - The night shift does it the other way around, for there's only room for one camera.
-- **7. Bo:** I want the camera all to myself.
+- **7. Bo:** One camera. One at a time.
 - The old one finishes its scene and leaves. The next one carries on with scene four.
 - Tomas: Finish the scene first.
 
@@ -58,22 +58,22 @@ Numbered lines are new. Everything else is the book, word for word.
 - The new coat doesn't fit? Quill has kept the last form.
 - Quill: I kept yesterday's.
 - One word, and everything is as it was yesterday. Only the book keeps its new lines, and an old coat can't read those. So look there first.
-- **8. Pip:** I want yesterday's pocket back.
+- **8. Pip:** I liked yesterday's pocket.
 
 **4-p1**
 
 - The way there is written in a booklet: build the hall, send the boxes, fill in the form, order one film. Mara has never built a thing. After the last line there's a snail on the wall.
 - Mara: Even I can do it!
-- **9. Quill:** I want the snail left outside.
+- **9. Quill:** That wasn't in the instructions.
 
 **4-p2**
 
 - Then the whole town sits there. Every sentence of this film knows where it comes from. The four rules were kept, somebody said yes, and every scene was paid for once. Bo has checked it. Twice.
-- **10. Pip:** I want to start now.
+- **10. Pip:** Psst. Can we start?
 - Bo: You may begin.
 
 **4-p3**
 
 - Programmers say: Kubernetes and Helm. Pip says: a hall and a form. The snail crosses the finish line, very slowly, and everybody claps. Outside stands the red suitcase, shut and ready. There are other towns, too.
-- **11. Quill:** I want one more form.
+- **11. Quill:** I'll print more forms.
 - Pip: One more film?
