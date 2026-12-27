@@ -36,3 +36,16 @@
   - `test_the_key_is_pinned` holds the 64 digits themselves. The planned test would have hashed the text again, and passed with a changed recipe.
   - The table of steps isn't written down a second time in the tests. They check which statuses lead to each one instead, first of all to `rendering`, where money is spent.
   - Ids are `Text` and scene ids `SceneId`, as `docs/phase-1.md` has them; `max_attempts` and `script_version` start at 1.
+
+## Phase 4: Contract, frontend lists, and CI
+
+- **Status**: done
+- **Files**: `src/studio/domain/contract.py`, `contracts/domain.schema.json`, `frontend/src/domain.ts`, `frontend/src/domain.test.ts`, `.github/workflows/ci.yml`, `tests/domain/test_contract.py`, `tests/test_ci.py`
+- **Built**: the JSON Schema of what the browser sees, the same closed lists in TypeScript, and the checks that run on every pull request.
+- **Verify**: `python -m pytest tests/domain/test_contract.py tests/test_ci.py -v`: 5 passed. `npm run typecheck` and `npm test`: passed. The whole suite, `python -m pytest -q && npm test`: 200 and 1 passed. A changed, a missing and a reordered value in `domain.ts` each made its test fail.
+- **Deviations**:
+  - `schema_text()` writes the second value of `models_json_schema`. The plan's code writes the first, a table with tuples as keys, which JSON can't hold.
+  - The TypeScript test compares the lists by name, so it also tells which one is wrong.
+  - `tests/test_ci.py` checks rules (actions pinned by commit, read-only, no secrets, every check runs) and not the file's text.
+  - The planned tests of a missing and a stale contract would have tested their own helper; the one comparison with the saved file covers both.
+  - In CI, the checks are steps of their own, so that a failure shows which one; checkouts don't keep their token.
