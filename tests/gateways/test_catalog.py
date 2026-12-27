@@ -1,0 +1,47 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from studio.gateways.catalog import DEFAULT_CATALOG, ModelChoice, UnknownProfile, load_catalog
+
+VALID = DEFAULT_CATALOG.read_text(encoding="utf-8")
+
+
+def test_default_catalog_loads() -> None:
+    catalog = load_catalog()
+    assert [profile.id for profile in catalog.scripting] == ["mock", "direct", "litellm"]
+    assert all(catalog.scripting_profile(profile.id) is profile for profile in catalog.scripting)
+
+
+def test_choices_expose_only_id_and_label() -> None:
+    choices = load_catalog().scripting_choices()
+    assert choices[0] == ModelChoice(id="mock", label="Offline demo (no model)")
+    assert [choice.model_dump().keys() for choice in choices] == [{"id", "label"}] * 3
+
+
+def test_unknown_profile_raises_lookup_error() -> None:
+    with pytest.raises(LookupError, match="no model profile 'other'") as caught:
+        load_catalog().scripting_profile("other")
+    assert isinstance(caught.value, UnknownProfile)
+    assert caught.value.profile_id == "other"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("id: direct", "id: mock", "same id"),
+        ("id: direct", "id: Direct_1", "id"),
+        ("id: direct", f"id: {'x' * 31}", "id"),
+        ("api_key_env: OPENAI_API_KEY", "api_key: sk-123", "api_key"),
+        ("base_url: https://api.openai.com/v1", "base_url: api.openai.com", "base_url"),
+        ("prompt_cost_per_1k_usd: 0.00025", "prompt_cost_per_1k_usd: -1", "prompt_cost_per_1k_usd"),
+        (VALID, "scripting: []", "scripting"),
+        (VALID, "", "ModelCatalog"),
+    ],
+)
+def test_a_mistake_in_the_file_is_refused_when_it_is_read(tmp_path: Path, old: str, new: str, problem: str) -> None:
+    file = tmp_path / "catalog.yaml"
+    file.write_text(VALID.replace(old, new), encoding="utf-8")
+    with pytest.raises(ValidationError, match=problem):
+        load_catalog(file)
