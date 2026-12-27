@@ -23,6 +23,7 @@ from studio.domain import (
     idempotency_key,
 )
 from studio.gateways.scripting import ScriptDraft, ScriptRequest
+from studio.gateways.video import VideoRequest
 
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
 RUN_ID = "0123456789abcdef0123456789abcdef"
@@ -164,3 +165,13 @@ def make_draft(**fields: Any) -> ScriptDraft:
 def make_script_request(**fields: Any) -> ScriptRequest:
     defaults = {"run_id": RUN_ID, "brief": "A film about a snail.", "evidence": (make_evidence(),), "version": 1}
     return ScriptRequest(**defaults | fields)
+
+
+def make_video_request(**fields: Any) -> VideoRequest:
+    defaults = {
+        "idempotency_key": idempotency_key(RUN_ID, 1, "s01", make_video_model()),
+        "prompt": "A snail crosses a road at dawn.",
+        "duration_seconds": 8,
+        "resolution": "1280x720",
+    }
+    return VideoRequest(**defaults | fields)
