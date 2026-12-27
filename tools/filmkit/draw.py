@@ -574,6 +574,35 @@ def desk(x: float, y: float, parts: Sequence[str] = (), scale: float = 1, *, on:
     return group("prop:desk", x, y, [*stand, *parts], scale)
 
 
+def suitcase(x: float, y: float, scale: float = 1, parts: Sequence[str] = (), *, open_: bool = True) -> str:
+    """A red suitcase that stands on (x, y). Open, it has a dark lid behind and room for things."""
+    red, dark, brass = "#c2543f", "#7a3a30", "#e0a526"
+    if not open_:
+        shut = [
+            path("M-34 -150 L-34 -176 L34 -176 L34 -150", width=12),
+            path("M-34 -150 L-34 -176 L34 -176 L34 -150", width=5, stroke=dark),
+            rect(-140, -150, 280, 150, red, 6, 14),
+            path("M-140 -78 L140 -78", width=4),
+            rect(-86, -92, 26, 28, brass, 4, 4),
+            rect(60, -92, 26, 28, brass, 4, 4),
+        ]
+        return group("prop:suitcase", x, y, [*shut, *parts], scale)
+    lid = [rect(-150, -250, 300, 160, red, 6, 14), rect(-134, -236, 268, 146, dark, 4, 8)]
+    front = [rect(-160, -92, 320, 92, red, 6, 12), rect(-13, -60, 26, 28, brass, 4, 4)]
+    return group("prop:suitcase", x, y, [*lid, *parts, *front], scale)
+
+
+def plug(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    """A big plug with two pins and a cable."""
+    parts = [
+        path("M0 34 Q0 70 30 74 T64 104", width=9),
+        rect(-16, -52, 9, 30, "#d9d4c6", 3, 2),
+        rect(7, -52, 9, 30, "#d9d4c6", 3, 2),
+        path("M-28 -24 L28 -24 L28 8 Q28 36 0 36 Q-28 36 -28 8 Z", "#4c8a55", 5),
+    ]
+    return group("prop:plug", x, y, parts, scale, turn)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 

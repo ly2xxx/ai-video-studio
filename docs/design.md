@@ -30,7 +30,7 @@ browser → frontend (Nginx) → api (stateless) → Postgres + pgvector   runs,
                                   ▼
                                worker → LangGraph → ScriptingGateway → LiteLLM or a provider
                                       → RenderService → VideoGateway → LiteLLM or a provider
-                                      → FFmpeg in scratch space → ArtifactStore (MinIO or S3)
+                                      → FFmpeg in scratch space → ArtifactStore (Garage or S3)
 ```
 
 ## The pieces
@@ -44,7 +44,7 @@ browser → frontend (Nginx) → api (stateless) → Postgres + pgvector   runs,
 | | 5 Evidence retrieval | LlamaIndex and pgvector: find first, then write |
 | | 6 Script graph | LangGraph: a flow chart with memory that can wait |
 | | 7 Studio API | Stateless HTTP that records intent and returns |
-| [2](phase-2.md) | 8 Artifact store | One S3 interface for MinIO and AWS |
+| [2](phase-2.md) | 8 Artifact store | One S3 interface for a laptop and AWS |
 | | 9 Video gateway | Submit, poll, fetch, and one key per paid job |
 | | 10 Render worker | Arq: work that outlives the request |
 | | 11 Film assembly and takeover | Failure is a state with a next step |
