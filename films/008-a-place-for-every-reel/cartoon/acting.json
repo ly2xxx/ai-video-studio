@@ -1,0 +1,409 @@
+{
+  "film": "008-a-place-for-every-reel",
+  "source": "ollama",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "kept",
+          "who": "tomas",
+          "do": "reach",
+          "to": "prop-1"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "prop-2"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "Probably",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "broom"
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "Monday",
+          "who": "pip",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "broom",
+          "who": "broom",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "1-p2-4",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "pan-left",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p1-1",
+          "at": "hand",
+          "who": "tomas",
+          "do": "reach",
+          "to": "crate-1"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "quill",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "2-p1-3",
+          "at": "box",
+          "who": "tomas",
+          "do": "point",
+          "to": "crate-1"
+        },
+        {
+          "line": "2-p1-4",
+          "at": "not",
+          "who": "quill",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "First",
+          "who": "crate-1",
+          "do": "slide",
+          "to": "left"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "kind",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "left"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "thing",
+          "who": "prop-2",
+          "do": "slide",
+          "to": "left"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "never",
+          "who": "crate-2",
+          "do": "slide",
+          "to": "right"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "quill",
+          "do": "point",
+          "to": "crate-1"
+        }
+      ]
+    },
+    "2-p3": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p3-1",
+          "at": "same",
+          "who": "crate-00",
+          "do": "slide",
+          "to": "left"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "same",
+          "who": "pip",
+          "do": "point",
+          "to": "crate-00"
+        },
+        {
+          "line": "2-p3-3",
+          "at": "night",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "pan-left",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "missing",
+          "who": "crate-10",
+          "do": "slide",
+          "to": "left"
+        },
+        {
+          "line": "3-p1-1",
+          "at": "missing",
+          "who": "crate-12",
+          "do": "slide",
+          "to": "right"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "two",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "bo"
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "shut",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "reach",
+          "to": "right"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "knock",
+          "who": "mara",
+          "do": "point",
+          "to": "right"
+        },
+        {
+          "line": "3-p2-4",
+          "at": "empty",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "pass"
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "pass",
+          "who": "pass",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "4-p1-1",
+          "at": "hour",
+          "who": "pass",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p1-3",
+          "at": "fast",
+          "who": "pass",
+          "do": "slide",
+          "to": "right"
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "pip"
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "door",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        },
+        {
+          "line": "4-p2-1",
+          "at": "Pip",
+          "who": "pip",
+          "do": "look",
+          "to": "right"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "likes",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "basket"
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "basket",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "basket"
+        },
+        {
+          "line": "4-p3-1",
+          "at": "night",
+          "who": "basket",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "bo",
+          "do": "look",
+          "to": "left"
+        },
+        {
+          "line": "4-p3-3",
+          "at": "shelves",
+          "who": "prop-2",
+          "do": "slide",
+          "to": "right"
+        },
+        {
+          "line": "4-p3-4",
+          "at": "start",
+          "who": "basket",
+          "do": "slide",
+          "to": "right"
+        }
+      ]
+    },
+    "4-p4": {
+      "camera": {
+        "move": "close-up",
+        "on": "pip"
+      },
+      "cues": [
+        {
+          "line": "4-p4-1",
+          "at": "swept",
+          "who": "broom",
+          "do": "slide",
+          "to": "right"
+        },
+        {
+          "line": "4-p4-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "broom"
+        },
+        {
+          "line": "4-p4-3",
+          "at": "guard",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p4-3",
+          "at": "lunch",
+          "who": "pip",
+          "do": "reach",
+          "to": "prop-1"
+        }
+      ]
+    }
+  }
+}
