@@ -28,12 +28,14 @@ variables {
 
 run "the_app_reaches_its_files_and_nothing_else" {
   assert {
-    condition = alltrue(flatten([
-      for statement in jsondecode(aws_iam_role_policy.app.policy).Statement : [
-        [for action in flatten([statement.Action]) : startswith(action, "s3:") && !strcontains(action, "*")],
-        [for resource in flatten([statement.Resource]) : startswith(resource, aws_s3_bucket.artifacts.arn)],
-      ]
-    ]))
+    condition = toset(flatten([
+      for statement in jsondecode(aws_iam_role_policy.app.policy).Statement :
+      [for pair in setproduct(flatten([statement.Action]), flatten([statement.Resource])) : join(" ", pair)]
+      ])) == toset(concat(
+      ["s3:ListBucket ${aws_s3_bucket.artifacts.arn}"],
+      [for pair in setproduct(["Get", "Put", "Delete"], ["runs", "tmp"]) : "s3:${pair[0]}Object ${aws_s3_bucket.artifacts.arn}/${pair[1]}/*"],
+      [for folder in ["runs", "tmp"] : "s3:AbortMultipartUpload ${aws_s3_bucket.artifacts.arn}/${folder}/*"],
+    ))
     error_message = "The app's role may only do named things, and only in its own bucket."
   }
 

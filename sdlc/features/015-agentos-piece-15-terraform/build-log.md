@@ -60,3 +60,5 @@ The pipeline's security scan then found five things.
 - Accepted: nodes with public addresses (AWS-0164), as the design has no NAT gateway; no port is open to them. AWS's own keys, not ours, for the bucket (AWS-0132) and for what Kubernetes stores (AWS-0039).
 
 The reason for each stands beside the resource, and the exception holds for that resource only. `terraform test`: 10 passed, 0 failed.
+
+The pipeline's review found that the test of the app's rights would have let one right too many pass. It now compares the whole list.
