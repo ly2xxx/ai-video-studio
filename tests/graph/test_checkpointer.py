@@ -1,11 +1,13 @@
 """Where the workflow keeps its place, and the command that makes the tables."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import inspect, make_url
+from sqlalchemy.exc import OperationalError
 
 from studio import migrate
 from studio.domain import ApproveScript, RunStatus
@@ -48,3 +50,30 @@ def test_an_address_means_the_same_as_everywhere_else(postgres_url: str) -> None
 def test_without_postgres_the_place_is_kept_in_memory(tmp_path: Path) -> None:
     with open_checkpointer(Settings(database_url=f"sqlite:///{tmp_path}/studio.db")) as checkpointer:
         assert isinstance(checkpointer, InMemorySaver)
+
+
+@pytest.mark.postgres
+def test_new_code_waits_for_both_kinds_of_tables(postgres_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("STUDIO_DATABASE_URL", postgres_url)
+    settings = Settings(database_url=postgres_url)
+    assert not migrate.is_up_to_date(settings)
+    migrate.main()
+    assert migrate.is_up_to_date(settings)
+    monkeypatch.setattr(PostgresSaver, "MIGRATIONS", [*PostgresSaver.MIGRATIONS, "SELECT 1"])
+    assert not migrate.is_up_to_date(settings)
+    migrate.main()
+    migrate.wait(settings)
+
+
+def test_waiting_goes_on_until_the_database_answers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    silence = OperationalError("", None, Exception("nobody there"))
+    ask = Mock(side_effect=[silence, False, True])
+    monkeypatch.setattr(migrate, "is_up_to_date", ask)
+    with caplog.at_level("INFO"):
+        migrate.wait(Settings(database_url=f"sqlite:///{tmp_path}/studio.db"), pause=0)
+    assert caplog.messages == [
+        "the database does not answer yet: nobody there",
+        "the tables are not up to date yet",
+    ]
