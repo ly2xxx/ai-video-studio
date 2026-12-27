@@ -1,0 +1,327 @@
+{
+  "film": "012-one-long-yellow-thread",
+  "title": "One Long Yellow Thread",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The film is ready, but it took the whole morning. Mara blames the camera.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "It blinked at the wrong time.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Tomas blames the ledger. Everybody has an opinion, and nobody has a number.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "A number, Tomas. Not a speech.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "It's not my fault!",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-5"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "That is not a number.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-6"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "So Quill ties a yellow thread to the next ticket. Wherever the ticket goes, the thread goes too. Whoever works on it pins on a tag: what was done, when it began, how long it took.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "One film, one thread.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "Now the morning has a tail.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "A tag has times, sizes and prices. It never has a line of the script, and never the key. Many people may look at a thread, and most of them have no business with a secret.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "bo",
+      "text": "No secrets on the thread.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "In the evening the whole thread hangs on the wall, piece under piece. The camera's piece is short. The ledger's is shorter. The long red one is the waiting at the film house.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "I told you so!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "Still not my fault.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Small pieces hang under the big one they belong to. Writing the script took a while, and inside it were two things: looking up a page, and asking the writer.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "writer",
+      "text": "You asked me twice.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "That one is mine!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "One night the wind takes a piece of the thread.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "mara",
+      "text": "That was my favorite tag.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "The film doesn't mind. The thread is there for looking, not for holding up the roof, so nobody stops work for a lost tag.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "mara",
+      "text": "The thread broke. The film didn't.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "A thread tells what happened. It can't tell whether it was any good. So every morning, before the door opens, Quill hands out four practice tickets, and Quill knows how each one has to end.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "A test? Again?",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "quill",
+      "text": "Yes. Again.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Does every scene name the page it comes from?",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "quill",
+      "text": "I want the real sentence.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Quill doesn't stop there. Quill opens the book and looks whether the sentence is really on that page. A nice page number proves nothing.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "quill",
+      "text": "Open it and look.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "One practice ticket is much too dear, and it says yes to itself. That is on purpose. Every morning it tries to walk past Bo, and every morning it has to be stopped before anything is filmed.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "Every morning, same expensive friend.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "You again.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "But who checks the checks? One evening Quill takes the rule about money off the wall.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "Now, dear ticket, walk.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "The dear ticket walks straight through, and the bell rings loudly. Good. A check that can never fail is only a decoration.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "It rang. Very good!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "All the practice is done with a wooden camera. No film house is asked, and nothing is paid. That is why it can be done every single morning, and not only when somebody feels brave.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "Wooden, and still handsome.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call the thread a trace, and the practice evals. The trace tells what happened. The evals tell whether it still works. A studio needs both, and then it may open the door.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "Then can we open?",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "mara",
+      "text": "Practice first. Then open.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    }
+  ]
+}
