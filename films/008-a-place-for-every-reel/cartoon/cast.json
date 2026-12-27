@@ -1,0 +1,172 @@
+{
+  "people": {
+    "tomas": {
+      "name": "Tomas"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "bo": {
+      "name": "Bo"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ]
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "reel-1",
+        "reel-2",
+        "reel-3",
+        "scrap",
+        "slip",
+        "reel-4"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "pip",
+        "mara"
+      ],
+      "props": [
+        "broom"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "quill",
+        "tomas"
+      ],
+      "props": [
+        "crate-1",
+        "crate-2",
+        "crate-3",
+        "crate-4",
+        "reel"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "crate-1",
+        "crate-2"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "crate-00",
+        "crate-01"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "crate-00",
+        "crate-01",
+        "crate-02",
+        "crate-10",
+        "crate-12",
+        "crate-20",
+        "crate-21",
+        "crate-22"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "bo",
+        "mara"
+      ],
+      "props": []
+    },
+    "4-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "pass"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "crate"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "crate-00",
+        "crate-01",
+        "crate-10",
+        "crate-11",
+        "crate-20",
+        "crate-21",
+        "basket"
+      ]
+    },
+    "4-p4": {
+      "people": [
+        "pip",
+        "tomas"
+      ],
+      "props": [
+        "reel",
+        "broom"
+      ]
+    }
+  }
+}
