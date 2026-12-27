@@ -71,7 +71,9 @@ jobs:
       ollama-host: ${{ vars.OLLAMA_HOST }}
       # The whole test suite; it must fail when it finds no tests. npm test for Node.js.
       test-command: python -m pytest -q && npm test
-      build-wait-minutes: 180
+      # Installs exactly what the lockfiles pin. Node.js has a lockfile once piece 1 adds it.
+      install-command: uv sync --locked && if [ -f package-lock.json ]; then npm ci; fi
+      build-wait-minutes: 350
     secrets:
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
