@@ -17,3 +17,21 @@ Deviations:
 - The command that writes the types also sorts them and makes them read-only.
 - The tests have other names than in the plan.
 - CI builds the page from this phase on, and the page is phase 2's. So `frontend/index.html` and an empty `frontend/src/main.tsx` were put on the feature branch first.
+
+## Phase 2: The frame and a new film
+
+Status: done
+
+Files: the 15 targets of the plan.
+
+Built: the frame with its dialog for a name and a token, the first page with the brief, files or a folder, both models and "Skip script approval", and the list of films. `app.tsx` has the routes that exist so far.
+
+Verify: `npm exec --workspace frontend -- vitest run tests/start.test.tsx` → 4 passed (4); `npm run typecheck --workspace frontend` → exit code 0
+
+Deviations:
+- "Skip script approval" is sent as `auto_approve_script`. The plan thought that the API had no such field and would only have shown the box.
+- The list has every film, not only the finished ones, because a film that waits for a person is the one to look for.
+- The dialog for the token opens when the API asks for one. The plan would have opened it for everybody, also in a studio without a token.
+- `app.tsx` exports `routes`, and the parts read what they need with the hooks, so fewer values are handed down. `NotFoundPage` is `NotFound`, `renderStudio` is `open(path)`.
+- A file that can't be used is refused by the page at once, with the reason, beside those that the API refuses.
+- The tests have other names than in the plan.
