@@ -37,7 +37,7 @@ def storable(text: str) -> str:
     return text.replace("\0", "\N{REPLACEMENT CHARACTER}").encode("utf-8", "replace").decode("utf-8")
 
 
-def evolve[Model: DomainModel](model: Model, **changes: object) -> Model:
+def evolve[Model: DomainModel](model: Model, /, **changes: object) -> Model:
     """A copy with some fields replaced, checked again. `model_copy(update=...)` would skip the checks."""
     return type(model).model_validate(dict(model) | changes)
 
