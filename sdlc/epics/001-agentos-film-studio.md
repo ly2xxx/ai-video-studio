@@ -1,7 +1,7 @@
 # AgentOS film studio: status
 
 Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](../../docs/phase-1.md), [2](../../docs/phase-2.md),
-[3](../../docs/phase-3.md) and [4](../../docs/phase-4.md) · Base branch: `main` · State: in progress
+[3](../../docs/phase-3.md) and [4](../../docs/phase-4.md) · Base branch: `main` · State: complete
 
 | Piece | Feature | Issue | Pull request | Status | Film |
 | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -20,7 +20,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 13: Web app | `013-agentos-piece-13-web-app` | #159 | #171 | merged | `013-a-desk-for-mara`: book #162, cartoon #165 |
 | 14: Compose and end-to-end tests | `014-agentos-piece-14-compose-and-end` | #174 | #180 | merged | `014-the-studio-in-a-suitcase`: book #170, cartoon #175 |
 | 15: Terraform | `015-agentos-piece-15-terraform` | #182 | #195 | merged | `015-the-hall-on-paper`: book #193, cartoon #197 |
-| 16: Helm, CI and the runbook | | | | planned | |
+| 16: Helm, CI and the runbook | `016-agentos-piece-16-helm-ci-and` | #200 | #205 | merged | `016-opening-night`: book #196, cartoon #201 |
 
 Status is one of: `planned`, `building` (the run has started), `in review` (the pipeline's pull request is open), `merged`.
 
@@ -40,7 +40,11 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 16. Its section holds exact shapes that were tried on a real Kubernetes.
+Nothing is left to build. What only the owner can do:
+
+- **A first run on AWS**, by [the runbook](../../docs/deploy-eks.md). Terraform was tested with a mocked AWS and the chart on a local Kubernetes, but neither has met a real EKS. Take it down again on the same day: it costs money by the hour.
+- **A first run with real models.** Every film so far was made by the offline stand-ins. Set the keys, choose a small budget in the policy, and compare the prices in the catalog with the provider's.
+- **A look at the screens and an ear for the films**: the voices were never heard by the builder.
 
 ## Deviations and follow-ups
 
@@ -89,3 +93,7 @@ Build piece 16. Its section holds exact shapes that were tried on a real Kuberne
   - Fixed: an image's tag can't be moved any more, and the Kubernetes API refuses to be opened to a network wider than /8.
   - Accepted, each with its reason beside the resource and for that resource only: the Kubernetes API can be reached from outside, by the networks that the owner names; the nodes have public addresses, because there is no NAT gateway; the bucket and Kubernetes' own store are encrypted with keys of AWS.
   - The pipeline's review said it meets the spec, with concerns. One led to a fix before the merge: the test of the app's rights in S3 would have let one right too many pass, and now compares the whole list. The others are choices: `terraform test` proves what Terraform would make, so no test compares the files with words; the images' names begin with the app's.
+- **Piece 16**: the chart was installed, upgraded, rolled back and removed on a local Kubernetes (k3s 1.33), with its own database and with one outside. The code review of the dry build found faults that only show there; all are fixed. The worst: films wouldn't have played in `us-east-1`, new pods could meet LangGraph's old tables, and an upgrade with two workers on one small node would never have ended.
+  - The first check of phase 2 failed on GitHub, because a test found AWS keys on the machine it was written on and none there. The second failed because GitHub refused some downloads of Kubernetes' schemas. Both causes are gone, not just run again.
+  - The pipeline's review said "does not meet the spec". Two concerns led to fixes before the merge: an old API pod stays until a new one is ready, however many there are, and `push` names the files that are in no commit. The others compare with details that the plan made up, where the design says something else: one Job makes the tables and the pods only wait for it; the `make` targets are `connect`, `push`, `deploy` and `undeploy`; an image's tag is the commit's first 12 letters.
+  - Redis in the cluster has no password. Only the API and the worker reach it, by a network policy, which needs a cluster that enforces them; the runbook's does.
