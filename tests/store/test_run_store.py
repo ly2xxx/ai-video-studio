@@ -17,7 +17,7 @@ from studio.domain import (
     RunStatus,
     evolve,
 )
-from studio.store import make_session_factory
+from studio.store import Base, make_session_factory
 from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, RunStore, StaleJob, Step
 from studio.store.tables import AuditEventRow
 from tests.builders import (
@@ -214,20 +214,42 @@ def test_an_event_says_who_where_what_and_at_what_cost(store: RunStore) -> None:
     assert (second.trace_id, second.at, second.changes) == (RUN_ID, LATER, ())
 
 
-WRITES: dict[str, Callable[[RunStore], object]] = {
+def with_renders(store: RunStore) -> None:
+    store.add_jobs(RUN_ID, [make_job()], STEP)
+    store.add_compensation(make_compensation(), STEP)
+
+
+FIRST_WRITES: dict[str, Callable[[RunStore], object]] = {
     "transition": lambda store: store.transition(RUN_ID, RunStatus.DRAFTING, STEP),
     "save_script": lambda store: store.save_script(RUN_ID, make_script(), STEP),
     "record_policy": lambda store: store.record_policy(RUN_ID, 1, make_decision(), STEP),
     "record_approval": lambda store: store.record_approval(make_grant(), STEP),
     "add_jobs": lambda store: store.add_jobs(RUN_ID, [make_job()], STEP),
     "add_compensation": lambda store: store.add_compensation(make_compensation(), STEP),
+    "record_event": lambda store: store.record_event(RUN_ID, STEP),
+}
+LATER_WRITES: dict[str, Callable[[RunStore], object]] = {
+    "update_job": lambda store: store.update_job(evolve(make_job(), status=JobStatus.SUBMITTED), STEP),
+    "add_result": lambda store: store.add_result(make_result(), STEP),
+    "update_compensation": lambda store: store.update_compensation(
+        evolve(make_compensation(), status=CompensationStatus.DONE), STEP
+    ),
 }
 
 
-@pytest.mark.parametrize("write", WRITES.values(), ids=WRITES)
+@pytest.fixture(params=[*FIRST_WRITES, *LATER_WRITES])
+def write(request: pytest.FixtureRequest, store: RunStore) -> Callable[[RunStore], object]:
+    """Each method that writes, with what it needs already there."""
+    if request.param in FIRST_WRITES:
+        return FIRST_WRITES[request.param]
+    with_renders(store)
+    return LATER_WRITES[request.param]
+
+
 def test_a_write_appends_one_event(store: RunStore, write: Callable[[RunStore], object]) -> None:
+    before = len(store.list_events(RUN_ID))
     write(store)
-    assert len(store.list_events(RUN_ID)) == 2
+    assert len(store.list_events(RUN_ID)) == before + 1
 
 
 @pytest.fixture
@@ -242,7 +264,6 @@ def broken_audit() -> Iterator[None]:
     event.remove(AuditEventRow, "before_insert", fail)
 
 
-@pytest.mark.parametrize("write", WRITES.values(), ids=WRITES)
 def test_a_change_without_its_event_is_undone(
     store: RunStore, engine: Engine, write: Callable[[RunStore], object], request: pytest.FixtureRequest
 ) -> None:
@@ -254,11 +275,10 @@ def test_a_change_without_its_event_is_undone(
 
 
 def snapshot(engine: Engine) -> dict[str, list[str]]:
-    tables = ("runs", "scripts", "policy_decisions", "approvals", "render_jobs", "compensation_tasks", "audit_events")
     with engine.connect() as connection:
         return {
             table: [str(row) for row in connection.execute(text(f"SELECT * FROM {table}"))]  # noqa: S608
-            for table in tables
+            for table in Base.metadata.tables
         }
 
 
