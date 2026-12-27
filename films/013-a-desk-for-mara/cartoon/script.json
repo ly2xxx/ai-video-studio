@@ -1,7 +1,7 @@
 {
   "film": "013-a-desk-for-mara",
   "title": "A Desk for Mara",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -46,7 +46,7 @@
     {
       "panel": "1-p3",
       "who": "mara",
-      "text": "So the box says no for me?",
+      "text": "So the box says yes for me?",
       "mood": "shock",
       "added": true,
       "id": "1-p3-2"
@@ -94,18 +94,10 @@
     {
       "panel": "2-p2",
       "who": "mara",
-      "text": "Wait, I was mid-sentence.",
-      "mood": "shock",
-      "added": true,
-      "id": "2-p2-2"
-    },
-    {
-      "panel": "2-p2",
-      "who": "mara",
       "text": "I'm not done writing!",
       "mood": "excited",
       "added": false,
-      "id": "2-p2-3"
+      "id": "2-p2-2"
     },
     {
       "panel": "2-p3",
@@ -278,7 +270,7 @@
     {
       "panel": "4-p3",
       "who": "tomas",
-      "text": "I built the no-stairs part.",
+      "text": "It's only a desk.",
       "mood": "happy",
       "added": true,
       "id": "4-p3-2"

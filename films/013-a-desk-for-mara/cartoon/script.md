@@ -15,7 +15,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **1-p3**
 
 - At the first place there's a small box. Tick it, and the studio won't wait for your yes.
-- **1. Mara:** So the box says no for me?
+- **1. Mara:** So the box says yes for me?
 - Under the box it says what that means: a film that costs too much is stopped, not asked about.
 - Mara: I read small print, too.
 
@@ -27,13 +27,12 @@ Numbered lines are new. Everything else is the book, word for word.
 **2-p2**
 
 - Mara is in the middle of a long wish when another script comes in. The first desk swept the wish off the table. This one leaves it where it is, and says quietly that there is something new.
-- **2. Mara:** Wait, I was mid-sentence.
 - Mara: I'm not done writing!
 
 **2-p3**
 
 - Upstairs Mara reads the first script and says yes. Downstairs the second one has just arrived. Which one was the yes for?
-- **3. Bo:** So my nod needs a page number?
+- **2. Bo:** So my nod needs a page number?
 - The desk stops: you haven't seen this page yet. A yes belongs to what you've read.
 - Bo: Read first. Then nod.
 
@@ -45,7 +44,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p2**
 
 - Next to the cross stands the reason, in plain words, and what can be done about it: write the scene another way, or take another camera.
-- **4. Tomas:** One bad scene. Not the whole film.
+- **3. Tomas:** One bad scene. Not the whole film.
 - The other three stay as they are, and the desk says so.
 - Tomas: Let's put it differently.
 
@@ -57,19 +56,19 @@ Numbered lines are new. Everything else is the book, word for word.
 **4-p1**
 
 - One afternoon Pip trips over the cable. The desk goes dark.
-- **5. Pip:** Did I kill it?
+- **4. Pip:** Did I kill it?
 - Everybody holds their breath. But the camera downstairs just goes on, because the desk never made the film. It only showed it.
 - Pip: I didn't touch anything!
 
 **4-p2**
 
 - Mara walks to another desk in another room. The same film, the same four lamps, the same page.
-- **6. Mara:** I could get used to this.
+- **5. Mara:** I could get used to this.
 - What is true stands in the big book. A desk just reads it out.
 - Mara: Any desk will do.
 
 **4-p3**
 
 - In the evening the film runs on the desk. Programmers call the desk a front end. A good one shows what is true, says what can be done next, and never loses a word you wrote.
-- **7. Tomas:** I built the no-stairs part.
+- **6. Tomas:** It's only a desk.
 - Mara: No stairs today.
