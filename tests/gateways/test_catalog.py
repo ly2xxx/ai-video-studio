@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from studio.domain import evolve
 from studio.gateways.catalog import DEFAULT_CATALOG, ModelChoice, UnknownProfile, load_catalog
 
 VALID = DEFAULT_CATALOG.read_text(encoding="utf-8")
@@ -68,3 +69,13 @@ def test_a_key_in_the_file_is_not_repeated_in_the_error(tmp_path: Path) -> None:
     with pytest.raises(ValidationError) as caught:
         load_catalog(file)
     assert "sk-123" not in str(caught.value)
+
+
+def test_a_run_keeps_the_model_it_was_approved_with() -> None:
+    catalog = load_catalog()
+    approved = catalog.video_profile("litellm").config()
+    changed = tuple(evolve(profile, model="dearer") for profile in catalog.video)
+    later = evolve(catalog, video=changed)
+    assert later.video_profile_of(approved) == catalog.video_profile("litellm")
+    with pytest.raises(UnknownProfile):
+        later.video_profile_of(evolve(approved, provider="direct"))

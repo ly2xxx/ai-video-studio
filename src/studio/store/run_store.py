@@ -1,6 +1,6 @@
 """The only writer of the studio's tables. A change and its audit event are one transaction, or neither happens."""
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence, Set
 from contextlib import contextmanager
 from datetime import datetime
 
@@ -15,6 +15,7 @@ from studio.domain import (
     EvidenceRef,
     FilmRun,
     FilmScript,
+    JobStatus,
     ModelUsage,
     PolicyDecision,
     RenderJob,
@@ -106,6 +107,10 @@ class RunStore:
             last = select(RunRow.created_at, RunRow.id).where(RunRow.id == before)
             query = query.where(tuple_(RunRow.created_at, RunRow.id) < last.scalar_subquery())
         return self._read(query, FilmRun)
+
+    def list_runs_in(self, statuses: Set[RunStatus]) -> tuple[FilmRun, ...]:
+        """The oldest first."""
+        return self._read(select(RunRow.body).where(RunRow.status.in_(statuses)).order_by(RunRow.created_at), FilmRun)
 
     def transition(self, run_id: str, to: RunStatus, step: Step, **changes: object) -> FilmRun:
         """Take a step from the status the run has now, whatever the caller last saw."""
@@ -205,6 +210,10 @@ class RunStore:
         """In the order of the scenes; for one scene, in the order they were made."""
         jobs = self._read(select(RenderJobRow.body).where(RenderJobRow.run_id == run_id), RenderJob)
         return tuple(sorted(jobs, key=lambda job: (job.scene_id, job.script_version)))
+
+    def list_jobs_in(self, statuses: Set[JobStatus]) -> tuple[RenderJob, ...]:
+        """Of all runs."""
+        return self._read(select(RenderJobRow.body).where(RenderJobRow.status.in_(statuses)), RenderJob)
 
     def update_job(self, job: RenderJob, step: Step) -> RenderJob:
         """Save a changed job. It must have the revision it was read with, so that two workers can't undo each other."""

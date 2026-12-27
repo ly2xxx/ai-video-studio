@@ -8,7 +8,7 @@ class Queue:
         self.runs: list[str] = []
         self.renders: list[str] = []
 
-    def advance_run(self, run_id: str) -> None:
+    def advance_run(self, run_id: str, *, follow_up: bool = True) -> None:  # noqa: ARG002
         self.runs.append(run_id)
 
     def render_scene(self, job_id: str, attempt: int = 1, delay_seconds: float = 0) -> None:  # noqa: ARG002

@@ -94,3 +94,10 @@ def test_new_ids_have_the_shape_of_a_trace_id_and_differ() -> None:
     assert first != second
     assert len(first) == 32
     assert int(first, 16)
+
+
+def test_a_field_may_be_called_model() -> None:
+    class Car(DomainModel):
+        model: Text
+
+    assert evolve(Car(model="old"), model="new").model == "new"

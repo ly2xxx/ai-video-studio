@@ -7,7 +7,7 @@ from typing import Annotated, Literal, Protocol
 import yaml
 from pydantic import AfterValidator, ConfigDict, Field, HttpUrl, StringConstraints
 
-from studio.domain import DomainModel, Text, UsdAmount, VideoModelConfig
+from studio.domain import DomainModel, Text, UsdAmount, VideoModelConfig, evolve
 
 DEFAULT_CATALOG = Path(__file__).with_name("catalog.yaml")
 
@@ -159,6 +159,13 @@ class ModelCatalog(DomainModel):
 
     def video_profile(self, profile_id: str) -> VideoProfile:
         return _find(self.video, profile_id)
+
+    def video_profile_of(self, chosen: VideoModelConfig) -> VideoProfile:
+        """The way to the model that a run was approved with, even if the profile has another model by now."""
+        profile = self.video_profile(chosen.profile)
+        if profile.kind != chosen.provider:
+            raise UnknownProfile(chosen.profile)
+        return evolve(profile, model=chosen.model)
 
     def choices(self) -> ModelChoices:
         return ModelChoices(scripting=_choices(self.scripting), video=_choices(self.video))

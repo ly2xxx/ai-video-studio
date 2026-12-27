@@ -26,7 +26,7 @@ class InlineDispatcher:
         """Say who does the work. It comes later, because whoever does it needs the dispatcher, too."""
         self._advance = advance
 
-    def advance_run(self, run_id: str) -> None:
+    def advance_run(self, run_id: str, *, follow_up: bool = True) -> None:  # noqa: ARG002
         self._queue.put(lambda: self._connected()(run_id))
 
     def render_scene(self, job_id: str, attempt: int = 1, delay_seconds: float = 0) -> None:
