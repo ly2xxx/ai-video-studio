@@ -33,6 +33,24 @@
 - A character that no UTF-8 can write is replaced by the same line that takes out NUL. No small PDF holds one, so the test covers NUL only.
 - Names are imported from the module that has them; the packages re-export nothing.
 
+## Phase 3: Vector stores and evidence index
+
+**Status:** done
+
+**Files:** `pyproject.toml`, `uv.lock`, `src/studio/rag/{stores,index}.py`, `tests/conftest.py`, `tests/rag/{test_stores,test_index}.py`
+
+**Built:** `make_vector_store`, in memory for SQLite and a pgvector table for each embedding profile in Postgres; `EvidenceIndex`, which cuts files into overlapping pieces, replaces all that a run had once the new numbers are there, and finds a run's nearest pieces.
+
+**Verify:** `python -m pytest tests/rag/test_stores.py tests/rag/test_index.py -v`: 30 passed, with a real Postgres and pgvector.
+
+**Deviations:**
+- `SimpleVectorStore` has no `from_namespaced_engine`: the store in memory is `SimpleVectorStore()`. An `EvidenceRef` keeps its text in `quote`, not `text`.
+- A `-` in a profile's id is `_` in its table's name. No id has a `_`, so two ids never share a table.
+- The lock is held for the session while LlamaIndex makes the table on its own connection. A lock for the transaction would end the same way.
+- Each test has a schema of its own that is dropped afterwards, so no test drops tables. The extension is in the schema `extensions`, which is on the search path.
+- The second process is a second engine's index in the test: nothing in memory is shared.
+- Found by the code review, and different from the plan: the old pieces go and the new ones come in one transaction, and two that read for one run take turns; a filter's value is never written into the SQL, nor read as a number, as an all-digit run id was; equal scores are decided by piece id before the list is cut; pieces of another model aren't compared (`model` is in their metadata). For this, `stores.py` has `PostgresVectors` and `MemoryVectors`.
+
 ## Review fixes
 
 A code review of the whole piece, before its last phase was merged, found faults in the files of phases 1 and 2:
