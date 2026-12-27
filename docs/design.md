@@ -155,6 +155,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   `scripts/smoke.sh [address]` makes one offline film and fetches it, with `STUDIO_API_TOKEN` when there is one. `OwnPagesOnly` in `api/access.py` refuses other websites. The `Makefile` has `help`, `install`, `check`, `format`, `evals`, `up`, `down`, `logs` and `smoke`. CI has the job `stack`; `tests/test_ci.py`, `tests/test_readme.py` and `tests/test_compose.py` hold the rules for CI, the README and Compose.
 - **Piece 15** (`infra/terraform/`, `scripts/helm_values.py`): the smallest cluster, tested with a mocked AWS and never applied to a real one. Outputs: `cluster_name`, `aws_region`, `ecr_repository_urls`, `s3_bucket_name`, `app_namespace`, `app_service_account_name`, `app_service_account_role_arn`, `kubeconfig_command`, `ecr_login_command`.
   `make helm-values` writes `deploy/helm/values-eks.yaml` with `images.<name>.repository`, `serviceAccount.name`, `storage.bucket` and `storage.region`. The images' tags can't be moved. CI has the job `terraform`.
+- **Piece 16** (`deploy/helm/`, `scripts/eks.sh`, `docs/deploy-eks.md`): the chart `deploy/helm/ai-video-studio/`, with `ci/default-values.yaml` and `ci/external-values.yaml` as its smallest and largest installation. `python -m studio.migrate` makes the tables and `--wait` waits for them. `make connect`, `push`, `deploy` and `undeploy`.
+  CI has the job `chart`. Tried on a local Kubernetes (k3s 1.33), never on EKS.
 
 ## Extension points
 
