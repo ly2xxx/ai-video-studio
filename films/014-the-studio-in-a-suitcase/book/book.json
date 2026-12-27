@@ -1,0 +1,379 @@
+{
+  "film": "014-the-studio-in-a-suitcase",
+  "title": "The Studio in a Suitcase",
+  "logline": "The studio works, but only in one house, until Pip packs all of it into a red suitcase, and everybody learns what had been forgotten.",
+  "pages": [
+    {
+      "page": 6,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/1-p1.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/1-p1.svg",
+      "narration": "A letter comes from the next town. They would like a studio, too. Tomas writes down how to build one. The list has forty lines, and after line nine nobody in the next town is speaking to anybody.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "在我这儿没问题。",
+          "gloss": "It works at my place."
+        }
+      ],
+      "shot": "The film maker shrugs beside a table covered with scraps of paper; a camera stands by the window.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/1-p2.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/1-p2.svg",
+      "narration": "So Pip fetches a suitcase, and packs not the list but the studio: the desk, the big book, the tray, the camera, the reels. Everything goes in exactly as it is, down to the last screw.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "全部带走！",
+          "gloss": "We take everything!"
+        }
+      ],
+      "shot": "An open red suitcase with a reel, a ticket and the ledger in it; the little runner throws up both arms.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "1-p3",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/1-p3.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/1-p3.svg",
+      "narration": "In the next town somebody opens the suitcase and pushes in one plug. That's the whole list now. One line, and it can't be read wrongly, not even late in the evening.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "一插就行？",
+          "gloss": "Just plug it in?"
+        }
+      ],
+      "shot": "The director holds up a hand toward a big green plug whose cable leads into the open suitcase.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/2-p1.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/2-p1.svg",
+      "narration": "The first morning goes wrong. Everybody wakes up at once. Pip wants to write in the big book, and the big book is still asleep. So Pip falls over it, gets up, and falls over it again.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "它还没醒！",
+          "gloss": "It isn't awake yet!"
+        }
+      ],
+      "shot": "The closed ledger lies on the table; the little runner beside it is worried, a clock hangs above.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/2-p2.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/2-p2.svg",
+      "narration": "Now there's an order. First the book wakes up and says so. Then its pages are ruled. Then the counter opens and the night shift comes in. Last of all, the desk lights up.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "一个一个来。",
+          "gloss": "One after the other."
+        }
+      ],
+      "shot": "The librarian points to four lamps on the wall; the first three have ticks, the last one has dots.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/2-p3.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/2-p3.svg",
+      "narration": "And nobody asks whether somebody is there. They ask whether somebody is ready. A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "在，不等于好了。",
+          "gloss": "Here isn't ready."
+        }
+      ],
+      "shot": "The gatekeeper stands by the hatch and points to its bell.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/3-p1.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/3-p1.svg",
+      "narration": "Bo looks through the suitcase before it's shut, and takes one thing out again: the key. Whoever gets the suitcase would get the key, too. There's a slip in its place that says where to put your own.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "钥匙不进箱子。",
+          "gloss": "No keys in the case."
+        }
+      ],
+      "shot": "The gatekeeper stands beside the open suitcase, a yellow key above, a slip inside.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/3-p2.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/3-p2.svg",
+      "narration": "The doors of the new studio open to the inside only. One day a stranger's note comes under the door: please make ten films, and pay for them. Bo looks at where it comes from, and puts it back outside.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "不是我们家的。",
+          "gloss": "That isn't one of ours."
+        }
+      ],
+      "shot": "The gatekeeper stands before a closed wooden door and holds up a hand; a scrap lies on the floor.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/3-p3.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/3-p3.svg",
+      "narration": "Without a key the studio still works. It has a cardboard camera inside that makes colored little films for nothing. So the next town can try everything first, and fetch its purse later.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "先玩，后付。",
+          "gloss": "Play now, pay later."
+        }
+      ],
+      "shot": "A camera of cardboard looks at the snail on a table; the film maker is pleased.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 15,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/4-p1.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/4-p1.svg",
+      "narration": "How do you know that nothing was forgotten? Not by looking into the suitcase. Before each journey Quill opens it in an empty room, plugs it in, and orders one film, from the wish to the last picture.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "一部就够。",
+          "gloss": "One film will do."
+        }
+      ],
+      "shot": "In an empty room the open suitcase shows a lit row of lamps; the librarian holds a ticket's end.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 16,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/4-p2.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/4-p2.svg",
+      "narration": "Four journeys are rehearsed. Somebody says no. The film house is busy. One scene is refused. All goes well. And the film house keeps its own book, so that nobody has to believe the studio when it says: paid once.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "对账，一分不差。",
+          "gloss": "The books match exactly."
+        }
+      ],
+      "shot": "Two ledgers lie on a long table; the film maker leans over them, content, a tray of tickets beside.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 17,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/014-the-studio-in-a-suitcase/book/pictures/4-p3.jpg",
+      "illustration": "films/014-the-studio-in-a-suitcase/book/illustrations/4-p3.svg",
+      "narration": "Programmers say: containers. What runs in the one box runs in the other, on a table or in a hall for thousands. The next journey goes to a very big hall. Pip is already carrying the suitcase.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "去哪儿？",
+          "gloss": "Where to?"
+        }
+      ],
+      "shot": "The little runner waves beside the shut red suitcase in the yard; the desk with the snail stands behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "quill",
+      "kit": "cards/kit/quill.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "scrap",
+      "kit": "cards/kit/scrap.svg"
+    },
+    {
+      "card": "camera",
+      "kit": "cards/kit/camera.svg"
+    },
+    {
+      "card": "suitcase",
+      "kit": "cards/kit/suitcase.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    },
+    {
+      "card": "ledger",
+      "kit": "cards/kit/ledger.svg"
+    },
+    {
+      "card": "plug",
+      "kit": "cards/kit/plug.svg"
+    },
+    {
+      "card": "clock",
+      "kit": "cards/kit/clock.svg"
+    },
+    {
+      "card": "lamps",
+      "kit": "cards/kit/lamps.svg"
+    },
+    {
+      "card": "hatch",
+      "kit": "cards/kit/hatch.svg"
+    },
+    {
+      "card": "key",
+      "kit": "cards/kit/key.svg"
+    },
+    {
+      "card": "slip",
+      "kit": "cards/kit/slip.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "tray",
+      "kit": "cards/kit/tray.svg"
+    },
+    {
+      "card": "desk",
+      "kit": "cards/kit/desk.svg"
+    }
+  ],
+  "pdf": "the-studio-in-a-suitcase.pdf"
+}
