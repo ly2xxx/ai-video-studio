@@ -256,12 +256,22 @@ def test_a_blocked_scene_needs_a_person_and_the_others_are_kept(site: Site) -> N
     assert site.finish(worker, "job-s02").status is JobStatus.HUMAN_TAKEOVER
     stopped = site.store.get_run(run.id)
     assert (stopped.status, stopped.outcome) == (RunStatus.HUMAN_TAKEOVER, OutcomePath.HUMAN_TAKEOVER)
-    assert stopped.stop_reason == f"s02: {site.job('job-s02').failure.message}"  # type: ignore[union-attr]
+    assert stopped.stop_reason == f"Scene s02: {site.job('job-s02').failure.message}"  # type: ignore[union-attr]
     site.finish(worker, "job-s03")
     assert [result.scene_id for result in site.store.list_results(run.id)] == ["s01", "s03"]
     assert all(site.artifacts.exists(result.clip_key) for result in site.store.list_results(run.id))
     assert video.submitted.total() == 3
     assert site.queue.runs == []
+
+
+def test_it_is_known_whether_the_provider_was_asked(site: Site) -> None:
+    site.film("A road.", "A [busy] road.")
+    worker = site.worker(Video(busy=MockFailure(KIND.RATE_LIMITED)))
+    assert not site.job("job-s01").provider_called
+    site.step(worker, "job-s01")
+    site.step(worker, "job-s02")
+    assert (site.job("job-s01").status, site.job("job-s01").provider_called) == (JobStatus.SUBMITTED, True)
+    assert (site.job("job-s02").status, site.job("job-s02").provider_called) == (JobStatus.RETRY_SCHEDULED, True)
 
 
 def test_a_model_that_cannot_be_asked_needs_a_person(site: Site) -> None:
@@ -276,6 +286,7 @@ def test_a_model_that_cannot_be_asked_needs_a_person(site: Site) -> None:
         JobStatus.HUMAN_TAKEOVER,
         "model profile 'mock' needs the environment variable VIDEO_API_KEY",
     )
+    assert not job.provider_called
 
 
 # Workers come and go

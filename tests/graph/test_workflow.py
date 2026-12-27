@@ -24,11 +24,6 @@ from studio.store.run_store import AlreadyRecorded, StaleReview
 from tests.graph.studio import SNAILS, Studio, approve, assert_rendering
 
 
-@pytest.fixture
-def studio(engine: Engine) -> Studio:
-    return Studio(engine)
-
-
 def test_a_run_waits_for_a_person(studio: Studio) -> None:
     run = studio.start()
     assert (run.status, run.script_version) == (RunStatus.AWAITING_APPROVAL, 1)

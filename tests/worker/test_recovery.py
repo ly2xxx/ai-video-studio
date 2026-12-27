@@ -41,7 +41,7 @@ def test_the_recovery_finishes_what_a_dead_worker_left_half_done(site: Site) -> 
     site.store.update_job(evolve(site.job(), status=JobStatus.HUMAN_TAKEOVER, failure=failure), STEP)
     recover_stalled_work(site.store, site.queue, site.clock)
     stuck = site.store.get_run(run.id)
-    assert (stuck.status, stuck.stop_reason) == (RunStatus.HUMAN_TAKEOVER, "s01: no")
+    assert (stuck.status, stuck.stop_reason) == (RunStatus.HUMAN_TAKEOVER, "Scene s01: no")
 
 
 def test_the_recovery_leaves_a_run_that_waits_for_a_person(site: Site) -> None:

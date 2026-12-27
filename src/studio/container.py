@@ -8,6 +8,9 @@ from sqlalchemy import Engine, text
 
 from studio.artifacts import ArtifactStore
 from studio.artifacts.factory import make_artifact_store
+from studio.ffmpeg import Ffmpeg
+from studio.film.assembler import FilmAssembler
+from studio.film.joiner import FfmpegJoiner
 from studio.gateways.catalog import ModelCatalog, load_catalog
 from studio.gateways.factory import make_embedding, make_scripting_gateway
 from studio.gateways.scripting import ScriptingGateway
@@ -55,15 +58,18 @@ def open_container(settings: Settings, environ: Mapping[str, str], dispatcher: R
             def scripting(profile_id: str) -> ScriptingGateway:
                 return make_scripting_gateway(catalog.scripting_profile(profile_id), environ)
 
+            policy = YamlPolicyEngine(load_rules(settings.policy_file))
+            lock = make_run_lock(engine)
             nodes = StudioNodes(
                 store=store,
                 artifacts=artifacts,
                 index=EvidenceIndex(make_vector_store(engine, embedding), make_embedding(embedding, environ)),
                 scripting=scripting,
-                policy=YamlPolicyEngine(load_rules(settings.policy_file)),
+                policy=policy,
                 dispatcher=dispatcher,
+                assembler=FilmAssembler(artifacts, FfmpegJoiner(Ffmpeg(settings.ffmpeg))),
             )
-            runner = WorkflowRunner(store, make_run_lock(engine), build_graph(nodes, checkpointer))
+            runner = WorkflowRunner(store, lock, build_graph(nodes, checkpointer))
             yield Container(
                 settings=settings,
                 environ=environ,

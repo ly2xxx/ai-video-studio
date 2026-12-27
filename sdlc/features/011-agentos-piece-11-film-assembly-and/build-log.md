@@ -19,3 +19,20 @@
 - There is no check for an empty list or a scene without a clip: the workflow assembles only when each scene has its clip.
 - Captions have no numbers, which WebVTT leaves open. `studio.film` exports nothing: its modules are named where they are used. The tests' names and the scratch folder's prefix differ from the plan's.
 - `price_usd` isn't rounded to cents: the policy adds up exact prices.
+
+## Phase 2: Workflow to the end
+
+**Status:** done
+
+**Files:** `src/studio/container.py`, `src/studio/graph/{nodes,runner}.py`, `src/studio/worker/{recovery,render_service}.py`, `tests/graph/{conftest,scenes,studio,test_film,test_workflow}.py`, `tests/worker/{test_process,test_recovery,test_render_service}.py`, `tests/api/test_runs.py`
+
+**Built:** a run goes on by itself from its last clip to its film. The graph waits before `assemble_film` until each scene has the clip that counts, and a crash at any moment leaves one film and no scratch files. Clips that make no film end the run with its reason, while a storage or an FFmpeg that is away for a moment leaves it where it is, for the recovery. A run that somebody cancels in the middle asks no model and plans no render. A run that was begun before this piece gets its film, too.
+
+**Verify:** `python -m pytest tests/graph/test_film.py tests/graph/test_workflow.py tests/worker/test_process.py tests/worker/test_recovery.py tests/worker/test_render_service.py tests/api/test_runs.py -v`: 142 passed (with a Postgres and a Redis; without them their part is skipped)
+
+**Deviations:**
+- `assemble_film` doesn't look for missing clips again: the runner, which alone goes past the interrupt, asks just before.
+- A full or absent storage and a stopped FFmpeg leave `advance` as errors, which the worker logs and tries again later. The run stays `assembling`, as the plan wants.
+- `film_completed` has the status, the outcome `success` and `film_key` as its changes, like every other event of the studio.
+- The crash test breaks at each commit of the whole way from the last clip to the film. The test of a snapshot without tasks stands in `test_film.py`, because it is about the film of an older run, and the tests' names differ from the plan's.
+- `container.py` and `recovery.py` get their part for takeover and cleaning up in phase 3.
