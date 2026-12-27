@@ -1,6 +1,6 @@
 """The studio's API over a database file, with the offline models."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
@@ -27,11 +27,11 @@ class Desk:
         self.dispatcher = dispatcher
         self.client = TestClient(create_app(container), raise_server_exceptions=False)
 
-    def start(self, files: Any = None, **fields: Any) -> Any:
+    def start(self, files: Any = None, headers: Any = None, **fields: Any) -> Any:
         """Ask for a run. The answer comes before any work is done."""
         form = {"brief": "How does a snail cross the road?", "script_profile": "mock", "video_profile": "mock"} | fields
         sources = files or [("files", ("snails.md", b"A snail crosses the road slowly."))]
-        return self.client.post("/api/runs", data=form, files=sources)
+        return self.client.post("/api/runs", data=form, files=sources, headers=headers)
 
     def waiting_run(self) -> str:
         """The id of a run whose script waits for a person."""
@@ -50,10 +50,10 @@ def open_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ope
     monkeypatch.setattr(render_service, "POLL_SECONDS", 0)
     with ExitStack() as opened:
 
-        def open_one(**settings: Any) -> Desk:
+        def open_one(environ: Mapping[str, str] | None = None, **settings: Any) -> Desk:
             address, ffmpeg = f"sqlite:///{tmp_path / 'studio.db'}", get_ffmpeg_exe()
             chosen, dispatcher = Settings(database_url=address, ffmpeg=ffmpeg, **settings), InlineDispatcher()
-            container = opened.enter_context(open_container(chosen, {}, dispatcher))
+            container = opened.enter_context(open_container(chosen, environ or {}, dispatcher))
             opened.enter_context(connected(container, dispatcher))
             return Desk(container, dispatcher)
 

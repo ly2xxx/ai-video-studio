@@ -10,10 +10,10 @@ scripting:
     kind: openai
     label: OpenAI
     base_url: https://api.openai.com/v1
-    model: gpt-5-mini
+    model: gpt-5.6-luna
     api_key_env: OPENAI_API_KEY
-    prompt_cost_per_1k_usd: 0.00025
-    completion_cost_per_1k_usd: 0.002
+    prompt_cost_per_1k_usd: 0.0002
+    completion_cost_per_1k_usd: 0.0012
 
   - id: litellm
     kind: openai
@@ -21,8 +21,8 @@ scripting:
     base_url: http://litellm:4000/v1
     model: studio-script
     api_key_env: LITELLM_API_KEY
-    prompt_cost_per_1k_usd: 0.00025
-    completion_cost_per_1k_usd: 0.002
+    prompt_cost_per_1k_usd: 0.0002
+    completion_cost_per_1k_usd: 0.0012
 
 # How evidence is found: one of these turns text into numbers, for all runs. STUDIO_EMBEDDING_PROFILE names it.
 embedding:
