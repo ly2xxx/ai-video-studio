@@ -51,7 +51,7 @@ Numbered lines are new. Everything else is the book, word for word.
 - **8. Tomas:** That cannot be right.
 - That is no gallop.
 - Tomas: An hour?
-- **9. Quill:** Green book. Page proof.
+- **9. Quill:** It says so. Right here.
 
 **4-p2**
 

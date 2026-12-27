@@ -1,7 +1,7 @@
 {
   "film": "005-where-does-it-say-so",
   "title": "Where Does It Say So?",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -214,7 +214,7 @@
     {
       "panel": "4-p1",
       "who": "quill",
-      "text": "Green book. Page proof.",
+      "text": "It says so. Right here.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p1-5"
