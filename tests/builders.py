@@ -22,6 +22,7 @@ from studio.domain import (
     VideoModelConfig,
     idempotency_key,
 )
+from studio.gateways.scripting import ScriptDraft, ScriptRequest
 
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
 RUN_ID = "0123456789abcdef0123456789abcdef"
@@ -153,3 +154,13 @@ def make_compensation(**fields: Any) -> CompensationTask:
         "created_at": NOW,
     }
     return CompensationTask(**defaults | fields)
+
+
+def make_draft(**fields: Any) -> ScriptDraft:
+    script = make_script()
+    return ScriptDraft(**{name: getattr(script, name) for name in ScriptDraft.model_fields} | fields)
+
+
+def make_script_request(**fields: Any) -> ScriptRequest:
+    defaults = {"run_id": RUN_ID, "brief": "A film about a snail.", "evidence": (make_evidence(),), "version": 1}
+    return ScriptRequest(**defaults | fields)

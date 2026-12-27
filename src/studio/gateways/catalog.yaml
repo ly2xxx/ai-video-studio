@@ -1,0 +1,25 @@
+# The models the studio may use. Another file with the same keys can take its place.
+# A key is never written here: `api_key_env` is the name of the environment variable that holds it.
+# Prices are examples in US dollars. Check them against your provider's before you trust an estimate.
+scripting:
+  - id: mock
+    kind: mock
+    label: Offline demo (no model)
+
+  - id: direct
+    kind: openai
+    label: OpenAI
+    base_url: https://api.openai.com/v1
+    model: gpt-5-mini
+    api_key_env: OPENAI_API_KEY
+    prompt_cost_per_1k_usd: 0.00025
+    completion_cost_per_1k_usd: 0.002
+
+  - id: litellm
+    kind: openai
+    label: LiteLLM proxy
+    base_url: http://litellm:4000/v1
+    model: studio-script
+    api_key_env: LITELLM_API_KEY
+    prompt_cost_per_1k_usd: 0.00025
+    completion_cost_per_1k_usd: 0.002
