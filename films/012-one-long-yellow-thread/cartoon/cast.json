@@ -1,0 +1,181 @@
+{
+  "people": {
+    "mara": {
+      "name": "Mara"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "pip": {
+      "name": "Pip"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "clock",
+        "reel"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ticket",
+        "thread"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "thread",
+        "cabinet"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "threads"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "threads",
+        "ledger"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "thread",
+        "reel"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "quill",
+        "pip"
+      ],
+      "props": [
+        "ticket",
+        "ticket",
+        "ticket",
+        "ticket"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ledger",
+        "strip"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "board",
+        "ticket"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "bell",
+        "ticket"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "hatch",
+        "camera",
+        "snail"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "thread",
+        "ticket",
+        "ticket",
+        "ticket",
+        "ticket"
+      ]
+    }
+  }
+}
