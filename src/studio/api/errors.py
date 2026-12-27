@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from studio.artifacts import ArtifactStoreUnavailable
 from studio.domain import DomainModel, EditRefused, Text, storable
 from studio.gateways.catalog import UnknownProfile
 from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, StaleReview
@@ -47,6 +48,7 @@ def add_error_handlers(app: FastAPI) -> None:
     )
     app.add_exception_handler(RequestValidationError, _handler(RequestValidationError, _invalid))
     app.add_exception_handler(HTTPException, _handler(HTTPException, _http))
+    app.add_exception_handler(ArtifactStoreUnavailable, _storage_down)
     app.add_exception_handler(Exception, _unexpected)
 
 
@@ -73,6 +75,12 @@ def _http(error: HTTPException) -> JSONResponse:
     answer = answer_with(status, status.name.lower(), error.detail or status.phrase)
     answer.headers.update(error.headers or {})
     return answer
+
+
+def _storage_down(request: Request, error: Exception) -> JSONResponse:
+    log.warning("%s %s failed: %s", request.method, request.url.path, error)
+    message = "the artifact store doesn't answer; try again later"
+    return answer_with(HTTPStatus.SERVICE_UNAVAILABLE, "storage_unavailable", message)
 
 
 def _unexpected(request: Request, error: Exception) -> JSONResponse:

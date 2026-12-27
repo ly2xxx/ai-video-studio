@@ -1,9 +1,12 @@
 """What a request saves and queues, before any worker has seen it."""
 
+from collections.abc import Callable
+
 import pytest
 from sqlalchemy import Engine
+from sqlalchemy.exc import OperationalError
 
-from studio.artifacts import InMemoryArtifactStore, source_key
+from studio.artifacts import ArtifactStoreUnavailable, InMemoryArtifactStore, source_key
 from studio.domain import (
     ApproveScript,
     EditRefused,
@@ -20,6 +23,7 @@ from studio.store.run_store import AlreadyRecorded, RunStore, StaleReview, Step
 from tests.builders import make_scene, make_script, make_video_model
 from tests.graph.queue import Queue
 
+REQUEST = NewRun(brief="A film about a snail.", script_model="mock", video_model=make_video_model())
 NODE = Step(actor="agent", node="test", event="test")
 
 
@@ -33,8 +37,7 @@ class Desk:
         self.service = RunService(self.store, self.artifacts, self.queue)
 
     def start(self) -> FilmRun:
-        request = NewRun(brief="A film about a snail.", script_model="mock", video_model=make_video_model())
-        return self.service.start(request, [SourceFile(name="snails.md", data=b"Snails are slow.")], "mara")
+        return self.service.start(REQUEST, [SourceFile(name="snails.md", data=b"Snails are slow.")], "mara")
 
     def waiting(self) -> FilmRun:
         """A run whose first script waits for a decision."""
@@ -58,6 +61,55 @@ def test_a_new_run_is_saved_with_its_files_and_queued(desk: Desk) -> None:
     assert desk.queue.runs == [run.id]
     first = desk.store.list_events(run.id)[0]
     assert (first.actor, first.event) == ("mara", "run_created")
+
+
+def test_files_of_a_run_that_was_not_started_do_not_stay(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    put, sources = desk.artifacts.put, [SourceFile(name=name, data=b"Snails") for name in ("a.md", "b.md", "c.md")]
+
+    def put_two(key: str, data: bytes, content_type: str) -> None:
+        if key.endswith("c.md"):
+            raise ArtifactStoreUnavailable("SlowDown")
+        put(key, data, content_type)
+
+    monkeypatch.setattr(desk.artifacts, "put", put_two)
+    with pytest.raises(ArtifactStoreUnavailable, match="SlowDown"):
+        desk.service.start(REQUEST, sources, "mara")
+    assert desk.artifacts.list_keys("runs/") == []
+    assert desk.queue.runs == []
+
+
+def test_files_stay_when_the_run_was_saved_but_the_answer_got_lost(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    create_run = desk.store.create_run
+
+    def lose_the_answer(run: FilmRun, step: Step) -> None:
+        create_run(run, step)
+        raise OperationalError("COMMIT", {}, Exception("connection lost"))
+
+    monkeypatch.setattr(desk.store, "create_run", lose_the_answer)
+    with pytest.raises(OperationalError):
+        desk.start()
+    assert len(desk.artifacts.list_keys("runs/")) == 1
+
+
+@pytest.mark.parametrize("broken", ["the storage", "the database"])
+def test_a_clean_up_that_fails_does_not_hide_the_reason(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, broken: str
+) -> None:
+    def fail(error: Exception) -> Callable[..., None]:
+        def raise_it(*_: object) -> None:
+            raise error
+
+        return raise_it
+
+    monkeypatch.setattr(desk.store, "create_run", fail(OSError("the first reason")))
+    if broken == "the storage":
+        monkeypatch.setattr(desk.artifacts, "delete", fail(ArtifactStoreUnavailable("SlowDown")))
+    else:
+        monkeypatch.setattr(desk.store, "get_run", fail(OperationalError("SELECT", {}, Exception("secret"))))
+    with pytest.raises(OSError, match="the first reason"):
+        desk.start()
+    assert "stay" in caplog.text
+    assert "secret" not in caplog.text
 
 
 def test_a_decision_is_saved_and_queued(desk: Desk) -> None:

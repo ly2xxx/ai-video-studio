@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import Engine, text
 
-from studio.artifacts import InMemoryArtifactStore
+from studio.artifacts.factory import make_artifact_store
 from studio.gateways.catalog import ModelCatalog, load_catalog
 from studio.gateways.factory import make_embedding, make_scripting_gateway
 from studio.gateways.scripting import ScriptingGateway
@@ -45,7 +45,7 @@ def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[C
             Base.metadata.create_all(engine)  # Postgres has migrations
         with open_checkpointer(settings) as checkpointer:
             store = RunStore(make_session_factory(engine))
-            artifacts, dispatcher = InMemoryArtifactStore(), InlineDispatcher()
+            artifacts, dispatcher = make_artifact_store(settings), InlineDispatcher()
             embedding = catalog.embedding_profile(settings.embedding_profile)
 
             def scripting(profile_id: str) -> ScriptingGateway:
@@ -67,7 +67,7 @@ def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[C
                 store=store,
                 service=RunService(store, artifacts, dispatcher),
                 dispatcher=dispatcher,
-                checks={"database": lambda: _ask(engine)},
+                checks={"database": lambda: _ask(engine), "artifact store": artifacts.check},
             )
     finally:
         engine.dispose()

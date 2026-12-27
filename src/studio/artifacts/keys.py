@@ -19,5 +19,19 @@ def source_key(run_id: str, name: str) -> str:
     return sources_prefix(run_id) + encoded
 
 
+def clip_key(run_id: str, idempotency_key: str) -> str:
+    """One paid request, one clip: rendering again with the same key finds the same file."""
+    return f"runs/{run_id}/clips/{idempotency_key}.mp4"
+
+
+def film_key(run_id: str, script_version: int) -> str:
+    return f"runs/{run_id}/film/{script_version}.mp4"
+
+
+def temporary_prefix(run_id: str) -> str:
+    """Nothing here has to last: the bucket may throw it away after a day."""
+    return f"tmp/{run_id}/"
+
+
 def source_name(key: str) -> str:
     return unquote(key.rpartition("/")[2])
