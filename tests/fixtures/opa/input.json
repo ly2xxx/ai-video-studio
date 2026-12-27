@@ -42,7 +42,8 @@
       "provider": "mock",
       "model": "mock-video",
       "resolution": "1280x720",
-      "cost_per_second_usd": "0.05"
+      "cost_per_second_usd": "0.05",
+      "clip_seconds": []
     },
     "auto_approve_script": false
   }

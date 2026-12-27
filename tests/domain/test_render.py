@@ -1,7 +1,15 @@
 import pytest
 from pydantic import ValidationError
 
-from studio.domain import CompensationKind, CompensationTask, RenderJob, VideoModelConfig, idempotency_key
+from studio.domain import (
+    CompensationKind,
+    CompensationTask,
+    RenderErrorKind,
+    RenderFailure,
+    RenderJob,
+    VideoModelConfig,
+    idempotency_key,
+)
 from tests.builders import NOW, RUN_ID, make_job, make_result, make_video_model
 
 VIDEO_MODEL = make_video_model()
@@ -24,7 +32,7 @@ def test_the_same_price_written_differently_has_the_same_key(price: str) -> None
 
 def test_the_key_is_pinned() -> None:
     """A changed recipe would give work already paid for a new name, and a provider would bill it again."""
-    assert KEY == "a90720ba3f0a4c05e88fdfe74ecc394163d61af2b87c4603f9acde516e9c5d81"
+    assert KEY == "9693ff1d35fdcaae7fe2386a79ecef1f40ddea371496387ff2dd1e9c4791feb4"
 
 
 @pytest.mark.parametrize(
@@ -42,8 +50,9 @@ def test_other_work_has_another_key(
     assert idempotency_key(run_id, script_version, scene_id, video_model) != KEY
 
 
-def test_a_job_outlives_a_trip_through_json() -> None:
-    job = make_job()
+@pytest.mark.parametrize("failure", [None, RenderFailure(kind=RenderErrorKind.CONFLICT, message="no")])
+def test_a_job_outlives_a_trip_through_json(failure: RenderFailure | None) -> None:
+    job = make_job(failure=failure)
     assert RenderJob.model_validate_json(job.model_dump_json()) == job
 
 

@@ -1181,6 +1181,25 @@
         ],
         "title": "RenderErrorKind"
       },
+      "RenderFailure": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RenderErrorKind"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "message"
+        ],
+        "title": "RenderFailure"
+      },
       "RenderJob": {
         "properties": {
           "id": {
@@ -1244,6 +1263,16 @@
               }
             ]
           },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RenderFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "revision": {
             "type": "integer",
             "minimum": 1.0,
@@ -1274,6 +1303,7 @@
           "attempt",
           "provider_job_id",
           "retry",
+          "failure",
           "revision",
           "created_at",
           "updated_at"
@@ -1550,6 +1580,15 @@
           "cost_per_second_usd": {
             "type": "string",
             "title": "Cost Per Second Usd"
+          },
+          "clip_seconds": {
+            "items": {
+              "type": "integer",
+              "minimum": 1.0
+            },
+            "type": "array",
+            "title": "Clip Seconds",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -1559,7 +1598,8 @@
           "provider",
           "model",
           "resolution",
-          "cost_per_second_usd"
+          "cost_per_second_usd",
+          "clip_seconds"
         ],
         "title": "VideoModelConfig",
         "description": "The video model a run renders with. It is part of every scene's idempotency key."

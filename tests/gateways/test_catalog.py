@@ -18,7 +18,7 @@ def test_default_catalog_loads() -> None:
 def test_choices_expose_only_id_and_label() -> None:
     choices = load_catalog().choices()
     assert choices.scripting[0] == ModelChoice(id="mock", label="Offline demo (no model)")
-    assert choices.video == (ModelChoice(id="mock", label="Offline demo (coloured clips)"),)
+    assert choices.video[0] == ModelChoice(id="mock", label="Offline demo (coloured clips)")
     assert {name for choice in choices.scripting + choices.video for name in choice.model_dump()} == {"id", "label"}
 
 
@@ -35,6 +35,12 @@ def test_unknown_profile_raises_lookup_error() -> None:
     assert caught.value.profile_id == "other"
 
 
+def test_a_run_remembers_what_its_video_model_can_do() -> None:
+    config = load_catalog().video_profile("litellm").config()
+    assert (config.profile, config.provider, config.model) == ("litellm", "litellm", "studio-video")
+    assert config.clip_seconds == (4, 6, 8)
+
+
 @pytest.mark.parametrize(
     ("old", "new", "problem"),
     [
@@ -43,6 +49,7 @@ def test_unknown_profile_raises_lookup_error() -> None:
         ("id: direct", f"id: {'x' * 31}", "id"),
         ("api_key_env: OPENAI_API_KEY", "api_key: sk-123", "api_key"),
         ("base_url: https://api.openai.com/v1", "base_url: api.openai.com", "base_url"),
+        ("clip_seconds: [4, 6, 8]", "clip_seconds: [0]", "clip_seconds"),
         ("prompt_cost_per_1k_usd: 0.00025", "prompt_cost_per_1k_usd: -1", "prompt_cost_per_1k_usd"),
         (VALID, "scripting: []", "scripting"),
         (VALID, "", "ModelCatalog"),
