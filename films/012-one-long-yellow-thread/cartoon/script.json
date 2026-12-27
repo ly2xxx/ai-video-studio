@@ -125,19 +125,11 @@
     },
     {
       "panel": "2-p2",
-      "who": "writer",
-      "text": "Pip: And I asked very nicely.",
-      "mood": "deadpan",
-      "added": true,
-      "id": "2-p2-2"
-    },
-    {
-      "panel": "2-p2",
       "who": "pip",
       "text": "That one is mine!",
       "mood": "excited",
       "added": false,
-      "id": "2-p2-3"
+      "id": "2-p2-2"
     },
     {
       "panel": "2-p3",
