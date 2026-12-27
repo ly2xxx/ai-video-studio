@@ -24,6 +24,7 @@ class Hands:
     advance: Callable[[str], None]
     render: Callable[[str, int], float | None]
     """One step of a scene. It says in how many seconds the next one is due."""
+    compensate: Callable[[str], None]
     recover: Callable[[], object]
     """Queue what the database says there is to do."""
 
@@ -58,7 +59,7 @@ class InlineDispatcher:
         self._put(f"render:{job_id}:{attempt}", partial(self._render, job_id, attempt), delay_seconds)
 
     def compensate(self, task_id: str) -> None:
-        self._put(f"compensate:{task_id}", partial(log.warning, "nobody tidies up yet: task %s", task_id))
+        self._put(f"compensate:{task_id}", lambda: self._connected().compensate(task_id))
 
     def drain(self) -> None:
         """Do all there is, and what comes of it. For tests: what goes wrong is raised."""

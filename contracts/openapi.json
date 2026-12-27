@@ -408,6 +408,223 @@
         }
       }
     },
+    "/api/runs/{run_id}/scenes/{scene_id}/resume": {
+      "post": {
+        "summary": "Resume Scene",
+        "operationId": "resume_scene_api_runs__run_id__scenes__scene_id__resume_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "scene_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Scene Id"
+            }
+          },
+          {
+            "name": "x-studio-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Your name, percent-encoded.",
+              "default": "operator",
+              "title": "X-Studio-Actor"
+            },
+            "description": "Your name, percent-encoded."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeScene"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/cancel": {
+      "post": {
+        "summary": "Cancel Run",
+        "operationId": "cancel_run_api_runs__run_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "x-studio-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Your name, percent-encoded.",
+              "default": "operator",
+              "title": "X-Studio-Actor"
+            },
+            "description": "Your name, percent-encoded."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/film": {
+      "get": {
+        "summary": "Show Film",
+        "operationId": "show_film_api_runs__run_id__film_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmLinks"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/captions": {
+      "get": {
+        "summary": "Show Captions",
+        "description": "The captions themselves: a browser refuses a `<track>` from another address.",
+        "operationId": "show_captions_api_runs__run_id__captions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/vtt": {}
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/runs/{run_id}/audit": {
       "get": {
         "summary": "Show Audit",
@@ -810,6 +1027,27 @@
         "title": "EvidenceRef",
         "description": "A passage of an uploaded document, quoted as it stands there."
       },
+      "FilmLinks": {
+        "properties": {
+          "video_url": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Video Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "video_url",
+          "expires_at"
+        ],
+        "title": "FilmLinks"
+      },
       "FilmRun": {
         "properties": {
           "id": {
@@ -1076,6 +1314,61 @@
         ],
         "title": "ModelUsage"
       },
+      "NextAction": {
+        "type": "string",
+        "enum": [
+          "review_script",
+          "resume_scene",
+          "watch_film",
+          "cancel"
+        ],
+        "title": "NextAction"
+      },
+      "NextStep": {
+        "properties": {
+          "path": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomePath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Headline"
+          },
+          "detail": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Detail"
+          },
+          "provider_called": {
+            "type": "boolean",
+            "title": "Provider Called"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/NextAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "headline",
+          "detail",
+          "provider_called",
+          "actions"
+        ],
+        "title": "NextStep"
+      },
       "OutcomePath": {
         "type": "string",
         "enum": [
@@ -1273,6 +1566,11 @@
               }
             ]
           },
+          "provider_called": {
+            "type": "boolean",
+            "title": "Provider Called",
+            "default": false
+          },
           "revision": {
             "type": "integer",
             "minimum": 1.0,
@@ -1304,11 +1602,44 @@
           "provider_job_id",
           "retry",
           "failure",
+          "provider_called",
           "revision",
           "created_at",
           "updated_at"
         ],
         "title": "RenderJob"
+      },
+      "ResumeScene": {
+        "properties": {
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "video_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Profile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResumeScene",
+        "description": "What a person changes so that a scene that failed can work."
       },
       "RetryState": {
         "properties": {
@@ -1458,6 +1789,9 @@
             },
             "type": "array",
             "title": "Jobs"
+          },
+          "next_step": {
+            "$ref": "#/components/schemas/NextStep"
           }
         },
         "additionalProperties": false,
@@ -1467,7 +1801,8 @@
           "script",
           "policy",
           "approval",
-          "jobs"
+          "jobs",
+          "next_step"
         ],
         "title": "RunView",
         "description": "A run and the newest of everything that belongs to it."

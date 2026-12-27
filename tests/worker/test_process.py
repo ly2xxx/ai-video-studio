@@ -20,13 +20,14 @@ from redis import Redis
 from redis.exceptions import ConnectionError as NoConnection
 from redis.exceptions import RedisError
 
-from studio.artifacts import clip_key
+from studio.artifacts import clip_key, film_key
 from studio.container import Container, open_container
 from studio.domain import JobStatus, RunStatus
 from studio.graph.checkpointer import make_checkpoint_tables
 from studio.graph.service import NewRun, SourceFile
 from studio.settings import Settings
 from studio.store import Base, make_engine
+from studio.store.run_store import Step
 from studio.worker import process, render_service
 from studio.worker.arq_dispatcher import ArqRenderDispatcher, open_queue
 from studio.worker.process import work
@@ -88,6 +89,9 @@ class Plant:
     def statuses(self, run_id: str) -> set[JobStatus]:
         return {job.status for job in self.container.store.list_jobs(run_id)}
 
+    def is_complete(self, run_id: str) -> bool:
+        return self.container.store.get_run(run_id).status is RunStatus.COMPLETED
+
 
 @pytest.fixture
 def plant(postgres_url: str, redis_url: str, s3: "S3Client", monkeypatch: pytest.MonkeyPatch) -> Iterator[Plant]:  # noqa: ARG001
@@ -112,18 +116,30 @@ def plant(postgres_url: str, redis_url: str, s3: "S3Client", monkeypatch: pytest
         yield Plant(opened.enter_context(open_container(settings, {}, queue)), queue)
 
 
-def test_a_run_goes_from_the_api_to_its_clips(plant: Plant) -> None:
+def test_a_run_goes_from_the_api_to_its_film(plant: Plant) -> None:
     run_id = plant.start()
-    plant.work_until(lambda: plant.statuses(run_id) == {JobStatus.SUCCEEDED})
+    plant.work_until(lambda: plant.is_complete(run_id))
     jobs, store = plant.container.store.list_jobs(run_id), plant.container.artifacts
     assert len(jobs) == 3
     assert all(store.exists(clip_key(run_id, job.idempotency_key)) for job in jobs)
+    assert b"moov" in store.get(film_key(run_id, 1))
+
+
+def test_what_a_cancelled_run_left_is_tidied_up(plant: Plant) -> None:
+    store, step = plant.container.store, Step(actor="test", node="test", event="test")
+    run_id = plant.start()
+    for status in (RunStatus.DRAFTING, RunStatus.RENDERING, RunStatus.ASSEMBLING):
+        store.transition(run_id, status, step, script_version=1)
+    plant.container.artifacts.put(film_key(run_id, 1), b"half a film", "video/mp4")
+    plant.container.service.cancel(run_id, "mara")
+    plant.work_until(lambda: not store.list_pending_compensations())
+    assert not plant.container.artifacts.exists(film_key(run_id, 1))
 
 
 def test_a_second_worker_goes_on_where_the_first_was_stopped(plant: Plant) -> None:
     run_id = plant.start()
     plant.work_until(lambda: JobStatus.SUBMITTED in plant.statuses(run_id))
-    plant.work_until(lambda: plant.statuses(run_id) == {JobStatus.SUCCEEDED})
+    plant.work_until(lambda: plant.is_complete(run_id))
     events = [event.event for event in plant.container.store.list_events(run_id)]
     assert events.count("render_submitted") == events.count("render_succeeded") == 3
 
@@ -132,8 +148,7 @@ def test_losing_the_queue_loses_no_work(plant: Plant, redis_url: str) -> None:
     run_id = plant.start()
     with Redis.from_url(redis_url) as redis:
         redis.flushdb()
-    plant.work_until(lambda: plant.statuses(run_id) == {JobStatus.SUCCEEDED})
-    assert plant.container.store.get_run(run_id).status is RunStatus.RENDERING
+    plant.work_until(lambda: plant.is_complete(run_id))
 
 
 def test_a_decision_is_not_lost_while_the_run_is_worked_on(plant: Plant, redis_url: str) -> None:

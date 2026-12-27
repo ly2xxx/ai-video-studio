@@ -67,7 +67,9 @@ The question is the body of `POST /v1/data/studio/policy/decision`:
       "cost_per_second_usd": "0.05",
       "clip_seconds": []
     },
-    "auto_approve_script": false
+    "auto_approve_script": false,
+    "scene_models": {},
+    "spent_usd": "0"
   }
 }
 ```
@@ -95,19 +97,27 @@ package studio.policy
 
 import rego.v1
 
-# A scene is paid as the shortest clip that is long enough, or else the longest that the model makes.
-long_enough(wanted) := {length | some length in input.video_model.clip_seconds; length >= wanted}
+# A person may have given a scene another model.
+model_of(scene) := object.get(input.scene_models, scene.id, input.video_model)
 
-paid(wanted) := wanted if count(input.video_model.clip_seconds) == 0
+# A scene is paid as the shortest clip that is long enough, or else the longest that its model makes.
+long_enough(wanted, model) := {length | some length in model.clip_seconds; length >= wanted}
 
-paid(wanted) := min(long_enough(wanted)) if count(long_enough(wanted)) > 0
+paid(wanted, model) := wanted if count(model.clip_seconds) == 0
 
-paid(wanted) := max(input.video_model.clip_seconds) if {
-	count(input.video_model.clip_seconds) > 0
-	count(long_enough(wanted)) == 0
+paid(wanted, model) := min(long_enough(wanted, model)) if count(long_enough(wanted, model)) > 0
+
+paid(wanted, model) := max(model.clip_seconds) if {
+	count(model.clip_seconds) > 0
+	count(long_enough(wanted, model)) == 0
 }
 
-cost := sum([paid(scene.duration_seconds) | some scene in input.script.scenes]) * to_number(input.video_model.cost_per_second_usd)
+# Clips that a person gave up may have been paid, too.
+cost := to_number(input.spent_usd) + sum([price |
+	some scene in input.script.scenes
+	model := model_of(scene)
+	price := paid(scene.duration_seconds, model) * to_number(model.cost_per_second_usd)
+])
 
 violations contains {"rule": "max_scenes", "message": sprintf("%d scenes; the most is %d", [count(input.script.scenes), data.rules.max_scenes])} if {
 	count(input.script.scenes) > data.rules.max_scenes

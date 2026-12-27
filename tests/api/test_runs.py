@@ -37,7 +37,7 @@ def test_a_script_is_edited_and_approved(desk: Desk) -> None:
     assert desk.review(run_id, "approve", script_version=2).status_code == 202
     desk.dispatcher.drain()
     view = desk.client.get(f"/api/runs/{run_id}").json()
-    assert (view["run"]["status"], view["approval"]["actor"]) == ("rendering", "mara")
+    assert (view["run"]["status"], view["approval"]["actor"]) == ("completed", "mara")
     assert view["script"]["scenes"][0]["narration"] == "By hand."
     assert len(view["jobs"]) == 3
 

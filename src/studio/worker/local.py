@@ -23,6 +23,7 @@ def connected(container: Container, dispatcher: InlineDispatcher) -> Iterator[No
             Hands(
                 advance=container.runner.advance,
                 render=lambda job_id, attempt: portal.call(service.render_scene, job_id, attempt),
+                compensate=container.compensator.carry_out,
                 recover=partial(recover_stalled_work, container.store, dispatcher),
             )
         )

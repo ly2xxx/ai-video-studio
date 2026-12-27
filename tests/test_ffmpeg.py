@@ -1,6 +1,7 @@
 """FFmpeg for real: the clips it makes, and that it never outlives its work."""
 
 import asyncio
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any
 import pytest
 from imageio_ffmpeg import get_ffmpeg_exe
 
-from studio.ffmpeg import Ffmpeg, FfmpegFailed
+from studio.ffmpeg import Ffmpeg, FfmpegFailed, FfmpegStopped
 from studio.gateways.clip_makers import FfmpegClipMaker
 
 FFMPEG = Ffmpeg(get_ffmpeg_exe())
@@ -39,8 +40,28 @@ def test_a_clip_that_is_not_finished_leaves_nothing_behind(tmp_path: Path) -> No
 
 
 def test_its_last_words_are_told() -> None:
-    with pytest.raises(FfmpegFailed, match=r"ended with \d+: .*No such file"):
+    with pytest.raises(FfmpegFailed, match=r"ended with \d+: .*No such file") as failed:
         asyncio.run(FFMPEG.run("-i", "/nowhere.mp4", "-f", "null", "-"))
+    assert not isinstance(failed.value, FfmpegStopped)
+
+
+@pytest.mark.parametrize("ending", ["exit 255", "kill -9 $$", "echo 'No space left on device' >&2; exit 1"])
+def test_an_end_from_outside_is_told_apart(tmp_path: Path, ending: str) -> None:
+    script = tmp_path / "ffmpeg"
+    script.write_text(f"#!/bin/sh\n{ending}\n")
+    script.chmod(0o755)
+    for path in (script, tmp_path / "missing"):
+        with pytest.raises(FfmpegStopped):
+            asyncio.run(Ffmpeg(str(path)).run())
+
+
+def test_it_does_not_hear_what_the_terminal_says_to_the_studio(tmp_path: Path) -> None:
+    script = tmp_path / "ffmpeg"
+    script.write_text("#!/bin/sh\nps -o sid= -p $$ >&2\nexit 1\n")
+    script.chmod(0o755)
+    with pytest.raises(FfmpegFailed) as failed:
+        asyncio.run(Ffmpeg(str(script)).run())
+    assert str(failed.value).split()[-1] != str(os.getsid(0))
 
 
 ENDLESS = ("-re", "-f", "lavfi", "-i", "color=red:s=32x32", "-f", "null", "-")

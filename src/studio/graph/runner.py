@@ -1,5 +1,7 @@
 """Runs the workflow, in a worker."""
 
+import logging
+
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -7,15 +9,18 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
 from studio.artifacts import ArtifactNotFound
-from studio.domain import ALLOWED_TRANSITIONS, RunStatus, storable
+from studio.domain import ALLOWED_TRANSITIONS, InvalidTransition, RunStatus, clips_that_count, storable
+from studio.film.joiner import AssemblyFailed
 from studio.gateways.catalog import UnknownProfile
 from studio.gateways.errors import ModelError
-from studio.graph.nodes import AGENT, NoEvidence, StudioNodes, StudioState
+from studio.graph.nodes import AGENT, NoEvidence, RunIsOver, StudioNodes, StudioState
 from studio.rag.loader import SourceError
 from studio.store.run_lock import RunLock
 from studio.store.run_store import RunStore, Step
 
-STOPS_THE_RUN = (ArtifactNotFound, SourceError, NoEvidence, UnknownProfile, ModelError)
+log = logging.getLogger(__name__)
+
+STOPS_THE_RUN = (ArtifactNotFound, SourceError, NoEvidence, UnknownProfile, ModelError, AssemblyFailed)
 """What a person can mend, or nobody can. After any other error the run stays where it is, for the next try."""
 
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
@@ -29,14 +34,18 @@ def build_graph(nodes: StudioNodes, checkpointer: BaseCheckpointSaver[str]) -> S
     graph.add_node("evaluate_policy", nodes.evaluate_policy)
     graph.add_node("approval_gate", nodes.approval_gate)
     graph.add_node("dispatch_scene_renders", nodes.dispatch_scene_renders)
+    graph.add_node("assemble_film", nodes.assemble_film)
+    graph.add_node("finalize", nodes.finalize)
     graph.add_node("stop_without_render", nodes.stop_without_render)
     graph.add_edge(START, "ingest_sources")
     graph.add_edge("ingest_sources", "retrieve_evidence")
     graph.add_edge("retrieve_evidence", "draft_or_revise_script")
     graph.add_edge("draft_or_revise_script", "evaluate_policy")
-    graph.add_edge("dispatch_scene_renders", END)
+    graph.add_edge("dispatch_scene_renders", "assemble_film")
+    graph.add_edge("assemble_film", "finalize")
+    graph.add_edge("finalize", END)
     graph.add_edge("stop_without_render", END)
-    return graph.compile(checkpointer=checkpointer)
+    return graph.compile(checkpointer=checkpointer, interrupt_before=["assemble_film"])
 
 
 class WorkflowRunner:
@@ -48,7 +57,12 @@ class WorkflowRunner:
     def advance(self, run_id: str) -> None:
         """Go on as far as possible. Called twice, or with nothing to do, it changes nothing."""
         with self._lock(run_id):
-            self._advance(run_id)
+            try:
+                self._advance(run_id)
+            except (RunIsOver, InvalidTransition) as error:
+                if isinstance(error, InvalidTransition) and ALLOWED_TRANSITIONS[error.current]:
+                    raise
+                log.info("run %s was stopped while it went on", run_id)
 
     def _advance(self, run_id: str) -> None:
         config: RunnableConfig = {"configurable": {"thread_id": run_id}}
@@ -59,14 +73,20 @@ class WorkflowRunner:
                 self._fail(run_id, self._graph.get_state(config).tasks[0].name, error)
 
     def _can_go_on(self, run_id: str, snapshot: StateSnapshot) -> bool:
-        """There are steps left, and none of them waits for a person. (`snapshot.next` leaves out steps that were done
-        when the process died, so it can be empty in the middle.)"""
-        if not ALLOWED_TRANSITIONS[self._store.get_run(run_id).status]:
+        """There are steps left, and they wait neither for a person nor for clips. (`snapshot.next` leaves out steps
+        that were done when the process died, so it can be empty in the middle.)"""
+        run = self._store.get_run(run_id)
+        if run.status is RunStatus.HUMAN_TAKEOVER or not ALLOWED_TRANSITIONS[run.status]:
             return False
-        if not snapshot.values:
-            return True
-        decided = all(self._store.get_review(run_id, wait.value) is not None for wait in snapshot.interrupts)
-        return bool(snapshot.tasks) and decided
+        if not snapshot.tasks:
+            return True  # it hasn't begun, or an older workflow ended where this one goes on
+        if [task.name for task in snapshot.tasks] == ["assemble_film"]:
+            return self._has_all_clips(run_id)
+        return all(self._store.get_review(run_id, wait.value) is not None for wait in snapshot.interrupts)
+
+    def _has_all_clips(self, run_id: str) -> bool:
+        clips = clips_that_count(self._store.list_jobs(run_id), self._store.list_results(run_id))
+        return all(scene.id in clips for scene in self._store.get_script(run_id).scenes)
 
     def _fail(self, run_id: str, node: str, error: Exception) -> None:
         usage = error.usage if isinstance(error, ModelError) else None
@@ -76,7 +96,7 @@ class WorkflowRunner:
 
 def _what_next(run_id: str, snapshot: StateSnapshot) -> StudioState | Command[None] | None:
     """Start, answer the question the graph waits with, or go on after a crash."""
-    if not snapshot.values:
+    if not snapshot.tasks:
         return StudioState(run_id=run_id)
     if snapshot.interrupts:
         return Command(resume=snapshot.interrupts[0].value)

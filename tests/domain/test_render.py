@@ -4,11 +4,16 @@ from pydantic import ValidationError
 from studio.domain import (
     CompensationKind,
     CompensationTask,
+    JobStatus,
     RenderErrorKind,
     RenderFailure,
     RenderJob,
     VideoModelConfig,
+    clips_that_count,
     idempotency_key,
+    newest_jobs,
+    plan_render,
+    takeover_reason,
 )
 from tests.builders import NOW, RUN_ID, make_job, make_result, make_video_model
 
@@ -79,3 +84,25 @@ def test_compensation_deletes_objects_or_keeps_clips() -> None:
         assert CompensationTask.model_validate(fields | {"kind": kind}).kind is CompensationKind(kind)
     with pytest.raises(ValidationError):
         CompensationTask.model_validate(fields | {"kind": "archive"})
+
+
+def test_a_scene_that_was_changed_counts_once() -> None:
+    """Scene s01 was given up in version 1, but its old clip was saved. Scene s02 has no clip yet."""
+    old, new, other = make_job(id="a"), make_job(id="b", script_version=2), make_job(id="c", scene_id="s02")
+    clips = [make_result(job_id="b", clip_key="new.mp4"), make_result(job_id="a", clip_key="old.mp4")]
+    for jobs in ([old, other, new], [new, old, other]):
+        assert newest_jobs(jobs) == (new, other)
+        assert clips_that_count(jobs, clips) == {"s01": clips[0]}
+
+
+def test_only_the_scenes_that_need_a_person_say_why() -> None:
+    failure = RenderFailure(kind=RenderErrorKind.CONTENT_MODERATION, message="blocked")
+    stuck = make_job(id="a", status=JobStatus.HUMAN_TAKEOVER, failure=failure)
+    assert takeover_reason([stuck, make_job(id="b", scene_id="s02")]) == "Scene s01: blocked"
+    assert takeover_reason([stuck, make_job(id="b", script_version=2)]) is None
+
+
+def test_a_render_is_planned_under_its_key() -> None:
+    job = plan_render(RUN_ID, 2, "s03", make_video_model(), NOW)
+    assert job.idempotency_key == idempotency_key(RUN_ID, 2, "s03", make_video_model())
+    assert (job.status, job.attempt, job.provider_called) == (JobStatus.PENDING, 1, False)
