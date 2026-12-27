@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from studio.domain import DomainModel, Text, UsdAmount, UtcTime, evolve, new_id, utc_now
+from studio.domain import DomainModel, Text, UsdAmount, UtcTime, evolve, new_id, storable, utc_now
 
 
 class Note(DomainModel):
@@ -41,6 +41,12 @@ def test_text_needs_something_to_read(text: str) -> None:
 def test_text_has_no_nul_because_postgres_cannot_keep_it() -> None:
     with pytest.raises(ValidationError, match="NUL"):
         evolve(NOTE, text="a\0b")
+
+
+def test_what_a_stranger_wrote_can_be_kept_and_sent() -> None:
+    text = storable("a\0b\ud800 蜗牛")
+    assert text == "a\N{REPLACEMENT CHARACTER}b? 蜗牛"
+    assert evolve(NOTE, text=text).model_dump_json()
 
 
 @pytest.mark.parametrize("price", ["-0.01", "NaN", "Infinity"])

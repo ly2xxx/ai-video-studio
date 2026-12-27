@@ -1,0 +1,284 @@
+{
+  "film": "007-any-window-will-do",
+  "title": "Any Window Will Do",
+  "logline": "A counter with one window, a long lunch, and a big book that lets everybody help everybody.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "One window",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "The studio has a counter where people ask for films. For years it had one window, and behind it sat Bo, who listened to every wish and never wrote one down.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "都在我脑子里。",
+              "gloss": "It is all up here."
+            }
+          ],
+          "shot": "A counter with one window; the gatekeeper sits behind it, a finger at the chin, the director and the film maker stand in line.",
+          "characters": [
+            "bo",
+            "tomas",
+            "mara"
+          ],
+          "props": []
+        },
+        {
+          "id": "1-p2",
+          "narration": "Then Bo went to lunch. Quill kindly took the empty seat. But nobody could say what Tomas had asked for, except Bo, and Bo was eating soup.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "那我的蜗牛呢？",
+              "gloss": "And my snail?"
+            }
+          ],
+          "shot": "The librarian sits behind the window and shrugs, the film maker stands before it; on the right the gatekeeper eats soup at a small table.",
+          "characters": [
+            "quill",
+            "tomas",
+            "bo"
+          ],
+          "props": []
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "Three windows, one book",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "So the counter was built again, with three windows and one big book in the middle. Nobody behind the glass keeps anything in mind any more. A wish goes straight into the book.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "先写下来。",
+              "gloss": "First we write it down."
+            }
+          ],
+          "shot": "A long counter with three windows, orange, blue and yellow; a big open book lies in the middle, the librarian points at it.",
+          "characters": [
+            "bo",
+            "quill",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "A window does three small things. It looks if the wish makes sense, writes it down, and puts a ticket into the tray. Then it says thank you. The film is made somewhere else.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "收到，下一位！",
+              "gloss": "Got it. Next, please!"
+            }
+          ],
+          "shot": "The gatekeeper behind the orange window; a tray with tickets stands on the counter, the director turns away content with a slip in her hand.",
+          "characters": [
+            "bo",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "tray",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p3",
+          "narration": "In the morning Tomas asked at the orange window. In the afternoon he came to the yellow one, where nobody had ever seen him. The book was the same, so the answer was the same.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "你认识我？",
+              "gloss": "You know me?"
+            }
+          ],
+          "shot": "The film maker stands surprised at the yellow window; the little runner behind it reads from the big book.",
+          "characters": [
+            "pip",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "A good no",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "Sometimes the counter has to say no. Then it says what is wrong, short and plain, and every window says it in the same way. It never complains about the pipes behind the wall.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "纸可以，鱼不行。",
+              "gloss": "Paper, yes. Fish, no."
+            }
+          ],
+          "shot": "The film maker holds a blue fish up to the window; the gatekeeper behind it raises a hand.",
+          "characters": [
+            "bo",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "fish",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "One day a sack came through the door that had no end. Nobody waited to see all of it. When the hall was half full, Bo said stop.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "剩下的还在外面。",
+              "gloss": "The rest is still outside."
+            }
+          ],
+          "shot": "A huge sack pushes into the hall from the right; the gatekeeper stands before it with a raised hand, the director looks on.",
+          "characters": [
+            "bo",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "sack",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "And whoever wants something shows the key of the house first. A name on a slip is only a name. The key is what opens the window.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "钥匙在这儿。",
+              "gloss": "Here is my key."
+            }
+          ],
+          "shot": "The director holds up a golden key before the blue window; behind it the librarian nods.",
+          "characters": [
+            "quill",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "key",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Closing time",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "In the evening the windows close, one after the other. No new wishes come in, but the tray is not empty yet. So the lamp stays on until the last ticket has been taken away.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "还有一张。",
+              "gloss": "One more."
+            }
+          ],
+          "shot": "The hall in the evening; the orange and the yellow window are shuttered, a lamp shines over the tray, the little runner takes the last ticket.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "tray",
+              "form": "usual"
+            },
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "The next morning there were four windows instead of three, because a holiday was coming. Nobody had to explain anything to the new one. It reads the same book.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "哪个窗口都行？",
+              "gloss": "Any window at all?"
+            }
+          ],
+          "shot": "The counter now has four windows, a purple one is new; the big book lies in the middle, the director looks along the row.",
+          "characters": [
+            "bo",
+            "quill",
+            "pip",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "Programmers call this a stateless service. Every copy can answer everybody, because none of them keeps anything to itself. What matters is in the database, and slow work waits in a queue.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "哪个窗口都行。",
+              "gloss": "Any window will do."
+            }
+          ],
+          "shot": "The three windows with the big book; the snail sits on the counter before the blue window and waits its turn.",
+          "characters": [
+            "bo",
+            "quill",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

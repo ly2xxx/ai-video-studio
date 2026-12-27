@@ -6,7 +6,7 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from studio.domain.base import DomainModel, Text, UsdAmount, UtcTime
+from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime
 from studio.domain.enums import CompensationKind, CompensationStatus, JobStatus, RenderErrorKind
 from studio.domain.policy import VideoModelConfig
 from studio.domain.script import SceneId
@@ -37,7 +37,7 @@ class RetryState(DomainModel):
 class RenderJob(DomainModel):
     id: Text
     run_id: Text
-    script_version: Annotated[int, Field(ge=1)]
+    script_version: ScriptVersion
     scene_id: SceneId
     video_model: VideoModelConfig
     idempotency_key: IdempotencyKey
