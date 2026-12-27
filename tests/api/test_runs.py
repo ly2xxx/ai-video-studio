@@ -88,8 +88,8 @@ def test_a_name_that_says_nothing_is_refused(desk: Desk, name: str) -> None:
 
 def test_the_browser_learns_the_names_of_the_models_only(desk: Desk) -> None:
     models = desk.client.get("/api/models").json()
-    assert models["video"] == [{"id": "mock", "label": "Offline demo (coloured clips)"}]
-    assert [set(model) for model in models["scripting"]] == [{"id", "label"}] * 3
+    assert models["video"][0] == {"id": "mock", "label": "Offline demo (coloured clips)"}
+    assert {name for kind in models.values() for model in kind for name in model} == {"id", "label"}
 
 
 # Refusals

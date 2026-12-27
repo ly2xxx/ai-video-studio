@@ -54,6 +54,17 @@ def test_the_estimate_is_every_second_at_the_models_price() -> None:
     assert make_policy_input(script=script, video_model=video_model).estimated_render_cost_usd == Decimal("1.10")
 
 
+@pytest.mark.parametrize(
+    ("lengths", "wanted", "paid"), [((), 7, 7), ((4, 6, 8), 7, 8), ((8, 4, 6), 4, 4), ((4, 6, 8), 12, 8)]
+)
+def test_a_scene_costs_the_clip_that_the_model_can_make(lengths: tuple[int, ...], wanted: int, paid: int) -> None:
+    video_model = make_video_model(cost_per_second_usd=Decimal("0.10"), clip_seconds=lengths)
+    assert video_model.paid_seconds(wanted) == paid
+    script = make_script(scenes=(make_scene(duration_seconds=wanted),))
+    asked = make_policy_input(script=script, video_model=video_model)
+    assert asked.estimated_render_cost_usd == paid * Decimal("0.10")
+
+
 def test_a_price_below_zero_is_refused() -> None:
     with pytest.raises(ValidationError):
         make_video_model(cost_per_second_usd=Decimal("-0.01"))

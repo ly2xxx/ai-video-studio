@@ -34,6 +34,12 @@ class RetryState(DomainModel):
     next_attempt_at: UtcTime
 
 
+class RenderFailure(DomainModel):
+    kind: RenderErrorKind
+    message: Text
+    """Safe to show: it has neither the key nor what a provider wrote in its own words."""
+
+
 class RenderJob(DomainModel):
     id: Text
     run_id: Text
@@ -45,6 +51,8 @@ class RenderJob(DomainModel):
     attempt: Attempt = 1
     provider_job_id: Text | None = None
     retry: RetryState | None = None
+    failure: RenderFailure | None = None
+    """Why a person has to take over."""
     revision: Annotated[int, Field(ge=1)] = 1
     created_at: UtcTime
     updated_at: UtcTime

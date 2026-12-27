@@ -24,7 +24,7 @@ def test_the_same_price_written_differently_has_the_same_key(price: str) -> None
 
 def test_the_key_is_pinned() -> None:
     """A changed recipe would give work already paid for a new name, and a provider would bill it again."""
-    assert KEY == "a90720ba3f0a4c05e88fdfe74ecc394163d61af2b87c4603f9acde516e9c5d81"
+    assert KEY == "9693ff1d35fdcaae7fe2386a79ecef1f40ddea371496387ff2dd1e9c4791feb4"
 
 
 @pytest.mark.parametrize(

@@ -6,7 +6,7 @@ Before a script may cost money, the workflow asks a `PolicyEngine` one question 
 | Rule | In the file | A script is denied when |
 | :-- | :-- | :-- |
 | `max_scenes` | `max_scenes: 12` | it has more scenes than this |
-| `max_render_cost` | `max_render_cost_usd: 25` | its seconds × the model's price come to more than this |
+| `max_render_cost` | `max_render_cost_usd: 25` | its seconds × the model's price come to more than this; a scene is paid as the next longer clip that the model makes |
 | `auto_approve_budget` | `auto_approve_budget_usd: 5` | the run skips the approval and costs more than this; it isn't sent to a person |
 | `disallowed_term` | `disallowed_terms` | the title, the logline, a character or a scene has one of these terms as whole words; quoted evidence isn't checked |
 
@@ -64,7 +64,8 @@ The question is the body of `POST /v1/data/studio/policy/decision`:
       "provider": "mock",
       "model": "mock-video",
       "resolution": "1280x720",
-      "cost_per_second_usd": "0.05"
+      "cost_per_second_usd": "0.05",
+      "clip_seconds": []
     },
     "auto_approve_script": false
   }
@@ -94,7 +95,19 @@ package studio.policy
 
 import rego.v1
 
-cost := sum([scene.duration_seconds | some scene in input.script.scenes]) * to_number(input.video_model.cost_per_second_usd)
+# A scene is paid as the shortest clip that is long enough, or else the longest that the model makes.
+long_enough(wanted) := {length | some length in input.video_model.clip_seconds; length >= wanted}
+
+paid(wanted) := wanted if count(input.video_model.clip_seconds) == 0
+
+paid(wanted) := min(long_enough(wanted)) if count(long_enough(wanted)) > 0
+
+paid(wanted) := max(input.video_model.clip_seconds) if {
+	count(input.video_model.clip_seconds) > 0
+	count(long_enough(wanted)) == 0
+}
+
+cost := sum([paid(scene.duration_seconds) | some scene in input.script.scenes]) * to_number(input.video_model.cost_per_second_usd)
 
 violations contains {"rule": "max_scenes", "message": sprintf("%d scenes; the most is %d", [count(input.script.scenes), data.rules.max_scenes])} if {
 	count(input.script.scenes) > data.rules.max_scenes
