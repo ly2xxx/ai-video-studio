@@ -1,0 +1,149 @@
+{
+  "people": {
+    "tomas": {
+      "name": "Tomas"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "bo": {
+      "name": "Bo"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "typewriter"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "scrap"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "hatch",
+        "ticket"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "hatch",
+        "scrap"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "hatch",
+        "ledger",
+        "scrap"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "pip",
+        "mara"
+      ],
+      "props": [
+        "hatch",
+        "scrap"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "ledger",
+        "scrap"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "hatch",
+        "key"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "typewriter",
+        "snail",
+        "scrap"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "tomas",
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "snail",
+        "hatch"
+      ]
+    }
+  }
+}
