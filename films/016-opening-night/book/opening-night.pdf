@@ -258,7 +258,7 @@ endobj
 endobj
 26 0 obj
 <<
-/Author (anonymous) /CreationDate (D:20261227205619+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261227205619+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (anonymous) /CreationDate (D:20261227205710+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261227205710+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (unspecified) /Title (untitled) /Trapped /False
 >>
 endobj
@@ -5646,7 +5646,7 @@ endstream
 endobj
 34 0 obj
 <<
-/Length 11272
+/Length 11273
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -6482,7 +6482,7 @@ n 32 123.2756 355.5276 54 re B*
 BT /F1 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 161.2756 Tm (There's no password on the form, because it hangs on the wall and) Tj T* ET
 BT 1 0 0 1 36 147.2756 Tm (everybody reads it. It only says in which drawer the password lies. Bo) Tj T* ET
-BT 1 0 0 1 36 133.2756 Tm (has the drawer. Bo is sitting in front of it.) Tj T* ET
+BT 1 0 0 1 36 133.2756 Tm (has the drawer. Bo is standing in front of it.) Tj T* ET
 BT /F2 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 105.2756 Tm /F2 11 Tf 13.2 TL (\000B\000o\000:\000 \225\356b\0210\002) Tj T* ET
 BT /F3 10 Tf 12 TL ET
@@ -9559,7 +9559,7 @@ endstream
 endobj
 40 0 obj
 <<
-/Length 11265
+/Length 11272
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -10506,7 +10506,7 @@ n 32 123.2756 355.5276 54 re B*
 BT /F1 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 161.2756 Tm (The new coat doesn't fit? Quill has kept the last form. One word, and) Tj T* ET
 BT 1 0 0 1 36 147.2756 Tm (everything is as it was yesterday. Only the book keeps its new lines,) Tj T* ET
-BT 1 0 0 1 36 133.2756 Tm (drawn so that the old coats can read them, too.) Tj T* ET
+BT 1 0 0 1 36 133.2756 Tm (and an old coat can't read those. So look there first.) Tj T* ET
 BT /F2 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 105.2756 Tm /F2 11 Tf 13.2 TL (\000Q\000u\000i\000l\000l\000:\000 f\(Y\)v\204\217\330W\(0\002) Tj T* ET
 BT /F3 10 Tf 12 TL ET
@@ -12478,19 +12478,19 @@ xref
 0000237191 00000 n 
 0000248562 00000 n 
 0000256096 00000 n 
-0000267421 00000 n 
-0000274849 00000 n 
-0000282017 00000 n 
-0000288779 00000 n 
-0000295359 00000 n 
-0000305864 00000 n 
-0000317182 00000 n 
-0000325846 00000 n 
-0000333559 00000 n 
+0000267422 00000 n 
+0000274850 00000 n 
+0000282018 00000 n 
+0000288780 00000 n 
+0000295360 00000 n 
+0000305865 00000 n 
+0000317190 00000 n 
+0000325854 00000 n 
+0000333567 00000 n 
 trailer
 <<
 /ID 
-[<691977a6486a35a9090f0582750665ec><691977a6486a35a9090f0582750665ec>]
+[<3a9a19e1ee6c8bf3782802ea76265b57><3a9a19e1ee6c8bf3782802ea76265b57>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 26 0 R
@@ -12498,5 +12498,5 @@ trailer
 /Size 44
 >>
 startxref
-341834
+341842
 %%EOF
