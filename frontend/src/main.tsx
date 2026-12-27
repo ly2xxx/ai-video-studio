@@ -1,2 +1,2 @@
 // The page starts here from phase 2 on.
-export {};
+export const START = "root";
