@@ -259,6 +259,49 @@ def board(x: float, y: float, states: tuple[bool | None, ...] = (None,) * 4, sca
     return group("prop:board", x, y, parts, scale)
 
 
+def hatch(x: float, y: float, scale: float = 1, from_behind: bool = False) -> str:
+    """The hatch in the wall: open with its bell in front, a closed shutter behind."""
+    hole = [rect(-72, -62, 144, 124, "#7a4f35", 6, 5), rect(-56, -46, 112, 96, "#3c3550", 4)]
+    if from_behind:
+        hole += [path(f"M-56 {y0} L56 {y0}", width=9, stroke="#c08a5a") for y0 in range(-38, 50, 16)]
+    else:
+        hole += [
+            path("M88 -34 Q88 -62 104 -62 Q120 -62 120 -34 L126 -26 L82 -26 Z", "#e0a526", 4),
+            circle(104, -21, 5, INK, 1),
+        ]
+    return group("prop:hatch", x, y, [*hole, rect(-84, 50, 168, 16, "#8f6144", 5, 4)], scale)
+
+
+def key(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    teeth = path("M0 14 L0 58 M0 42 L16 42 M0 56 L16 56", width=12) + path(
+        "M0 14 L0 57 M0 42 L15 42 M0 56 L15 56", width=5, stroke="#e0a526"
+    )
+    return group("prop:key", x, y, [teeth, circle(0, 0, 17, "#e0a526", 5), circle(0, 0, 6, "#fff6dc", 3)], scale, turn)
+
+
+def typewriter(x: float, y: float, scale: float = 1) -> str:
+    """The tin typewriter, wound up by the key in its side: it needs nobody, and always writes the same."""
+    keys = [
+        circle(a, b, 5, "#fff6dc", 2) for b, row in ((14, range(-40, 41, 16)), (28, range(-48, 49, 16))) for a in row
+    ]
+    return group(
+        "prop:typewriter",
+        x,
+        y,
+        [
+            rect(-30, -78, 60, 50, "#fff6dc", 4, 3),
+            path("M-20 -64 L20 -64 M-20 -53 L12 -53", width=3, stroke="#8a8577"),
+            rect(-62, -38, 124, 18, "#5f6d78", 5, 8),
+            path("M-50 -20 L50 -20 L68 42 L-68 42 Z", "#8397a6", 5),
+            path("M60 8 L84 8", width=6),
+            circle(92, -2, 10, "#e0a526", 4),
+            circle(92, 18, 10, "#e0a526", 4),
+            *keys,
+        ],
+        scale,
+    )
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 

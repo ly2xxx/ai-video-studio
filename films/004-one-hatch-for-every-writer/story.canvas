@@ -1,0 +1,354 @@
+{
+ "nodes": [
+  {
+   "id": "title",
+   "type": "text",
+   "x": 0,
+   "y": -420,
+   "width": 1000,
+   "height": 300,
+   "text": "# One Hatch for Every Writer\n\nThree writers want to be asked in three ways, until the studio puts a hatch in the wall."
+  },
+  {
+   "id": "g-1",
+   "type": "group",
+   "label": "Scene 1 · Three writers (reality)",
+   "x": 0,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-1",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/scenes/01-three-writers.md",
+   "x": 20,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-1",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/sketches/01-three-writers.jpg",
+   "x": 20,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-2",
+   "type": "group",
+   "label": "Scene 2 · The hatch (reality)",
+   "x": 520,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-2",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/scenes/02-the-hatch.md",
+   "x": 540,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-2",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/sketches/02-the-hatch.jpg",
+   "x": 540,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-3",
+   "type": "group",
+   "label": "Scene 3 · What it costs (reality)",
+   "x": 1040,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-3",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/scenes/03-what-it-costs.md",
+   "x": 1060,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-3",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/sketches/03-what-it-costs.jpg",
+   "x": 1060,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-4",
+   "type": "group",
+   "label": "Scene 4 · Behind the hatch (reality)",
+   "x": 1560,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-4",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/scenes/04-behind-the-hatch.md",
+   "x": 1580,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-4",
+   "type": "file",
+   "file": "films/004-one-hatch-for-every-writer/sketches/04-behind-the-hatch.jpg",
+   "x": 1580,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "card-tomas",
+   "type": "file",
+   "file": "cards/characters/tomas.md",
+   "x": 3140,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-typewriter",
+   "type": "file",
+   "file": "cards/props/typewriter.md",
+   "x": 3900,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-mara",
+   "type": "file",
+   "file": "cards/characters/mara.md",
+   "x": 4660,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-hatch",
+   "type": "file",
+   "file": "cards/props/hatch.md",
+   "x": 5420,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-pip",
+   "type": "file",
+   "file": "cards/characters/pip.md",
+   "x": 6180,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ledger",
+   "type": "file",
+   "file": "cards/props/ledger.md",
+   "x": 6940,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-bo",
+   "type": "file",
+   "file": "cards/characters/bo.md",
+   "x": 7700,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-key",
+   "type": "file",
+   "file": "cards/props/key.md",
+   "x": 8460,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-style",
+   "type": "file",
+   "file": "cards/styles/2p5d-ink.md",
+   "x": 1620,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ip",
+   "type": "file",
+   "file": "cards/rules/ip-blocklist.md",
+   "x": 2380,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  }
+ ],
+ "edges": [
+  {
+   "id": "flow-1-2",
+   "fromNode": "g-1",
+   "fromSide": "right",
+   "toNode": "g-2",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-2-3",
+   "fromNode": "g-2",
+   "fromSide": "right",
+   "toNode": "g-3",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-3-4",
+   "fromNode": "g-3",
+   "fromSide": "right",
+   "toNode": "g-4",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "1-tomas",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-tomas",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "1-typewriter",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-typewriter",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "1-style",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "2-mara",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-mara",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "2-hatch",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-hatch",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "2-style",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "3-pip",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-pip",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "3-ledger",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-ledger",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "3-style",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "4-bo",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-bo",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "4-key",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-key",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "4-style",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "style-ip",
+   "fromNode": "card-style",
+   "fromSide": "right",
+   "toNode": "card-ip",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "banned words"
+  }
+ ]
+}
