@@ -1,0 +1,172 @@
+{
+  "people": {
+    "pip": {
+      "name": "Pip"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "bo": {
+      "name": "Bo"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "suitcase",
+        "plug"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "hall"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "blueprint"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "blueprint",
+        "checklist"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "reel",
+        "reel",
+        "checklist"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ledger",
+        "key"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "hall"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "pass"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "blueprint",
+        "scrap"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "hall",
+        "checklist"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "reel",
+        "reel",
+        "reel",
+        "broom"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "hall",
+        "suitcase"
+      ]
+    }
+  }
+}
