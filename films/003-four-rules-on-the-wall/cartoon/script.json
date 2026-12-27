@@ -1,0 +1,263 @@
+{
+  "film": "003-four-rules-on-the-wall",
+  "title": "Four Rules on the Wall",
+  "source": "edited",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Nobody got a camera without asking Bo. On sunny days Bo said yes, and on rainy days Bo said no. This Monday it rained.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "What if the camera is waterproof?",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "bo",
+      "text": "No.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "On Tuesday Tomas brought the same film and the same ticket. Nothing about it was new. But the sun was out.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "The sun owes me a favor.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "bo",
+      "text": "Of course!",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Mara did not want to look out of the window before every film.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "My neck hurts from checking clouds.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So Bo wrote down what a yes needs, and hung it where everybody could read it.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "Now everybody can read it.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "There were four rules. Not too many scenes. Not too much money. Only a little money when nobody has signed. And some words stay outside.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "bo",
+      "text": "Just these four.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Tomas brought thirteen scenes, and twelve was the most.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "tomas",
+      "text": "Which scene is the least necessary?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "He went home and cut one. Now the film cost too much. He went home again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "tomas",
+      "text": "Why did you not say so before?",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "That was a fair question. From then on Bo read the whole board every time, and told people everything that was wrong in one go.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "tomas",
+      "text": "All three at once?",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Three problems in all.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "One day a rude word stopped the snail film. It was not really there. Four of its letters stood in the middle of the snail's name, Gregore. Since then Bo looks for whole words.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "That is his name!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "One evening there was nobody at the door. Pip could have walked straight in.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "My feet are very loyal.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "But no answer is not a yes. So Pip stood still and waited.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "I will wait.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "In spring the studio had more money to spend. Nobody built a new door, and nobody sent Bo to school. Mara changed one number on the board.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Done.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "I would have changed two.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call the board a policy, and Bo's work a policy engine. It says no before a camera runs.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "tomas",
+      "text": "So a no is free?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "So a no costs nothing, whatever the weather.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "bo",
+      "text": "Even in the rain.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-4"
+    }
+  ]
+}
