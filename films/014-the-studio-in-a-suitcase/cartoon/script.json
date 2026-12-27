@@ -1,0 +1,399 @@
+{
+  "film": "014-the-studio-in-a-suitcase",
+  "title": "The Studio in a Suitcase",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "A letter comes from the next town.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "A letter? Not another bill, I hope.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "They would like a studio, too. Tomas writes down how to build one. The list has forty lines, and after line nine nobody in the next town is speaking to anybody.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "It works at my place.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "So Pip fetches a suitcase, and packs not the list but the studio: the desk, the big book, the tray, the camera, the reels.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "The list is forty lines. The suitcase is faster.",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Everything goes in exactly as it is, down to the last screw.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "We take everything!",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "In the next town somebody opens the suitcase and pushes in one plug.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "mara",
+      "text": "One plug? Where is the forty-line list?",
+      "mood": "shock",
+      "added": true,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "That's the whole list now.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "mara",
+      "text": "Just plug it in?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p3-4"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "One line, and it can't be read wrongly, not even late in the evening.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-5"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "The first morning goes wrong. Everybody wakes up at once. Pip wants to write in the big book, and the big book is still asleep.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Good morning, book. Wake up. Please.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So Pip falls over it, gets up, and falls over it again.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "It isn't awake yet!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Now there's an order.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "quill",
+      "text": "No shortcuts. I have tried them all.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "First the book wakes up and says so. Then its pages are ruled. Then the counter opens and the night shift comes in. Last of all, the desk lights up.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "quill",
+      "text": "One after the other.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "And nobody asks whether somebody is there. They ask whether somebody is ready.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "bo",
+      "text": "Pajamas are allowed. Snoring is not.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "A person can sit at the counter in pajamas with both eyes shut. That is there. It isn't ready.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "bo",
+      "text": "Here isn't ready.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Bo looks through the suitcase before it's shut, and takes one thing out again: the key.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "bo",
+      "text": "Keys are not studio equipment.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Whoever gets the suitcase would get the key, too. There's a slip in its place that says where to put your own.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "bo",
+      "text": "No keys in the case.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "The doors of the new studio open to the inside only. One day a stranger's note comes under the door: please make ten films, and pay for them.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Ten films? And they pay? Nice try.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Bo looks at where it comes from, and puts it back outside.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "That isn't one of ours.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Without a key the studio still works.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "tomas",
+      "text": "No key? Then I won't lose it.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "It has a cardboard camera inside that makes colored little films for nothing. So the next town can try everything first, and fetch its purse later.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "tomas",
+      "text": "Play now, pay later.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "How do you know that nothing was forgotten? Not by looking into the suitcase.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "The empty room tells me the truth.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Before each journey Quill opens it in an empty room, plugs it in, and orders one film, from the wish to the last picture.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "One film will do.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Four journeys are rehearsed.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "Four rehearsals. Four chances to mess up.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Somebody says no. The film house is busy. One scene is refused. All goes well. And the film house keeps its own book, so that nobody has to believe the studio when it says: paid once.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "The books match exactly.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers say: containers. What runs in the one box runs in the other, on a table or in a hall for thousands. The next journey goes to a very big hall.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "Thousands? I know a bigger suitcase.",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Pip is already reaching for the suitcase.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "Where to?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-4"
+    }
+  ]
+}
