@@ -148,6 +148,15 @@ def test_a_scene_that_waits_for_nobody_cannot_be_taken_over(studio: Studio) -> N
         studio.service.take_over(run.id, "s02", SceneChange(prompt=same), "mara")
 
 
+def test_a_run_that_was_cancelled_stays_as_it_is(studio: Studio) -> None:
+    run = stuck(studio)
+    studio.service.cancel(run.id, "mara")
+    events = studio.store.list_events(run.id)
+    with pytest.raises(NotStuck):
+        studio.service.take_over(run.id, "s02", SceneChange(prompt="A lot of gore."), "mara")
+    assert studio.store.list_events(run.id) == events
+
+
 def test_two_people_take_over_one_scene_and_one_is_heard(studio: Studio) -> None:
     run = rendering(studio)
     fail(studio, run, "s02")

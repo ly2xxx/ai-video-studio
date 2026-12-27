@@ -81,3 +81,4 @@ The whole piece was reviewed before it was built here. These faults were found a
 - Taking a scene over again and again could spend more than the policy's limit.
 - A run that was cancelled while a step was under way went on to its next one.
 - An odd frame size made every film fail.
+- A change on a run that was cancelled could be answered with the policy's refusal, and that was written into the history of a run that was over. It is refused as not stuck now, and nothing is written. (Found through the pipeline's review.)

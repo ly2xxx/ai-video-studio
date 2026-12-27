@@ -114,7 +114,8 @@ class RunService:
         run, script = self._store.get_run(run_id), self._store.get_script(run_id)
         all_jobs = self._store.list_jobs(run_id)
         jobs = {job.scene_id: job for job in newest_jobs(all_jobs)}
-        if scene_id not in jobs or jobs[scene_id].status is not JobStatus.HUMAN_TAKEOVER:
+        waits = run.status is RunStatus.HUMAN_TAKEOVER and scene_id in jobs
+        if not waits or jobs[scene_id].status is not JobStatus.HUMAN_TAKEOVER:
             raise NotStuck(run_id, scene_id)
         before = next(scene for scene in script.scenes if scene.id == scene_id)
         after = evolve(before, prompt=change.prompt or before.prompt)
