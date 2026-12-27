@@ -1,6 +1,8 @@
 """Files in memory, for tests and a first look."""
 
 from collections.abc import Iterable
+from pathlib import Path
+from urllib.parse import quote
 
 from studio.artifacts.base import ArtifactNotFound
 
@@ -12,11 +14,22 @@ class InMemoryArtifactStore:
     def put(self, key: str, data: bytes, content_type: str) -> None:  # noqa: ARG002  # nothing serves these files
         self._files[key] = data
 
+    def put_file(self, key: str, path: Path, content_type: str) -> None:
+        self.put(key, path.read_bytes(), content_type)
+
     def get(self, key: str) -> bytes:
         try:
             return self._files[key]
         except KeyError:
             raise ArtifactNotFound(key) from None
+
+    def download_to(self, key: str, path: Path) -> None:
+        data, half = self.get(key), path.with_name(path.name + ".part")
+        try:
+            half.write_bytes(data)
+            half.replace(path)
+        finally:
+            half.unlink(missing_ok=True)
 
     def exists(self, key: str) -> bool:
         return key in self._files
@@ -28,3 +41,9 @@ class InMemoryArtifactStore:
     def delete(self, keys: Iterable[str]) -> None:
         for key in keys:
             self._files.pop(key, None)
+
+    def presign_get(self, key: str, expires_seconds: int) -> str:
+        return f"https://memory.invalid/{quote(key)}?expires={expires_seconds}"
+
+    def check(self) -> None:
+        """Memory always answers."""
