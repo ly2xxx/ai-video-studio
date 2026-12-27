@@ -112,7 +112,7 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   `config = {"configurable": {"thread_id": run_id}}`. A node returning `Command(goto=…)` needs `destinations=(…)` in `add_node`.
 - **Checkpoints**: only plain types may go in graph state. Custom classes print "Deserializing unregistered type" and will be
   refused. `PostgresSaver(ConnectionPool(url, kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": 0}))`,
-  then `.setup()`, which can run twice. Offline: `langgraph.checkpoint.memory.InMemorySaver`.
+  then `.setup()`, which can run twice, but never two at once. Offline: `langgraph.checkpoint.memory.InMemorySaver`.
 - **Arq**: `enqueue_job(name, …, _job_id=, _defer_by=)` returns `None` when that id is queued, running or **finished within
   `keep_result`**, so a retry needs a new id (`render:<job>:<attempt>`). A worker stopped mid-job leaves the job in the queue and it runs
   again. `Worker(functions, redis_settings=, burst=True, handle_signals=False)` suits tests.
@@ -131,6 +131,9 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
 - **Piece 5** (`src/studio/artifacts/`, `src/studio/rag/`): `ArtifactStore`, `ArtifactNotFound`, `InMemoryArtifactStore`, `sources_prefix`, `source_key` and `source_name` from `studio.artifacts`; a name that is empty, `.`, `..`, over 800 bytes or holds a NUL is a `ValueError`.
   `load_source(name, data) -> SourceDocument` with `SourceError`, `UnsupportedSource`, `UnreadableSource` in `studio.rag.loader`; `make_vector_store(engine, profile)` in `studio.rag.stores`; `EvidenceIndex(vector_store, embedding, chunk_tokens=256, overlap=32)` with `ingest(run_id, documents)` and `retrieve(run_id, query, top_k=6)` in `studio.rag.index`, which replaces a run's pieces in one transaction and compares only numbers of the same model.
   The catalog has `embedding` profiles `mock`, `direct` and `litellm`, `embedding_profile(id)` and `scripting_choices()`; `make_embedding(profile, environ)` is in `factory.py`; `Settings` has `embedding_profile`. `tests/conftest.py` gained `postgres_engine`; `tests/rag/pdfs.py` makes PDFs.
+- **Piece 6** (`src/studio/graph/`, `src/studio/migrate.py`): `ReviewCommand` (`ApproveScript`, `RejectScript`, `ReviseScript`, `EditScript`), `ScriptReview`, `edited` and `EditRefused` from `studio.domain`; `RunStore` with `save_evidence`, `list_evidence`, `save_review`, `get_review` and the refusal `StaleReview`; `make_run_lock(engine)` in `studio.store.run_lock`, with connections of its own.
+  `RunService(store, artifacts, dispatcher)`, `NewRun`, `SourceFile` in `studio.graph.service`; `RenderDispatcher` in `studio.graph.dispatcher`; `StudioNodes(store, artifacts, index, scripting, policy, dispatcher)` in `studio.graph.nodes`; `build_graph(nodes, checkpointer)` and `WorkflowRunner(store, lock, graph).advance(run_id)` in `studio.graph.runner`; `open_checkpointer(settings)` in `studio.graph.checkpointer`; `python -m studio.migrate`.
+  The checkpoints are only a bookmark: without them a run goes on from what is saved. Tests have `tests/graph/queue.py` (`Queue`) and `tests/graph/studio.py` (`Studio`, `SNAILS`, `approve`, `assert_rendering`), and `Bomb` and `CrashingSaver` in `test_crashes.py`.
 
 ## Extension points
 
