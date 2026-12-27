@@ -5,7 +5,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 
 | Piece | Feature | Issue | Pull request | Status | Film |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1: Typed domain objects | | | | planned | |
+| 1: Typed domain objects | `001-agentos-piece-1-typed-domain-objects` | #2 | | building | `001-ticket-with-boxes` |
 | 2: Run store and audit trail | | | | planned | |
 | 3: Policy engine | | | | planned | |
 | 4: Scripting gateway | | | | planned | |
@@ -40,8 +40,9 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Merge the design, then start piece 1.
+Build piece 1.
 
 ## Deviations and follow-ups
 
-None yet.
+- **Piece 1**: the first plan was not built. The design had left out the fields of `RenderJob`, `RetryState` and `RenderResult`, the allowed status changes and the contract's models, and the plan
+  filled the gaps with empty classes. The section now has the exact shapes, tried in a prototype, and the spec and plan were written again. From now on each piece is prototyped before its run starts.

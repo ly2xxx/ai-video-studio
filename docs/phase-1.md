@@ -5,35 +5,49 @@ Seven pieces take a brief and some documents to a script that policy and a perso
 
 ## Piece 1: Typed domain objects
 
-A model's words become objects with named fields that can be checked, and both halves of the studio agree on them.
+A model's words become objects with named fields that can be checked, and both halves of the studio agree on them. Everything
+here was tried in a prototype: use these names, types and values as they stand. Four phases: project and `base`/`enums`; `script`/`policy`;
+`render`/`run`/`audit`; contract, web half and CI.
 
-- **Project**: `pyproject.toml` (hatchling, package `studio` in `src/studio/`, `requires-python = ">=3.12,<3.13"`, dependency group
-  `dev`, settings for pytest, ruff and strict mypy), `uv.lock`; root `package.json` (private, npm workspace `frontend`, scripts `test` and
-  `typecheck` that run the workspace's), `package-lock.json`, `.nvmrc` = `22`; `frontend/package.json`, `frontend/tsconfig.json` (strict).
-- **`src/studio/domain/`**: `base.py` (`DomainModel`, `evolve`, `new_id() -> str`, `utc_now()`), `enums.py`, `script.py`, `policy.py`, `render.py`,
-  `run.py`, `audit.py`; `__init__.py` exports every public name.
-- **Enums** (`StrEnum`): `RunStatus` = created, drafting, awaiting_approval, rendering, human_takeover, assembling, completed,
-  stopped_without_render, cancelled, failed. `OutcomePath` = success, stop_without_render, retry_with_same_idempotency_key,
-  human_takeover. `JobStatus` = pending, submitted, retry_scheduled, human_takeover, succeeded, cancelled. `RenderErrorKind` = timeout,
-  rate_limited, server_error, content_moderation, conflict, provider_rejected, with property `is_transient` (the first three).
-- **Script**: `EvidenceRef(id, source_name, chunk_id, quote, score)`; `CharacterSpec(id, name, description)`; `SceneSpec(id` matching
-  `^s\d{2}$`, `title, prompt, narration, duration_seconds` 1–12, `character_ids, evidence_ids)`; `FilmScript(version ≥ 1, title, logline, characters, scenes ≥ 1,
-  evidence)`. A script is invalid when ids repeat, a scene names an unknown character, or a scene cites no evidence or an unknown one.
-- **Policy**: `VideoModelConfig(profile, provider, model, resolution, cost_per_second_usd)`; `PolicyInput(run_id, script, video_model, auto_approve_script)` with
-  property `estimated_render_cost_usd`; `PolicyViolation(rule, message)`; `PolicyDecision(allow, violations, policy_version, estimated_render_cost_usd)`: `allow`
-  is true exactly when there are no violations; `ApprovalGrant(run_id, script_version, decision` approved, rejected or auto_approved, `actor, reason, decided_at)`:
-  a rejection needs a reason.
-- **Render**: `idempotency_key(run_id, script_version, scene_id, video_model) -> str`: SHA-256 hex of the compact, key-sorted JSON array of the four. `RetryState`,
-  `RenderJob`, `RenderResult`, `CompensationTask(kind` delete_objects or keep_clips`, …)`.
-- **Run**: `FilmRun(id, brief, status, outcome, stop_reason, auto_approve_script, script_model, video_model, script_version, film_key, created_at, updated_at)`
-  and `transition(run, to, **changes) -> FilmRun`, which raises `InvalidTransition` unless `ALLOWED_TRANSITIONS` has the step. Final states have none.
-- **Audit**: `StateChange(field, before, after)`, `ModelUsage(model, prompt_tokens, completion_tokens, estimated_cost_usd)`, `AuditEvent(id, run_id, sequence, at, actor,
-  node, event, changes, trace_id, usage)`.
-- **Contract**: `python -m studio.domain.contract` writes `contracts/domain.schema.json` (JSON Schema of the models the browser sees). A pytest fails when the
-  file is out of date. `frontend/src/domain.ts` has the TypeScript types and `as const` value lists; a Vitest test compares the lists with the contract.
-- **`.github/workflows/ci.yml`**: on every pull request and push to `main`, read-only permissions: ruff, mypy, pytest, `npm run typecheck`, `npm test`.
-- **Tests**: each invariant above has an accepted and a refused case; every pair of statuses is checked against `ALLOWED_TRANSITIONS`; the key is stable, and changes
-  when any of its four parts does.
+- **Project**: `pyproject.toml`: build backend `hatchling==1.33.0`, package `studio` in `src/studio/` (with `py.typed`), `requires-python = ">=3.12,<3.13"`, dependency `pydantic==2.14.4`, dependency group `dev` =
+  mypy, pytest, ruff. `[tool.pytest]` `testpaths = ["tests"]`, `addopts = ["--strict-markers", "--strict-config"]`, `filterwarnings = ["error"]`. Ruff: `line-length = 120`, `src = ["src", "tests"]`, `select` = E, F, I, UP, B, SIM, RUF, S, DTZ, PT, RET,
+  ARG, BLE, ERA, T20, C4; per file only: `tests/**` S101, and `tools/filmkit/**` E501, RUF001, S603, S607, T20. Mypy: `strict`, `files = ["src", "tests"]`, the plugin `pydantic.mypy`. `uv.lock`. `.gitignore` gains `.venv/`, `__pycache__/`
+  and the three tools' caches. Root `package.json` (private, workspace `frontend`, scripts `test` and `typecheck` that run the workspace's), `package-lock.json`, `.nvmrc` = `22`, `frontend/package.json` (typescript, vitest), `frontend/tsconfig.json` (strict, `noUncheckedIndexedAccess`, `resolveJsonModule`).
+- **`src/studio/domain/base.py`**: `DomainModel` (frozen, extra forbidden, `json_schema_serialization_defaults_required`); `Text` = a string with something other than spaces (`pattern=r"\S"`); `UsdAmount` = `Decimal` ≥ 0 and finite; `UtcTime` = `AwareDatetime`
+  turned into UTC; `evolve`; `new_id()` = `uuid4().hex`; `utc_now()`. Lists in models are tuples, so a frozen model can't change inside.
+- **`enums.py`** (`StrEnum`, members in capitals, values in this order): `RunStatus` = created, drafting, awaiting_approval, rendering, human_takeover, assembling, completed, stopped_without_render, cancelled, failed. `OutcomePath` = success,
+  stop_without_render, retry_with_same_idempotency_key, human_takeover. `JobStatus` = pending, submitted, retry_scheduled, human_takeover, succeeded, cancelled. `RenderErrorKind` = timeout, rate_limited, server_error, content_moderation, conflict,
+  provider_rejected, with property `is_transient` (the first three). `ApprovalDecision` = approved, rejected, auto_approved. `CompensationKind` = delete_objects, keep_clips. `CompensationStatus` = pending, done.
+- **`script.py`**: `SceneId` = `^s[0-9]{2}$`. `EvidenceRef(id, source_name, chunk_id, quote: Text, score: FiniteFloat)`; `CharacterSpec(id, name, description)`; `SceneSpec(id: SceneId, title, prompt, narration: Text, duration_seconds: int 1–12, character_ids: tuple[str, …],
+  evidence_ids: tuple[str, …]` with at least one`)`; `FilmScript(version ≥ 1, title, logline, characters, scenes` with at least one`, evidence)`. A script is refused when an id repeats among its characters, scenes or evidence, or a scene names an unknown character or evidence; the message names the scene and the ids.
+- **`policy.py`**: `VideoModelConfig(profile, provider, model, resolution: Text, cost_per_second_usd: UsdAmount)`. `PolicyInput(run_id, script, video_model, auto_approve_script)`, whose property `estimated_render_cost_usd` is all scenes' seconds × the price of a second. `PolicyViolation(rule, message)`.
+  `PolicyDecision(allow, violations, policy_version, estimated_render_cost_usd)`, refused unless `allow` is true exactly when there are no violations. `ApprovalGrant(run_id, script_version, decision: ApprovalDecision, actor, reason: Text | None = None, decided_at)`: a rejection needs a reason.
+- **`render.py`**: `idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig) -> str` = SHA-256 hex of `json.dumps([run_id, script_version, scene_id, video_model.model_dump(mode="json")], sort_keys=True, separators=(",", ":"))`. `IdempotencyKey` = 64 hex digits; `Attempt` = int ≥ 1.
+  `RetryState(idempotency_key, attempt, max_attempts, last_error_kind: RenderErrorKind, last_error: Text, next_attempt_at: UtcTime)`. `RenderJob(id, run_id, script_version, scene_id, video_model, idempotency_key, status = pending, attempt = 1, provider_job_id: Text | None = None, retry: RetryState | None = None, revision ≥ 1 = 1, created_at, updated_at)`.
+  `RenderResult(job_id, run_id, scene_id, idempotency_key, clip_key: Text, duration_seconds: float > 0, cost_usd: UsdAmount, created_at)`. `CompensationTask(id, run_id, kind: CompensationKind, object_keys: tuple[Text, …], reason: Text, status = pending, created_at, completed_at: UtcTime | None = None)`.
+- **`run.py`**: `FilmRun(id, brief: Text, status = created, outcome: OutcomePath | None = None, stop_reason: Text | None = None, auto_approve_script = False, script_model: Text, video_model: VideoModelConfig, script_version: int ≥ 1 | None = None, film_key: Text | None = None, created_at, updated_at)`.
+  `transition(run, to, **changes) -> FilmRun` raises `InvalidTransition(run_id, current, to)`, a `ValueError`, unless the read-only mapping `ALLOWED_TRANSITIONS` has the step:
+
+  | From | To |
+  | :-- | :-- |
+  | created | drafting, cancelled, failed |
+  | drafting | awaiting_approval, rendering (approved without asking), stopped_without_render, cancelled, failed |
+  | awaiting_approval | drafting (changes were asked for), rendering, stopped_without_render, cancelled, failed |
+  | rendering | human_takeover, assembling, cancelled, failed |
+  | human_takeover | rendering, cancelled, failed |
+  | assembling | completed, cancelled, failed |
+  | completed, stopped_without_render, cancelled, failed | nothing: they are final |
+
+- **`audit.py`**: `StateChange(field: Text, before: JsonValue, after: JsonValue)`, `ModelUsage(model, prompt_tokens ≥ 0, completion_tokens ≥ 0, estimated_cost_usd)`, `AuditEvent(id, run_id, sequence ≥ 1, at, actor, node, event: Text, changes: tuple[StateChange, …] = (), trace_id: Text | None = None, usage: ModelUsage | None = None)`.
+- **`__init__.py`** exports every public name of these seven modules; other code imports from `studio.domain`.
+- **`contract.py`**: `BROWSER_MODELS` = ApprovalGrant, AuditEvent, CompensationTask, FilmRun, FilmScript, PolicyDecision, RenderJob, RenderResult. `schema_text()` = pydantic's `models_json_schema` of them in `"serialization"` mode, as sorted, indented JSON; `python -m studio.domain.contract` writes it to
+  `contracts/domain.schema.json`. A test fails when the file is out of date.
+- **`frontend/src/domain.ts`**: the seven closed lists as `as const` arrays (`RUN_STATUSES`, `OUTCOME_PATHS`, `JOB_STATUSES`, `RENDER_ERROR_KINDS`, `APPROVAL_DECISIONS`, `COMPENSATION_KINDS`, `COMPENSATION_STATUSES`), each with its union type. `domain.test.ts` beside it compares them with **every** `enum` in the contract, so a new one can't be
+  forgotten. Object types are generated from the API's contract in piece 13, not written by hand.
+- **`.github/workflows/ci.yml`**: on every pull request and push to `main`, `permissions: contents: read`, a newer push cancels the older run of a pull request. Job `python`: `uv sync --locked`, `ruff check .`, `ruff format --check .`, `mypy`, `python -m pytest -q`. Job `web`: `npm ci`, `npm run typecheck`, `npm test`. Actions are pinned by
+  commit: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0), `astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951` (v10.4.2).
+- **Tests**: `tests/builders.py` (phase 1 makes it, phases 2 and 3 add to it) has one valid object of each kind: `make_script(**fields)`, `make_scene`, `make_video_model`, `make_run`, `make_job` and so on, with `NOW` and `RUN_ID`. Tests are in `tests/domain/test_<module>.py`. Each invariant above has an accepted and a refused case;
+  every pair of statuses is checked against the table; the key is the same after a trip through JSON, changes with each of its four parts, and one value is pinned, because a changed recipe would bill old work again.
 
 ## Piece 2: Run store and audit trail
 
