@@ -1,0 +1,205 @@
+"""Every test runs on SQLite, and on Postgres when there is one."""
+
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import Engine, event, text
+
+from studio.domain import (
+    ApprovalDecision,
+    InvalidTransition,
+    ModelUsage,
+    RunStatus,
+)
+from studio.store import make_session_factory
+from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, RunStore, Step
+from studio.store.tables import AuditEventRow
+from tests.builders import (
+    NOW,
+    RUN_ID,
+    make_decision,
+    make_grant,
+    make_run,
+    make_script,
+)
+
+STEP = Step(actor="mara", node="api", event="something_happened")
+LATER = NOW + timedelta(minutes=5)
+
+
+@pytest.fixture
+def store(engine: Engine) -> RunStore:
+    """A store that holds one run and whose clock stands still."""
+    store = RunStore(make_session_factory(engine), clock=lambda: LATER)
+    store.create_run(make_run(), STEP)
+    return store
+
+
+def last_changes(store: RunStore) -> dict[str, tuple[object, object]]:
+    return {change.field: (change.before, change.after) for change in store.list_events(RUN_ID)[-1].changes}
+
+
+# Runs
+
+
+def test_a_run_is_read_back_as_it_was_saved(store: RunStore) -> None:
+    assert store.get_run(RUN_ID) == make_run()
+
+
+def test_a_run_nobody_made_is_not_found(store: RunStore) -> None:
+    with pytest.raises(RunNotFound):
+        store.get_run("nobody")
+    with pytest.raises(RunNotFound):
+        store.record_event("nobody", STEP)
+
+
+def test_runs_come_newest_first_a_page_at_a_time(store: RunStore) -> None:
+    for number in (1, 2, 3):
+        store.create_run(make_run(id=f"run-{number}", created_at=NOW + timedelta(seconds=number)), STEP)
+    first = store.list_runs(limit=2)
+    second = store.list_runs(limit=2, before=first[-1].id)
+    assert [run.id for run in (*first, *second)] == ["run-3", "run-2", "run-1", RUN_ID]
+
+
+def test_runs_made_at_the_same_moment_are_on_one_page_only(store: RunStore) -> None:
+    store.create_run(make_run(id="a"), STEP)
+    store.create_run(make_run(id="b"), STEP)
+    pages = [store.list_runs(limit=1)]
+    while pages[-1]:
+        pages.append(store.list_runs(limit=1, before=pages[-1][0].id))
+    assert [run.id for page in pages for run in page] == ["b", "a", RUN_ID]
+
+
+# Steps
+
+
+def test_a_step_saves_the_status_and_its_reason_together(store: RunStore) -> None:
+    store.transition(RUN_ID, RunStatus.DRAFTING, STEP)
+    stopped = store.transition(RUN_ID, RunStatus.STOPPED_WITHOUT_RENDER, STEP, stop_reason="too sad")
+    assert store.get_run(RUN_ID) == stopped
+    assert (stopped.status, stopped.updated_at) == (RunStatus.STOPPED_WITHOUT_RENDER, LATER)
+    assert last_changes(store) == {
+        "status": ("drafting", "stopped_without_render"),
+        "stop_reason": (None, "too sad"),
+    }
+
+
+def test_a_step_is_judged_by_the_status_the_run_has_now(store: RunStore) -> None:
+    """Two people decide on the same page. The second one is told, and nothing of theirs is kept."""
+    store.transition(RUN_ID, RunStatus.CANCELLED, STEP)
+    with pytest.raises(InvalidTransition):
+        store.transition(RUN_ID, RunStatus.DRAFTING, STEP)
+    assert store.get_run(RUN_ID).status is RunStatus.CANCELLED
+    assert len(store.list_events(RUN_ID)) == 2
+
+
+# Scripts and decisions
+
+
+def test_a_new_script_becomes_the_current_one_and_the_old_one_stays(store: RunStore) -> None:
+    first, second = make_script(), make_script(version=2, title="The Slower Road")
+    store.save_script(RUN_ID, first, STEP)
+    run = store.save_script(RUN_ID, second, STEP)
+    assert run.script_version == 2
+    assert store.get_script(RUN_ID) == second
+    assert store.get_script(RUN_ID, version=1) == first
+    assert last_changes(store) == {"script_version": (1, 2)}
+
+
+def test_a_script_version_is_written_once(store: RunStore) -> None:
+    store.save_script(RUN_ID, make_script(), STEP)
+    with pytest.raises(AlreadyRecorded):
+        store.save_script(RUN_ID, make_script(title="Another"), STEP)
+    assert store.get_script(RUN_ID).title == make_script().title
+
+
+def test_a_missing_script_is_not_found(store: RunStore) -> None:
+    with pytest.raises(RecordNotFound):
+        store.get_script(RUN_ID)
+
+
+def test_the_latest_decisions_are_the_ones_that_count(store: RunStore) -> None:
+    assert store.latest_policy(RUN_ID) is None
+    assert store.latest_approval(RUN_ID) is None
+    store.record_policy(RUN_ID, 1, make_decision("13 scenes"), STEP)
+    store.record_policy(RUN_ID, 2, make_decision(), STEP)
+    store.record_approval(make_grant(), STEP)
+    store.record_approval(make_grant(script_version=2, decision=ApprovalDecision.REJECTED, reason="dull"), STEP)
+    assert store.latest_policy(RUN_ID) == make_decision()
+    approval = store.latest_approval(RUN_ID)
+    assert approval is not None
+    assert approval.reason == "dull"
+
+
+def test_a_script_version_is_decided_once(store: RunStore) -> None:
+    store.record_approval(make_grant(), STEP)
+    with pytest.raises(AlreadyRecorded):
+        store.record_approval(make_grant(decision=ApprovalDecision.REJECTED, reason="on second thought"), STEP)
+
+
+# Audit
+
+
+def test_an_event_says_who_where_what_and_at_what_cost(store: RunStore) -> None:
+    usage = ModelUsage(model="m", prompt_tokens=10, completion_tokens=5, estimated_cost_usd=Decimal("0.0001"))
+    store.record_event(RUN_ID, Step(actor="agent", node="draft", event="script_drafted", usage=usage))
+    first, second = store.list_events(RUN_ID)
+    assert (first.sequence, second.sequence) == (1, 2)
+    assert (second.actor, second.node, second.event, second.usage) == ("agent", "draft", "script_drafted", usage)
+    assert (second.trace_id, second.at, second.changes) == (RUN_ID, LATER, ())
+
+
+WRITES: dict[str, Callable[[RunStore], object]] = {
+    "transition": lambda store: store.transition(RUN_ID, RunStatus.DRAFTING, STEP),
+    "save_script": lambda store: store.save_script(RUN_ID, make_script(), STEP),
+    "record_policy": lambda store: store.record_policy(RUN_ID, 1, make_decision(), STEP),
+    "record_approval": lambda store: store.record_approval(make_grant(), STEP),
+}
+
+
+@pytest.mark.parametrize("write", WRITES.values(), ids=WRITES)
+def test_a_write_appends_one_event(store: RunStore, write: Callable[[RunStore], object]) -> None:
+    write(store)
+    assert len(store.list_events(RUN_ID)) == 2
+
+
+@pytest.fixture
+def broken_audit() -> Iterator[None]:
+    """The audit trail can't be written: the disk is full, say."""
+
+    def fail(*_: object) -> None:
+        raise OSError("disk full")
+
+    event.listen(AuditEventRow, "before_insert", fail)
+    yield
+    event.remove(AuditEventRow, "before_insert", fail)
+
+
+@pytest.mark.parametrize("write", WRITES.values(), ids=WRITES)
+def test_a_change_without_its_event_is_undone(
+    store: RunStore, engine: Engine, write: Callable[[RunStore], object], request: pytest.FixtureRequest
+) -> None:
+    before = snapshot(engine)
+    request.getfixturevalue("broken_audit")
+    with pytest.raises(OSError, match="disk full"):
+        write(store)
+    assert snapshot(engine) == before
+
+
+def snapshot(engine: Engine) -> dict[str, list[str]]:
+    tables = ("runs", "scripts", "policy_decisions", "approvals", "audit_events")
+    with engine.connect() as connection:
+        return {
+            table: [str(row) for row in connection.execute(text(f"SELECT * FROM {table}"))]  # noqa: S608
+            for table in tables
+        }
+
+
+@pytest.mark.parametrize("database_url", [pytest.param("postgres", marks=pytest.mark.postgres)], indirect=True)
+def test_writers_of_one_run_take_turns(store: RunStore) -> None:
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: store.record_event(RUN_ID, STEP), range(40)))
+    assert [event.sequence for event in store.list_events(RUN_ID)] == list(range(1, 42))
