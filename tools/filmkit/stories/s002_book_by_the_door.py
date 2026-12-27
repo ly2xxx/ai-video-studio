@@ -1,4 +1,4 @@
-from draw import circle, flat, lamp, ledger, path, person, reel, rect, room, screen, shelf, snail, table, window
+from draw import circle, flat, lamp, ledger, path, person, rect, reel, room, screen, shelf, snail, table, window
 
 OFFICE = room("#f6e0b5", "#b98a5a") + window(60, 90) + lamp(400, 60)
 WORKSHOP = room("#cfdccb", "#8c7a63") + shelf(40, 90, 190) + lamp(520, 60)
