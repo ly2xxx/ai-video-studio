@@ -35,3 +35,19 @@ Deviations:
 - `app.tsx` exports `routes`, and the parts read what they need with the hooks, so fewer values are handed down. `NotFoundPage` is `NotFound`, `renderStudio` is `open(path)`.
 - A file that can't be used is refused by the page at once, with the reason, beside those that the API refuses.
 - The tests have other names than in the plan.
+
+## Phase 3: The film
+
+Status: done
+
+Files: the 12 targets of the plan.
+
+Built: a run's page with the next step as its main message, the strip of scenes, a row for each scene, the way to take over a scene that is stuck, cancelling after a second question, the player with captions, the history and how long each step took.
+
+Verify: `npm exec --workspace frontend -- vitest run tests/film.test.tsx tests/shell.test.tsx` → 13 passed (13); `npm run typecheck --workspace frontend` → exit code 0
+
+Deviations:
+- `run.tsx` is the frame of a run (its name, its state and the way between film and script), and `film.tsx` is the page inside. In the plan `film.tsx` was only the link for saving.
+- The name of a saved film comes from the storage's answer, not from the `download` attribute, which browsers ignore for another address.
+- A link for saving is asked for when somebody clicks, since links end.
+- The names of properties and tests differ from the plan's.
