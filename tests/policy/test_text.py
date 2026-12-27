@@ -15,6 +15,10 @@ from studio.policy.text import has_term, plain
         ("graphic-violence", "Graphic Violence"),
         ("这部电影很血腥。", "血腥"),
         ("彼はゴアを見た", "ゴア"),
+        ("ｺﾞｱ", "ゴア"),
+        ("고어를 본다", "고어"),
+        ("ภาพสยองขวัญ", "สยอง"),
+        ("هذا قَتْل", "قتل"),
     ],
 )
 def test_a_term_is_found_however_it_is_written(text: str, term: str) -> None:
@@ -23,7 +27,15 @@ def test_a_term_is_found_however_it_is_written(text: str, term: str) -> None:
 
 @pytest.mark.parametrize(
     ("text", "term"),
-    [("Gregore the snail", "gore"), ("gorey", "gore"), ("graphic and violence", "graphic violence"), ("", "gore")],
+    [
+        ("Gregore the snail", "gore"),
+        ("gorey", "gore"),
+        ("graphic and violence", "graphic violence"),
+        ("", "gore"),
+        ("コアなファンの映画", "ゴア"),
+        ("ハスの花", "バス"),
+        ("कला", "कल"),
+    ],
 )
 def test_other_words_are_left_alone(text: str, term: str) -> None:
     assert not has_term(text, term)
