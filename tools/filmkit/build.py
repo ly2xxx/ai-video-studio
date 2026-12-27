@@ -46,6 +46,7 @@ CAST = {
 PROPS = {
     "ticket": ("The ticket", "a cream paper ticket with an orange top and three boxes to tick"),
     "ledger": ("The ledger", "a big open book with ruled lines"),
+    "board": ("The board", "a pale board with four rules, each with a small picture"),
     "scrap": ("The scrap", "a torn scrap of paper with a scribble"),
     "reel": ("The reel", "a grey film reel with five round holes"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
@@ -86,6 +87,7 @@ def cards(root: Path) -> None:
     pictures = {
         "ticket": draw.ticket(200, 250, (True, None, None), 2.4),
         "ledger": draw.ledger(200, 250, 2),
+        "board": draw.board(200, 250, scale=1.8),
         "scrap": draw.scrap(200, 250, 0, 3.2),
         "reel": draw.reel(200, 250, 2.6),
         "snail": draw.snail(190, 270, 1.8),

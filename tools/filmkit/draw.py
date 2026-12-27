@@ -238,6 +238,27 @@ def snail(x: float, y: float, scale: float = 1, label: str = "snail") -> str:
     )
 
 
+RULES = (
+    rect(-60, -13, 34, 24, "#2f9bb3", 3, 3) + path("M-52 -13 L-52 11 M-34 -13 L-34 11", width=3),
+    circle(-43, 0, 14, "#e0a526", 3) + path("M-43 -7 L-43 7", width=3),
+    path("M-60 6 q8 -20 14 -2 q6 12 12 -6 q4 -8 10 4", width=3, stroke="#2d5d8a"),
+    path("M-58 -10 L-28 -10 L-28 8 L-42 8 L-48 15 L-48 8 L-58 8 Z", "#d8662f", 3),
+)
+
+
+def board(x: float, y: float, states: tuple[bool | None, ...] = (None,) * 4, scale: float = 1) -> str:
+    """The four rules, each with a tick, a cross, or nothing yet."""
+    parts = [rect(-80, -98, 160, 196, "#fff6dc", 6, 6), circle(0, -98, 7, "#c23b30", 3)]
+    for row, (icon, state) in enumerate(zip(RULES, states, strict=True)):
+        y0 = -66 + row * 44
+        parts += [group(f"part:rule-{row + 1}", 0, y0, [icon]), path(f"M-14 {y0} L34 {y0}", width=4, stroke="#8a8577")]
+        if state is True:
+            parts.append(path(f"M46 {y0} L54 {y0 + 9} L68 {y0 - 10}", width=5, stroke="#2f8f5b"))
+        elif state is False:
+            parts.append(path(f"M48 {y0 - 9} L66 {y0 + 9} M66 {y0 - 9} L48 {y0 + 9}", width=5, stroke="#c23b30"))
+    return group("prop:board", x, y, parts, scale)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
