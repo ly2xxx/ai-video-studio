@@ -78,6 +78,16 @@ def test_files_of_a_run_that_was_not_started_do_not_stay(desk: Desk, monkeypatch
     assert desk.queue.runs == []
 
 
+def test_files_go_when_the_run_was_not_saved(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*_: object) -> None:
+        raise OperationalError("INSERT", {}, Exception("connection lost"))
+
+    monkeypatch.setattr(desk.store, "create_run", fail)
+    with pytest.raises(OperationalError):
+        desk.start()
+    assert desk.artifacts.list_keys("runs/") == []
+
+
 def test_files_stay_when_the_run_was_saved_but_the_answer_got_lost(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
     create_run = desk.store.create_run
 
