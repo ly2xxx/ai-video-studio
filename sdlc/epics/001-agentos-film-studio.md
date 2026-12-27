@@ -11,7 +11,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 4: Scripting gateway | `004-agentos-piece-4-scripting-gateway` | #49 | #60 | merged | `004-one-hatch-for-every-writer`: book #50, cartoon #52 |
 | 5: Evidence retrieval | `005-agentos-piece-5-evidence-retrieval` | #62 | #72 | merged | `005-where-does-it-say-so`: book #63, cartoon #65 |
 | 6: Script graph | `006-agentos-piece-6-script-graph` | #74, #79 | #84 | merged | `006-the-chair-by-the-last-door`: book #75, cartoon #77 |
-| 7: Studio API | | | | planned | |
+| 7: Studio API | `007-agentos-piece-7-studio-api` | #86 | #97 | merged | `007-any-window-will-do`: book #90, cartoon #95 |
 | 8: Artifact store | | | | planned | |
 | 9: Video gateway | | | | planned | |
 | 10: Render worker | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 7. Its section, and those of pieces 8 to 12, hold exact shapes that were tried in a prototype.
+Build piece 8. Its section, and those of pieces 9 to 12, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -66,5 +66,8 @@ Build piece 7. Its section, and those of pieces 8 to 12, hold exact shapes that 
   - The code review found seven faults. Six were mended before the merge: a decision that came just after a crash wasn't acted on; repeating a step could undo a request for a person; the locks could use up the database's connections; a run lost its place when the checkpoints were gone; a strange character in an error left a run unfinished and paid again; some database addresses worked for the tables and not for the checkpoints.
   - The seventh is left to piece 10: a decision that is saved while the queue is away is queued again by its recovery.
   - The pipeline's review said "meets the spec with concerns", and saw less than half of the change. It would like an edit of a version that doesn't exist to be called stale; it is called not found.
+- **Piece 7**: the code review found nine faults. Eight were mended before the merge; the ninth is accepted: an upload is held in memory, at most 50 MB for a request.
+  - The pipeline's review said "meets the spec with concerns" and saw about half of the change. Both cases it couldn't follow were tried: a NUL in a run's id is refused with 422, and a script of a missing run is called not found. A run needs at least one file, and work that fails is tried three times.
+- **Piece 8**: the code review ran on the dry build, before the pipeline's run, so its nine fixes are in the section already. The worst: a misspelled bucket looked like a missing file, which would have ended paid runs.
 - **Piece 9** was planned for OpenAI's video client. That client is deprecated, so the piece speaks LiteLLM's own routes.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
