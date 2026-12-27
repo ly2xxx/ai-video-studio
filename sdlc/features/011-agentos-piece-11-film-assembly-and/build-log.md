@@ -54,3 +54,30 @@
 - `left_behind` returns a tuple of tasks: nothing for a run that goes on, and two when a film was being made.
 - A task is finished with the store's `update_compensation`, which was there. A storage that is away raises, so the queue says so; the task stays pending and the recovery brings it back.
 - Tidying up is tested with a run in `test_takeover.py`, on SQLite and Postgres, and not in the tests of the two queues.
+
+## Phase 4: API
+
+**Status:** done
+
+**Files:** `src/studio/api/{app,errors,views}.py`, `contracts/openapi.json`, `tests/api/{test_access,test_film}.py`
+
+**Built:** the run view says what happened, what is kept and what a person can do, and has the job that counts for each scene. A scene that is stuck is changed and rendered again, a run is cancelled, the film is read through a link that lasts an hour, and its captions come from the API itself, because a browser refuses a caption track from another address.
+
+**Verify:** `python -m pytest tests/api/test_access.py tests/api/test_film.py tests/api/test_runs.py -v`: 41 passed (without a Postgres; with one the runs are tested on it as well)
+
+**Deviations:**
+- A change with nothing in it is `invalid_request`, because the request itself is wrong and `ResumeScene` says so before the run is read. `nothing_changed` is for a prompt or a model that the scene has already.
+- `resume_scene` looks the model up by its profile, and answers 422 `unknown_model` when there is none.
+- Whether there is a film is read from the run (`film_key`), not asked of the storage. A film that is there while its captions aren't can't happen: both are written before the run is `completed`.
+- The list of runs has the runs themselves, as before, not run views: the newest jobs and the next step belong to one run's page.
+- `tests/api/test_runs.py` needed no more than phase 2 changed.
+
+## Review fixes
+
+The whole piece was reviewed before it was built here. These faults were found and fixed in it, each with a test:
+- FFmpeg's passing problems, such as a full disk or a stop from outside, ended a run whose clips were paid for.
+- The old clip of a scene that a person had changed could get into the film.
+- Runs that were begun before this piece never got a film.
+- Taking a scene over again and again could spend more than the policy's limit.
+- A run that was cancelled while a step was under way went on to its next one.
+- An odd frame size made every film fail.

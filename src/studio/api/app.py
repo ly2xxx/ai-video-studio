@@ -1,5 +1,6 @@
 """The routes. Handlers are plain functions, so FastAPI runs them in threads and a slow database blocks nobody else."""
 
+from datetime import timedelta
 from http import HTTPStatus
 from typing import Annotated
 
@@ -8,11 +9,14 @@ from fastapi import APIRouter, Depends, FastAPI, File, Form, Query, Response, Up
 from studio.api.access import Actor, TokenCheck, describe_token
 from studio.api.errors import ApiError, Refusal, add_error_handlers
 from studio.api.uploads import BodyLimit, read_sources
-from studio.api.views import AuditTrail, Health, RunPage, RunView
+from studio.api.views import AuditTrail, FilmLinks, Health, ResumeScene, RunPage, RunView
+from studio.artifacts import captions_key, film_key
 from studio.container import Container
-from studio.domain import FilmRun, FilmScript, ReviewCommand, ScriptVersion, Text
+from studio.domain import FilmRun, FilmScript, ReviewCommand, ScriptVersion, Text, newest_jobs, next_step, utc_now
 from studio.gateways.catalog import ModelChoices
-from studio.graph.service import NewRun
+from studio.graph.service import NewRun, SceneChange
+
+LINK_LASTS = timedelta(hours=1)
 
 
 def create_app(container: Container) -> FastAPI:
@@ -77,13 +81,14 @@ def _studio_routes(container: Container) -> APIRouter:
 
     @router.get("/runs/{run_id}")
     def show_run(run_id: Text) -> RunView:
-        run = store.get_run(run_id)
+        run, jobs = store.get_run(run_id), store.list_jobs(run_id)
         return RunView(
             run=run,
             script=None if run.script_version is None else store.get_script(run_id, run.script_version),
             policy=store.latest_policy(run_id),
             approval=store.latest_approval(run_id),
-            jobs=store.list_jobs(run_id),
+            jobs=newest_jobs(jobs),
+            next_step=next_step(run, jobs),
         )
 
     @router.get("/runs/{run_id}/scripts/{version}")
@@ -95,9 +100,38 @@ def _studio_routes(container: Container) -> APIRouter:
         service.review(run_id, command, actor)
         return Response(status_code=HTTPStatus.ACCEPTED)
 
+    @router.post("/runs/{run_id}/scenes/{scene_id}/resume", status_code=HTTPStatus.ACCEPTED)
+    def resume_scene(run_id: Text, scene_id: Text, change: ResumeScene, actor: Actor) -> Response:
+        chosen = None if change.video_profile is None else catalog.video_profile(change.video_profile).config()
+        service.take_over(run_id, scene_id, SceneChange(prompt=change.prompt, video_model=chosen), actor)
+        return Response(status_code=HTTPStatus.ACCEPTED)
+
+    @router.post("/runs/{run_id}/cancel", status_code=HTTPStatus.ACCEPTED)
+    def cancel_run(run_id: Text, actor: Actor) -> Response:
+        service.cancel(run_id, actor)
+        return Response(status_code=HTTPStatus.ACCEPTED)
+
+    @router.get("/runs/{run_id}/film")
+    def show_film(run_id: Text) -> FilmLinks:
+        key, expires_at = film_key(run_id, _film_version(store.get_run(run_id))), utc_now() + LINK_LASTS
+        url = container.artifacts.presign_get(key, int(LINK_LASTS.total_seconds()))
+        return FilmLinks(video_url=url, expires_at=expires_at)
+
+    @router.get("/runs/{run_id}/captions", response_class=Response, responses={200: {"content": {"text/vtt": {}}}})
+    def show_captions(run_id: Text) -> Response:
+        """The captions themselves: a browser refuses a `<track>` from another address."""
+        captions = container.artifacts.get(captions_key(run_id, _film_version(store.get_run(run_id))))
+        return Response(captions, media_type="text/vtt")
+
     @router.get("/runs/{run_id}/audit")
     def show_audit(run_id: Text) -> AuditTrail:
         store.get_run(run_id)
         return AuditTrail(events=store.list_events(run_id))
 
     return router
+
+
+def _film_version(run: FilmRun) -> int:
+    if run.film_key is None or run.script_version is None:
+        raise Refusal(HTTPStatus.NOT_FOUND, "no_film", f"run {run.id} has no film yet")
+    return run.script_version

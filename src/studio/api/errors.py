@@ -10,9 +10,10 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from studio.artifacts import ArtifactStoreUnavailable
-from studio.domain import DomainModel, EditRefused, Text, storable
+from studio.domain import DomainModel, EditRefused, InvalidTransition, Text, storable
 from studio.gateways.catalog import UnknownProfile
-from studio.store.run_store import AlreadyRecorded, RecordNotFound, RunNotFound, StaleReview
+from studio.graph.service import NothingChanged, PolicyDenied
+from studio.store.run_store import AlreadyRecorded, NotStuck, RecordNotFound, RunNotFound, StaleReview
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +42,10 @@ def add_error_handlers(app: FastAPI) -> None:
     refuse(RecordNotFound, HTTPStatus.NOT_FOUND, "not_found")
     refuse(AlreadyRecorded, HTTPStatus.CONFLICT, "review_conflict")
     refuse(StaleReview, HTTPStatus.CONFLICT, "stale_script")
+    refuse(NotStuck, HTTPStatus.CONFLICT, "not_stuck")
+    refuse(InvalidTransition, HTTPStatus.CONFLICT, "run_is_over")
+    refuse(NothingChanged, HTTPStatus.UNPROCESSABLE_ENTITY, "nothing_changed")
+    refuse(PolicyDenied, HTTPStatus.UNPROCESSABLE_ENTITY, "policy_denied")
     refuse(EditRefused, HTTPStatus.UNPROCESSABLE_ENTITY, "edit_refused")
     refuse(UnknownProfile, HTTPStatus.UNPROCESSABLE_ENTITY, "unknown_model")
     app.add_exception_handler(
