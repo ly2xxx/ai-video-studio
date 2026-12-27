@@ -54,6 +54,9 @@ PROPS = {
     "typewriter": ("The typewriter", "a grey-blue tin typewriter with a yellow winding key in its side"),
     "slip": ("The slip", "a small cream library slip with three lines and a coloured stripe on top"),
     "cabinet": ("The cabinet", "a brown wooden library cabinet with six drawers and yellow knobs"),
+    "tray": ("The tray", "a grey tin tray in which tickets wait"),
+    "fish": ("The fish", "a small blue fish with a round eye"),
+    "sack": ("The sack", "a sand-coloured sack so long that nobody has seen its end"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -101,6 +104,9 @@ def cards(root: Path) -> None:
         "typewriter": draw.typewriter(190, 270, 1.9),
         "slip": draw.slip(200, 250, 0, 3),
         "cabinet": draw.cabinet(200, 400, 1.3),
+        "tray": draw.tray(200, 280, 3, 2.4),
+        "fish": draw.fish(200, 250, 2.4),
+        "sack": draw.sack(-85, 60, 0.45),
     }
     for name, (shown, look) in PROPS.items():
         write(
