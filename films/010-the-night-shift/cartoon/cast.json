@@ -1,0 +1,165 @@
+{
+  "people": {
+    "mara": {
+      "name": "Mara"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "quill": {
+      "name": "Quill"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "hatch",
+        "ticket"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "tray",
+        "ticket"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "clock",
+        "clock",
+        "clock",
+        "ledger",
+        "token"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "clock",
+        "ticket"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "ticket",
+        "reel-1",
+        "reel-2"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "bell",
+        "tray",
+        "ticket"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "pip",
+        "tomas"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ticket-1",
+        "ticket-2",
+        "ticket-3",
+        "tray",
+        "ledger"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "pip",
+        "tomas"
+      ],
+      "props": [
+        "ledger",
+        "ticket"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "bo"
+      ],
+      "props": []
+    },
+    "4-p3": {
+      "people": [
+        "pip",
+        "mara"
+      ],
+      "props": [
+        "tray",
+        "reel"
+      ]
+    }
+  }
+}
