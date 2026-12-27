@@ -1273,6 +1273,11 @@
               }
             ]
           },
+          "provider_called": {
+            "type": "boolean",
+            "title": "Provider Called",
+            "default": false
+          },
           "revision": {
             "type": "integer",
             "minimum": 1.0,
@@ -1304,6 +1309,7 @@
           "provider_job_id",
           "retry",
           "failure",
+          "provider_called",
           "revision",
           "created_at",
           "updated_at"

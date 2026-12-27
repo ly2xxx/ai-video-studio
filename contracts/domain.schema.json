@@ -719,6 +719,11 @@
           "title": "Idempotency Key",
           "type": "string"
         },
+        "provider_called": {
+          "default": false,
+          "title": "Provider Called",
+          "type": "boolean"
+        },
         "provider_job_id": {
           "anyOf": [
             {
@@ -790,6 +795,7 @@
         "provider_job_id",
         "retry",
         "failure",
+        "provider_called",
         "revision",
         "created_at",
         "updated_at"
