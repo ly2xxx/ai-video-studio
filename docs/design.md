@@ -151,6 +151,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   Route: `GET /api/runs/{id}/trace`. `python -m studio.evals [--json] [--live PROFILE]` judges the cases of `evals/cases.yaml` with `evals/checks.CHECKS`; CI's job `python` runs it. A real exporter in tests is flushed with `container.tracing.force_flush()`.
 - **Piece 13** (`frontend/`): the web app, a React page that Vite builds into `frontend/dist`. It talks to `/api` on its own address (`npm run dev` passes that on to port 8000) and plays films from the storage's address. Pages: `/`, `/runs/:id`, `/runs/:id/script`; any other path is the page, too. `FilmLinks` has `download_url`, `presign_get` has `save_as`.
   `npm run types` writes `frontend/src/api/schema.ts` from `contracts/openapi.json`; CI's job `web` runs it, `npm run lint`, `typecheck`, `test` and `build`.
+- **Piece 14** (`docker-compose.yml`, `docker/`, `deploy/`, `tests/e2e/`): `docker/studio.Dockerfile` with the targets `api` and `worker` (user 10001), `docker/frontend.Dockerfile` (user 101, port 8080) with the template `docker/studio.conf.template`, which takes `STUDIO_API`, `STUDIO_HOSTS` and `STUDIO_FILES`. The storage is Garage. Profiles `litellm` (`deploy/litellm/config.yaml`) and `observability`.
+  `scripts/smoke.sh [address]` makes one offline film and fetches it, with `STUDIO_API_TOKEN` when there is one. `OwnPagesOnly` in `api/access.py` refuses other websites. The `Makefile` has `help`, `install`, `check`, `format`, `evals`, `up`, `down`, `logs` and `smoke`. CI has the job `stack`; `tests/test_ci.py`, `tests/test_readme.py` and `tests/test_compose.py` hold the rules for CI, the README and Compose.
 
 ## Extension points
 
