@@ -669,6 +669,52 @@
           }
         }
       }
+    },
+    "/api/runs/{run_id}/trace": {
+      "get": {
+        "summary": "Show Trace",
+        "description": "What the agent did so far. The last second may be missing.",
+        "operationId": "show_trace_api_runs__run_id__trace_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTrace"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1748,6 +1794,29 @@
         ],
         "title": "RunStatus"
       },
+      "RunTrace": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Run Id"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SpanView"
+            },
+            "type": "array",
+            "title": "Spans"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "spans"
+        ],
+        "title": "RunTrace"
+      },
       "RunView": {
         "properties": {
           "run": {
@@ -1865,6 +1934,68 @@
           "evidence_ids"
         ],
         "title": "SceneSpec"
+      },
+      "SpanView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "duration_ms": {
+            "type": "number",
+            "title": "Duration Ms"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Attributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "parent_id",
+          "name",
+          "started_at",
+          "duration_ms",
+          "status",
+          "attributes"
+        ],
+        "title": "SpanView"
       },
       "StateChange": {
         "properties": {
