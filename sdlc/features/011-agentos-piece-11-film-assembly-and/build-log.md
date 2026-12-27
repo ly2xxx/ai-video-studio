@@ -36,3 +36,21 @@
 - `film_completed` has the status, the outcome `success` and `film_key` as its changes, like every other event of the studio.
 - The crash test breaks at each commit of the whole way from the last clip to the film. The test of a snapshot without tasks stands in `test_film.py`, because it is about the film of an older run, and the tests' names differ from the plan's.
 - `container.py` and `recovery.py` get their part for takeover and cleaning up in phase 3.
+
+## Phase 3: Takeover, cancel and compensation
+
+**Status:** done
+
+**Files:** `src/studio/container.py`, `src/studio/graph/service.py`, `src/studio/store/{leftovers,run_store}.py`, `src/studio/worker/{compensation,inline,local,process,recovery}.py`, `tests/graph/{queue,studio,test_service,test_takeover}.py`, `tests/store/test_run_store.py`, `tests/worker/{test_inline,test_process}.py`
+
+**Built:** a person changes the prompt or the model of the scene that is stuck, and only that scene is rendered and paid again. The new version, the policy's answer, the approval and the job are saved together or not at all, so of two people one is heard. The policy counts what was paid for tries that were given up. A run can be cancelled wherever it is. What a stopped run leaves is written down in the same transaction as the stop: clips to keep, or a half-made film to delete, which a worker does once nobody is writing it any more.
+
+**Verify:** `python -m pytest tests/graph/test_service.py tests/graph/test_takeover.py tests/store/test_run_store.py tests/worker/test_inline.py tests/worker/test_process.py -v`: 147 passed (with a Postgres and a Redis; without them their part is skipped)
+
+**Deviations:**
+- `SceneChange.video_model` is the whole `VideoModelConfig`, as in the design, so that the job keeps the price it was approved at. The API looks it up by its profile in phase 4.
+- `NotStuck` lives in `run_store.py`, because the store raises it for the second of two people, too, where the plan has `StaleJob`. `PolicyDenied` holds the policy's words as its message instead of the list.
+- Cancelling a run that is over raises `InvalidTransition` and changes nothing, also the second time. The API answers `run_is_over`. The plan's `RunIsOver` is the workflow's own exception.
+- `left_behind` returns a tuple of tasks: nothing for a run that goes on, and two when a film was being made.
+- A task is finished with the store's `update_compensation`, which was there. A storage that is away raises, so the queue says so; the task stays pending and the recovery brings it back.
+- Tidying up is tested with a run in `test_takeover.py`, on SQLite and Postgres, and not in the tests of the two queues.

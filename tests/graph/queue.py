@@ -9,6 +9,7 @@ class Queue:
         self.follow_ups: list[str] = []
         """The runs that are to be looked at once more when somebody works on them already."""
         self.renders: list[str] = []
+        self.compensations: list[str] = []
 
     def advance_run(self, run_id: str, *, follow_up: bool = True) -> None:
         self.runs.append(run_id)
@@ -19,4 +20,4 @@ class Queue:
         self.renders.append(job_id)
 
     def compensate(self, task_id: str) -> None:
-        raise AssertionError(f"nobody asked for {task_id}")
+        self.compensations.append(task_id)

@@ -12,7 +12,7 @@ from arq.worker import Function, Worker, func
 from redis.exceptions import RedisError
 
 from studio.container import Container
-from studio.worker.arq_dispatcher import ADVANCE, RENDER, ArqRenderDispatcher, connect
+from studio.worker.arq_dispatcher import ADVANCE, COMPENSATE, RENDER, ArqRenderDispatcher, connect
 from studio.worker.health import Pulse, health_server
 from studio.worker.recovery import recover_stalled_work
 from studio.worker.rendering import open_render_service
@@ -47,11 +47,14 @@ async def work(container: Container, queue: ArqRenderDispatcher) -> None:
             if seconds is not None:
                 raise Retry(defer=seconds)  # the place in the queue is free while the provider works
 
+        async def compensate(_: dict[str, Any], task_id: str) -> None:
+            await asyncio.to_thread(container.compensator.carry_out, task_id)
+
         async def recover(_: dict[str, Any]) -> None:
             await asyncio.to_thread(recover_stalled_work, container.store, container.dispatcher)
 
         worker = _Worker(
-            functions=[_work(ADVANCE, advance_run), _work(RENDER, render_scene)],
+            functions=[_work(ADVANCE, advance_run), _work(RENDER, render_scene), _work(COMPENSATE, compensate)],
             cron_jobs=[
                 cron(cast("WorkerCoroutine", recover), name="recover_stalled_work", second=0, run_at_startup=True)
             ],

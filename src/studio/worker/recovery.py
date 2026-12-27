@@ -53,6 +53,9 @@ def recover_stalled_work(store: RunStore, dispatcher: RenderDispatcher, clock: C
             continue
         dispatcher.render_scene(job.id, job.attempt)
         found += 1
+    for task in store.list_pending_compensations():
+        dispatcher.compensate(task.id)
+        found += 1
     for run in store.list_runs_in({RunStatus.RENDERING}):
         settle(store, dispatcher, run.id, follow_up=False)
     return found

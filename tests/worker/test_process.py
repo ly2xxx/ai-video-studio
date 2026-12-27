@@ -27,6 +27,7 @@ from studio.graph.checkpointer import make_checkpoint_tables
 from studio.graph.service import NewRun, SourceFile
 from studio.settings import Settings
 from studio.store import Base, make_engine
+from studio.store.run_store import Step
 from studio.worker import process, render_service
 from studio.worker.arq_dispatcher import ArqRenderDispatcher, open_queue
 from studio.worker.process import work
@@ -122,6 +123,17 @@ def test_a_run_goes_from_the_api_to_its_film(plant: Plant) -> None:
     assert len(jobs) == 3
     assert all(store.exists(clip_key(run_id, job.idempotency_key)) for job in jobs)
     assert b"moov" in store.get(film_key(run_id, 1))
+
+
+def test_what_a_cancelled_run_left_is_tidied_up(plant: Plant) -> None:
+    store, step = plant.container.store, Step(actor="test", node="test", event="test")
+    run_id = plant.start()
+    for status in (RunStatus.DRAFTING, RunStatus.RENDERING, RunStatus.ASSEMBLING):
+        store.transition(run_id, status, step, script_version=1)
+    plant.container.artifacts.put(film_key(run_id, 1), b"half a film", "video/mp4")
+    plant.container.service.cancel(run_id, "mara")
+    plant.work_until(lambda: not store.list_pending_compensations())
+    assert not plant.container.artifacts.exists(film_key(run_id, 1))
 
 
 def test_a_second_worker_goes_on_where_the_first_was_stopped(plant: Plant) -> None:
