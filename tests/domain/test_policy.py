@@ -65,6 +65,17 @@ def test_a_scene_costs_the_clip_that_the_model_can_make(lengths: tuple[int, ...]
     assert asked.estimated_render_cost_usd == paid * Decimal("0.10")
 
 
+def test_a_scene_with_another_model_has_its_own_price() -> None:
+    """Two scenes of 4 seconds for $0.20 and $2, and $1 that is spent already."""
+    asked = make_policy_input(
+        script=make_script(scenes=(make_scene(duration_seconds=4), make_scene(id="s02", duration_seconds=4))),
+        video_model=make_video_model(cost_per_second_usd="0.05"),
+        scene_models={"s02": make_video_model(cost_per_second_usd="0.50")},
+        spent_usd="1",
+    )
+    assert asked.estimated_render_cost_usd == Decimal("3.20")
+
+
 def test_a_price_below_zero_is_refused() -> None:
     with pytest.raises(ValidationError):
         make_video_model(cost_per_second_usd=Decimal("-0.01"))

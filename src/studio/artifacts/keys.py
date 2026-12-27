@@ -28,6 +28,10 @@ def film_key(run_id: str, script_version: int) -> str:
     return f"runs/{run_id}/film/{script_version}.mp4"
 
 
+def captions_key(run_id: str, script_version: int) -> str:
+    return f"runs/{run_id}/film/{script_version}.vtt"
+
+
 def temporary_prefix(run_id: str) -> str:
     """Nothing here has to last: the bucket may throw it away after a day."""
     return f"tmp/{run_id}/"

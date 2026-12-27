@@ -45,6 +45,8 @@
       "cost_per_second_usd": "0.05",
       "clip_seconds": []
     },
-    "auto_approve_script": false
+    "auto_approve_script": false,
+    "scene_models": {},
+    "spent_usd": "0"
   }
 }

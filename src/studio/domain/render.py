@@ -2,11 +2,13 @@
 
 import hashlib
 import json
+from collections.abc import Iterable
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime
+from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime, new_id
 from studio.domain.enums import CompensationKind, CompensationStatus, JobStatus, RenderErrorKind
 from studio.domain.policy import VideoModelConfig
 from studio.domain.script import SceneId
@@ -23,6 +25,12 @@ def idempotency_key(run_id: str, script_version: int, scene_id: str, video_model
     return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+class RenderFailure(DomainModel):
+    kind: RenderErrorKind
+    message: Text
+    """Safe to show: it has neither the key nor what a provider wrote in its own words."""
+
+
 class RetryState(DomainModel):
     """Why a job waits, and when it tries again under the same key."""
 
@@ -32,12 +40,6 @@ class RetryState(DomainModel):
     last_error_kind: RenderErrorKind
     last_error: Text
     next_attempt_at: UtcTime
-
-
-class RenderFailure(DomainModel):
-    kind: RenderErrorKind
-    message: Text
-    """Safe to show: it has neither the key nor what a provider wrote in its own words."""
 
 
 class RenderJob(DomainModel):
@@ -53,9 +55,38 @@ class RenderJob(DomainModel):
     retry: RetryState | None = None
     failure: RenderFailure | None = None
     """Why a person has to take over."""
+    provider_called: bool = False
+    """Whether the provider was asked for this clip, which it may have billed."""
     revision: Annotated[int, Field(ge=1)] = 1
     created_at: UtcTime
     updated_at: UtcTime
+
+
+def plan_render(
+    run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig, at: datetime
+) -> RenderJob:
+    return RenderJob(
+        id=new_id(),
+        run_id=run_id,
+        script_version=script_version,
+        scene_id=scene_id,
+        video_model=video_model,
+        idempotency_key=idempotency_key(run_id, script_version, scene_id, video_model),
+        created_at=at,
+        updated_at=at,
+    )
+
+
+def newest_jobs(jobs: Iterable[RenderJob]) -> tuple[RenderJob, ...]:
+    """For each scene the job that counts. A scene gets another one when a person changes it."""
+    newest = {job.scene_id: job for job in sorted(jobs, key=lambda job: job.script_version)}
+    return tuple(newest[scene_id] for scene_id in sorted(newest))
+
+
+def takeover_reason(jobs: Iterable[RenderJob]) -> str | None:
+    """What went wrong in the scenes that need a person. None when no scene does."""
+    stuck = [job for job in newest_jobs(jobs) if job.status is JobStatus.HUMAN_TAKEOVER]
+    return "; ".join(f"Scene {job.scene_id}: {job.failure.message}" for job in stuck if job.failure) or None
 
 
 class RenderResult(DomainModel):
@@ -69,6 +100,12 @@ class RenderResult(DomainModel):
     duration_seconds: Annotated[float, Field(gt=0, allow_inf_nan=False)]
     cost_usd: UsdAmount
     created_at: UtcTime
+
+
+def clips_that_count(jobs: Iterable[RenderJob], results: Iterable[RenderResult]) -> dict[str, RenderResult]:
+    """By scene. A scene that was changed can have an older clip, too, which was saved just before a crash."""
+    by_job = {result.job_id: result for result in results}
+    return {job.scene_id: by_job[job.id] for job in newest_jobs(jobs) if job.id in by_job}
 
 
 class CompensationTask(DomainModel):

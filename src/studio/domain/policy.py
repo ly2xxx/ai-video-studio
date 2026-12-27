@@ -1,5 +1,6 @@
 """What policy is asked, what it answers, and what a person decided."""
 
+from collections.abc import Mapping
 from decimal import Decimal
 from typing import Annotated, Self
 
@@ -7,7 +8,7 @@ from pydantic import Field, model_validator
 
 from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime
 from studio.domain.enums import ApprovalDecision
-from studio.domain.script import FilmScript
+from studio.domain.script import FilmScript, SceneId
 
 
 class VideoModelConfig(DomainModel):
@@ -26,17 +27,24 @@ class VideoModelConfig(DomainModel):
         long_enough = [seconds for seconds in self.clip_seconds if seconds >= wanted]
         return min(long_enough, default=max(self.clip_seconds, default=wanted))
 
+    def price_usd(self, wanted: int) -> Decimal:
+        return self.paid_seconds(wanted) * self.cost_per_second_usd
+
 
 class PolicyInput(DomainModel):
     run_id: Text
     script: FilmScript
     video_model: VideoModelConfig
     auto_approve_script: bool
+    scene_models: Mapping[SceneId, VideoModelConfig] = Field(default_factory=dict)
+    """The scenes that are rendered with another model, because a person took over."""
+    spent_usd: UsdAmount = Decimal(0)
+    """What clips that a person gave up may have cost."""
 
     @property
     def estimated_render_cost_usd(self) -> Decimal:
-        seconds = sum(self.video_model.paid_seconds(scene.duration_seconds) for scene in self.script.scenes)
-        return seconds * self.video_model.cost_per_second_usd
+        models = [(scene, self.scene_models.get(scene.id, self.video_model)) for scene in self.script.scenes]
+        return sum((model.price_usd(scene.duration_seconds) for scene, model in models), self.spent_usd)
 
 
 class PolicyViolation(DomainModel):
