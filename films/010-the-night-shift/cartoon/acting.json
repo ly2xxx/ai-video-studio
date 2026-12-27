@@ -1,6 +1,6 @@
 {
   "film": "010-the-night-shift",
-  "source": "ollama",
+  "source": "claude",
   "panels": {
     "1-p1": {
       "camera": {
@@ -10,31 +10,45 @@
       "cues": [
         {
           "line": "1-p1-1",
-          "at": "start",
+          "at": "tired",
           "who": "mara",
           "do": "face",
           "to": "worried"
         },
         {
           "line": "1-p1-1",
-          "at": "end",
-          "who": "hatch",
-          "do": "shake",
-          "to": ""
+          "at": "busy",
+          "who": "mara",
+          "do": "look",
+          "to": "hatch"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "1-p1-2",
           "at": "start",
           "who": "tomas",
           "do": "face",
-          "to": "calm"
+          "to": "sly"
         },
         {
           "line": "1-p1-3",
           "at": "start",
           "who": "mara",
-          "do": "point",
+          "do": "look",
           "to": "hatch"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "end",
+          "who": "mara",
+          "do": "shake",
+          "to": ""
         }
       ]
     },
@@ -46,10 +60,17 @@
       "cues": [
         {
           "line": "1-p2-1",
-          "at": "drops",
-          "who": "ticket",
-          "do": "drop",
+          "at": "ticket",
+          "who": "tray",
+          "do": "shake",
           "to": ""
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "pip"
         },
         {
           "line": "1-p2-2",
@@ -59,83 +80,90 @@
           "to": "smile"
         },
         {
-          "line": "1-p2-2",
-          "at": "end",
-          "who": "mara",
-          "do": "walk-out",
-          "to": "right"
+          "line": "1-p2-3",
+          "at": "takes",
+          "who": "ticket",
+          "do": "hop",
+          "to": "tray"
         },
         {
-          "line": "1-p2-3",
+          "line": "1-p2-4",
           "at": "start",
-          "who": "ticket",
-          "do": "slide",
-          "to": "pip"
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "1-p2-4",
           "at": "start",
           "who": "pip",
           "do": "face",
-          "to": "calm"
+          "to": "smile"
         }
       ]
     },
     "2-p1": {
       "camera": {
-        "move": "close-up",
-        "on": "ledger"
+        "move": "hold",
+        "on": ""
       },
       "cues": [
         {
           "line": "2-p1-1",
-          "at": "start",
+          "at": "step",
           "who": "pip",
           "do": "look",
           "to": "ledger"
         },
         {
           "line": "2-p1-1",
-          "at": "clock",
-          "who": "pip",
-          "do": "reach",
-          "to": "clock"
+          "at": "writes",
+          "who": "ledger",
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "2-p1-2",
           "at": "start",
           "who": "pip",
-          "do": "point",
-          "to": "ledger"
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "2-p1-2",
-          "at": "end",
+          "at": "start",
           "who": "pip",
-          "do": "point",
-          "to": "right"
+          "do": "face",
+          "to": "smile"
         }
       ]
     },
     "2-p2": {
       "camera": {
-        "move": "close-up",
-        "on": "clock"
+        "move": "hold",
+        "on": ""
       },
       "cues": [
         {
           "line": "2-p2-1",
-          "at": "start",
-          "who": "ticket",
-          "do": "slide",
-          "to": "pip"
-        },
-        {
-          "line": "2-p2-1",
-          "at": "ten",
+          "at": "seconds",
           "who": "clock",
           "do": "shake",
           "to": ""
+        },
+        {
+          "line": "2-p2-1",
+          "at": "ticket",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "2-p2-2",
@@ -148,6 +176,13 @@
           "line": "2-p2-3",
           "at": "start",
           "who": "pip",
+          "do": "look",
+          "to": "clock"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "start",
+          "who": "pip",
           "do": "face",
           "to": "smile"
         }
@@ -155,99 +190,120 @@
     },
     "2-p3": {
       "camera": {
-        "move": "close-up",
-        "on": "ticket"
+        "move": "hold",
+        "on": ""
       },
       "cues": [
         {
           "line": "2-p3-1",
           "at": "hook",
           "who": "ticket",
-          "do": "slide",
-          "to": "right"
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "2-p3-2",
           "at": "start",
           "who": "bo",
           "do": "look",
-          "to": "right"
+          "to": "ticket"
         },
         {
           "line": "2-p3-3",
-          "at": "start",
+          "at": "scenes",
           "who": "reel-1",
-          "do": "slide",
-          "to": "left"
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "2-p3-3",
-          "at": "start",
+          "at": "scenes",
           "who": "reel-2",
-          "do": "slide",
-          "to": "right"
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "2-p3-4",
           "at": "start",
           "who": "bo",
-          "do": "point",
-          "to": "reel-1"
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "2-p3-4",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "smile"
         }
       ]
     },
     "3-p1": {
       "camera": {
-        "move": "close-up",
-        "on": "bell"
+        "move": "pull-back",
+        "on": ""
       },
       "cues": [
         {
           "line": "3-p1-1",
-          "at": "start",
+          "at": "rings",
           "who": "bell",
           "do": "shake",
           "to": ""
         },
         {
           "line": "3-p1-1",
-          "at": "tray",
-          "who": "ticket",
-          "do": "slide",
-          "to": "tray"
+          "at": "ticket",
+          "who": "pip",
+          "do": "look",
+          "to": "bell"
+        },
+        {
+          "line": "3-p1-1",
+          "at": "step",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "3-p1-2",
           "at": "start",
           "who": "pip",
           "do": "face",
-          "to": "worried"
-        },
-        {
-          "line": "3-p1-2",
-          "at": "end",
-          "who": "pip",
-          "do": "point",
-          "to": "prop-1"
+          "to": "calm"
         }
       ]
     },
     "3-p2": {
       "camera": {
-        "move": "close-up",
-        "on": "ledger"
+        "move": "push-in",
+        "on": ""
       },
       "cues": [
         {
           "line": "3-p2-1",
-          "at": "start",
-          "who": "pip",
-          "do": "face",
-          "to": "scared"
+          "at": "power",
+          "who": "room",
+          "do": "sound",
+          "to": "clunk"
         },
         {
           "line": "3-p2-1",
-          "at": "ledger",
+          "at": "stood",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "3-p2-1",
+          "at": "last",
           "who": "tomas",
           "do": "look",
           "to": "ledger"
@@ -256,37 +312,58 @@
           "line": "3-p2-2",
           "at": "start",
           "who": "tomas",
-          "do": "point",
-          "to": "ledger"
+          "do": "look",
+          "to": "pip"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
         }
       ]
     },
     "3-p3": {
       "camera": {
-        "move": "pan-right",
+        "move": "hold",
         "on": ""
       },
       "cues": [
         {
           "line": "3-p3-1",
-          "at": "start",
+          "at": "wind",
+          "who": "room",
+          "do": "sound",
+          "to": "whoosh"
+        },
+        {
+          "line": "3-p3-1",
+          "at": "emptied",
           "who": "ticket-1",
-          "do": "vanish",
+          "do": "shake",
           "to": ""
         },
         {
           "line": "3-p3-1",
-          "at": "start",
+          "at": "emptied",
           "who": "ticket-2",
-          "do": "vanish",
+          "do": "shake",
           "to": ""
         },
         {
           "line": "3-p3-1",
+          "at": "tray",
+          "who": "quill",
+          "do": "look",
+          "to": "ticket-3"
+        },
+        {
+          "line": "3-p3-2",
           "at": "start",
-          "who": "ticket-3",
-          "do": "vanish",
-          "to": ""
+          "who": "quill",
+          "do": "look",
+          "to": "camera"
         },
         {
           "line": "3-p3-2",
@@ -296,8 +373,8 @@
           "to": "sly"
         },
         {
-          "line": "3-p3-3",
-          "at": "ledger",
+          "line": "3-p3-4",
+          "at": "start",
           "who": "quill",
           "do": "look",
           "to": "ledger"
@@ -306,44 +383,51 @@
           "line": "3-p3-4",
           "at": "start",
           "who": "quill",
-          "do": "point",
-          "to": "ledger"
+          "do": "face",
+          "to": "smile"
         }
       ]
     },
     "4-p1": {
       "camera": {
-        "move": "close-up",
-        "on": "ticket"
+        "move": "hold",
+        "on": ""
       },
       "cues": [
         {
           "line": "4-p1-1",
-          "at": "start",
-          "who": "pip",
-          "do": "reach",
-          "to": "ticket"
+          "at": "ticket",
+          "who": "ticket",
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "4-p1-1",
+          "at": "settles",
+          "who": "tomas",
+          "do": "look",
+          "to": "ledger"
+        },
+        {
+          "line": "4-p1-2",
           "at": "start",
           "who": "tomas",
-          "do": "reach",
-          "to": "ticket"
-        },
-        {
-          "line": "4-p1-1",
-          "at": "ledger",
-          "who": "ledger",
-          "do": "rise",
-          "to": ""
+          "do": "look",
+          "to": "pip"
         },
         {
           "line": "4-p1-2",
           "at": "start",
           "who": "tomas",
           "do": "point",
-          "to": "pip"
+          "to": "ledger"
+        },
+        {
+          "line": "4-p1-3",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "tomas"
         },
         {
           "line": "4-p1-3",
@@ -356,23 +440,44 @@
     },
     "4-p2": {
       "camera": {
-        "move": "close-up",
-        "on": "bo"
+        "move": "pull-back",
+        "on": ""
       },
       "cues": [
         {
           "line": "4-p2-1",
-          "at": "start",
+          "at": "lamp",
           "who": "bo",
-          "do": "face",
-          "to": "calm"
+          "do": "look",
+          "to": "green-lamp"
+        },
+        {
+          "line": "4-p2-1",
+          "at": "shines",
+          "who": "green-lamp",
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "4-p2-2",
           "at": "start",
           "who": "bo",
-          "do": "point",
-          "to": "left"
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "start",
+          "who": "bo",
+          "do": "look",
+          "to": "green-lamp"
         },
         {
           "line": "4-p2-3",
@@ -385,37 +490,44 @@
     },
     "4-p3": {
       "camera": {
-        "move": "pull-back",
+        "move": "push-in",
         "on": ""
       },
       "cues": [
         {
           "line": "4-p3-1",
-          "at": "start",
+          "at": "queue",
           "who": "pip",
           "do": "look",
           "to": "tray"
         },
         {
+          "line": "4-p3-1",
+          "at": "sleeps",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
           "line": "4-p3-2",
           "at": "start",
           "who": "pip",
-          "do": "point",
-          "to": "reel"
+          "do": "look",
+          "to": "mara"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "reel",
+          "do": "shake",
+          "to": ""
         },
         {
           "line": "4-p3-3",
           "at": "start",
           "who": "mara",
-          "do": "reach",
+          "do": "look",
           "to": "reel"
-        },
-        {
-          "line": "4-p3-3",
-          "at": "end",
-          "who": "mara",
-          "do": "face",
-          "to": "smile"
         }
       ]
     }
