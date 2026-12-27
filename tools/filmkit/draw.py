@@ -326,6 +326,26 @@ def cabinet(x: float, y: float, scale: float = 1) -> str:
     return group("prop:cabinet", x, y, parts, scale)
 
 
+def tray(x: float, y: float, tickets: int, scale: float = 1) -> str:
+    """Where work waits until somebody takes it away."""
+    papers = [ticket(-10 + 16 * i, -34, (None, None, None), 0.4, -14 + 13 * i) for i in range(tickets)]
+    return group("prop:tray", x, y, [*papers, path("M-58 -26 L-48 6 L48 6 L58 -26 Z", "#69708c", 5)], scale)
+
+
+def fish(x: float, y: float, scale: float = 1) -> str:
+    body = path("M-60 0 Q-20 -38 34 0 Q-20 38 -60 0 Z M30 0 L62 -22 L56 0 L62 22 Z", "#2f9bb3", 5)
+    return group(
+        "prop:fish", x, y, [body, circle(-36, -6, 5, "#fdf8ea", 3), path("M-14 -16 Q-6 0 -14 16", width=3)], scale
+    )
+
+
+def sack(x: float = 0, y: float = 0, scale: float = 1) -> str:
+    """A sack that comes in from the right and has no end."""
+    d = "M330 548 Q300 430 420 420 Q470 340 580 372 Q640 300 740 330 L812 330 L812 560 Q560 580 330 548 Z"
+    folds = path("M430 432 Q470 470 440 520 M590 382 Q620 440 590 510 M720 340 Q740 420 715 500", width=4)
+    return group("prop:sack", x, y, [path(d, "#d9b98a", 6), folds], scale)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
