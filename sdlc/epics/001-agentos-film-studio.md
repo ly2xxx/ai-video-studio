@@ -17,7 +17,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 10: Render worker | `010-agentos-piece-10-render-worker` | #123 | #133 | merged | `010-the-night-shift`: book #128, cartoon #132 |
 | 11: Film assembly and takeover | `011-agentos-piece-11-film-assembly-and` | #135 | #146 | merged | `011-scene-two-says-no`: book #140, cartoon #143 |
 | 12: Traces and evals | `012-agentos-piece-12-traces-and-evals` | #149 | #157 | merged | `012-one-long-yellow-thread`: book #150, cartoon #153 |
-| 13: Web app | | | | planned | |
+| 13: Web app | `013-agentos-piece-13-web-app` | #159 | #171 | merged | `013-a-desk-for-mara`: book #162, cartoon #165 |
 | 14: Compose and end-to-end tests | | | | planned | |
 | 15: Terraform | | | | planned | |
 | 16: Helm, CI and the runbook | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 13. Its section holds exact shapes that were tried in a prototype.
+Build piece 14. Its section holds exact shapes that were tried on a real Docker.
 
 ## Deviations and follow-ups
 
@@ -81,3 +81,5 @@ Build piece 13. Its section holds exact shapes that were tried in a prototype.
   - The pipeline's review said "meets the spec with concerns", and saw 60,000 of 84,000 characters. One concern led to a fix before the merge: an eval that is there to catch a render without a yes looked at how its case should end, not at the recorded yes. Two were tried and are not so: a collector that takes the call and never answers holds a stopping studio up for 3.0 seconds, as promised, and times keep their zone in every table. The others are choices of the design, such as a trace with no list of allowed attributes, because each wrapper names what it writes.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
 - **Piece 13**: the two code reviews of the dry build found 17 faults, all fixed with a test each. The worst: a person who read an older version could approve a newer one that wasn't on the screen; typed words were lost in several ways; scenes were placed at the wrong seconds. The API gained a link that saves the film.
+  - CI builds the page from phase 1 on, but the page came with phase 2. An empty one was put on the feature branch first.
+  - The pipeline's review said "does not meet the spec", and saw 60,000 of 292,000 characters. Its claims were compared with the design and the code. Two came from the cut: the player does begin at the scene that is picked (`run.tsx`), and a run is read again every 2 seconds. The others are the design's own choices, such as a list with every film and a strip that says a scene's state to screen readers in words and to eyes with a sign.
