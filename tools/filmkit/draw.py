@@ -528,6 +528,52 @@ def threads(x: float, y: float, rows: Sequence[tuple[float, float, str]], scale:
     return group("prop:threads", x, y, parts, scale)
 
 
+def page(x: float, y: float, scale: float = 1, turn: float = 0, changed: bool = True) -> str:
+    """A page of a script. In a changed one an old line is crossed out in red, with the new one in green below it."""
+    parts = [rect(-62, -80, 124, 160, "#fdf8ea", 5, 4)]
+    grey, red, green = "#8a8577", "#c23b30", "#2f8f5b"
+    for y0, end in ((-58, 30), (-40, 44), (40, 44), (58, 20)):
+        parts.append(path(f"M-46 {y0} L{end} {y0}", width=5, stroke=grey))
+    if changed:
+        parts += [flat(-54, -26, 108, 24, "#f3c9c0"), flat(-54, 4, 108, 24, "#c4e2c8")]
+        parts += [path("M-46 -14 L34 -14", width=5, stroke=grey), path("M-52 -14 L44 -14", width=3, stroke=red)]
+        parts.append(path("M-46 16 L46 16", width=6, stroke=green))
+    else:
+        parts += [path(f"M-46 {y0} L38 {y0}", width=5, stroke=grey) for y0 in (-20, 0, 20)]
+    return group("prop:page", x, y, parts, scale, turn)
+
+
+def lamps(x: float, y: float, states: Sequence[bool | None], scale: float = 1) -> str:
+    """A lamp for each scene: green with a tick, red with a cross, yellow while it is being filmed."""
+    wide = 70 * len(states)
+    parts = [rect(-wide / 2 - 6, 26, wide + 12, 18, "#8a5a34", 5, 5)]
+    for number, state in enumerate(states):
+        x0 = -wide / 2 + 35 + 70 * number
+        colour = {True: "#8fcf9f", False: "#e8675a", None: "#f6d877"}[state]
+        parts += [rect(x0 - 11, 14, 22, 14, "#7d7a86", 4, 2), circle(x0, -8, 25, colour, 5)]
+        if state is True:
+            parts.append(path(f"M{x0 - 11} -8 L{x0 - 3} 2 L{x0 + 12} -18", width=5))
+        elif state is False:
+            parts.append(path(f"M{x0 - 9} -17 L{x0 + 9} 1 M{x0 + 9} -17 L{x0 - 9} 1", width=5))
+        else:
+            parts += [circle(x0 + dot, -8, 3, INK, 1) for dot in (-10, 0, 10)]
+    return group("prop:lamps", x, y, parts, scale)
+
+
+def desk(x: float, y: float, parts: Sequence[str] = (), scale: float = 1, *, on: bool = True) -> str:
+    """The desk where the studio can be seen: a table with a big pale sheet in a frame, or a dark one."""
+    wood = "#8a5a34"
+    stand = [
+        path("M-26 -78 L-26 -96 L26 -96 L26 -78 Z", "#7d7a86"),
+        rect(-150, -78, 300, 20, wood, 5, 4),
+        rect(-132, -58, 18, 58, wood, 4),
+        rect(114, -58, 18, 58, wood, 4),
+        rect(-128, -270, 256, 174, "#d8662f", 6, 10),
+        rect(-114, -256, 228, 146, "#fdf8ea" if on else "#3a3548", 4, 4),
+    ]
+    return group("prop:desk", x, y, [*stand, *parts], scale)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
