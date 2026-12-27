@@ -1,1 +1,3 @@
 node_modules/
+# videos are downloads of a run, never part of the history
+*.mp4
