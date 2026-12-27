@@ -10,7 +10,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 3: Policy engine | `003-agentos-piece-3-policy-engine` | #38 | #47 | merged | `003-four-rules-on-the-wall`: book #34, cartoon #39 |
 | 4: Scripting gateway | `004-agentos-piece-4-scripting-gateway` | #49 | #60 | merged | `004-one-hatch-for-every-writer`: book #50, cartoon #52 |
 | 5: Evidence retrieval | `005-agentos-piece-5-evidence-retrieval` | #62 | #72 | merged | `005-where-does-it-say-so`: book #63, cartoon #65 |
-| 6: Script graph | | | | planned | |
+| 6: Script graph | `006-agentos-piece-6-script-graph` | #74, #79 | #84 | merged | `006-the-chair-by-the-last-door`: book #75, cartoon #77 |
 | 7: Studio API | | | | planned | |
 | 8: Artifact store | | | | planned | |
 | 9: Video gateway | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build pieces 6 and 7, in this order. Their sections, and those of pieces 8, 9 and 10, hold exact shapes that were tried in a prototype.
+Build piece 7. Its section, and those of pieces 8 to 12, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -62,5 +62,9 @@ Build pieces 6 and 7, in this order. Their sections, and those of pieces 8, 9 an
   - The code review found ten faults, all mended before the merge. The worst: a worker killed between two saves could lose a run's evidence; a run whose id looks like a number couldn't use Postgres at all; PDFs with today's usual lock weren't readable; a small PDF could fill the memory.
   - When a profile gets another model, older runs find no evidence until their files are read again: numbers of two models are never compared.
   - The pipeline's review said "does not meet the spec" for two choices made on purpose: a PDF whose password is empty is read, as every reader does, and one of more than 2,000 pages is refused, because reading it would hold a worker for minutes.
+- **Piece 6**: the first plan invented a type for an edited scene and left out the contract's file; the section now lists every phase's files and the names that exist, and the second plan followed it.
+  - The code review found seven faults. Six were mended before the merge: a decision that came just after a crash wasn't acted on; repeating a step could undo a request for a person; the locks could use up the database's connections; a run lost its place when the checkpoints were gone; a strange character in an error left a run unfinished and paid again; some database addresses worked for the tables and not for the checkpoints.
+  - The seventh is left to piece 10: a decision that is saved while the queue is away is queued again by its recovery.
+  - The pipeline's review said "meets the spec with concerns", and saw less than half of the change. It would like an edit of a version that doesn't exist to be called stale; it is called not found.
 - **Piece 9** was planned for OpenAI's video client. That client is deprecated, so the piece speaks LiteLLM's own routes.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
