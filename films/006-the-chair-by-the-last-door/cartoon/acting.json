@@ -1,0 +1,464 @@
+{
+  "film": "006-the-chair-by-the-last-door",
+  "source": "claude",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "doors",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "second",
+          "who": "pip",
+          "do": "look",
+          "to": "door-write"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "person",
+          "who": "pip",
+          "do": "look",
+          "to": "door-ask"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "last",
+          "who": "pip",
+          "do": "look",
+          "to": "door-film"
+        },
+        {
+          "line": "1-p1-4",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "asks",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "1-p2-1",
+          "at": "back",
+          "who": "pip",
+          "do": "look",
+          "to": "door-write"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "pip"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "end",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p1-1",
+          "at": "mark",
+          "who": "ticket",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p1-1",
+          "at": "finished",
+          "who": "pip",
+          "do": "look",
+          "to": "typewriter"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "lights",
+          "who": "room",
+          "do": "sound",
+          "to": "clunk"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "forgotten",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "doors",
+          "who": "pip",
+          "do": "look",
+          "to": "door-check"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
+        }
+      ]
+    },
+    "2-p3": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p3-1",
+          "at": "ticket",
+          "who": "ticket",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p3-1",
+          "at": "marks",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "2-p3-1",
+          "at": "third",
+          "who": "pip",
+          "do": "look",
+          "to": "door-check"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "2-p3-4",
+          "at": "start",
+          "who": "pip",
+          "do": "point",
+          "to": "door-check"
+        },
+        {
+          "line": "2-p3-4",
+          "at": "end",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "ticket",
+          "who": "bo",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "bo",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "stand",
+          "who": "bo",
+          "do": "look",
+          "to": "chair"
+        },
+        {
+          "line": "3-p1-4",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "script",
+          "who": "mara",
+          "do": "look",
+          "to": "scrap"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "pip"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "chair"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "3-p2-4",
+          "at": "writing",
+          "who": "pip",
+          "do": "look",
+          "to": "door-write"
+        },
+        {
+          "line": "3-p2-4",
+          "at": "lay",
+          "who": "ticket",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "twice",
+          "who": "ticket",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "tomas"
+        },
+        {
+          "line": "4-p1-3",
+          "at": "running",
+          "who": "room",
+          "do": "sound",
+          "to": "footsteps"
+        },
+        {
+          "line": "4-p1-3",
+          "at": "mark",
+          "who": "tomas",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "snail",
+          "who": "snail",
+          "do": "slide",
+          "to": "right"
+        },
+        {
+          "line": "4-p2-1",
+          "at": "snail",
+          "who": "bo",
+          "do": "look",
+          "to": "snail"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "bo"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "pull-back",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "finished",
+          "who": "pip",
+          "do": "look",
+          "to": "ticket"
+        },
+        {
+          "line": "4-p3-1",
+          "at": "stops",
+          "who": "pip",
+          "do": "look",
+          "to": "chair"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "camera"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "film": "006-the-chair-by-the-last-door",
+  "title": "The Chair by the Last Door",
+  "source": "edited",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The studio has a corridor with five doors.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "I love a good queue.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Behind the first, things are looked up. Behind the second, the script is written. Then it is checked, then a person is asked, and behind the last one the film is made.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "Always in this order.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Nobody has to know the whole way by heart. At each door Pip asks only two things: what is done, and which door comes next? One door can even send you back.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "Back to writing? Again?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "Only when the check says no.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Behind every door, Pip gets a mark on the ticket. It comes only when the work in that room is finished, and never before.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Marked means done.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "On Tuesday the lights went out. When they came back, Pip had forgotten the whole morning: the doors, the rooms, and even the snail.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "Where was I?",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "But the ticket had not forgotten. Two marks meant that two rooms were done, and so the third door was next.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "pip",
+      "text": "I love evidence.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "Nothing had to be written twice.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "pip",
+      "text": "Door number three!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Before the last door stands a red chair. Here the ticket waits until a person says yes. That may take an hour, or three days.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "bo",
+      "text": "I want a cushion.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Nobody has to stand beside it.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "bo",
+      "text": "No hurry at all.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Mara came on Thursday, read the script in peace, and wanted one change.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "One more line, please.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "I want a turn in that chair.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "So the ticket went back to the writing room, was checked once more, and then lay on the chair again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "At last Mara said yes, and to be sure she said it twice.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "I think twice is showing off.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "So Pip and Tomas both came running for one ticket. Only one of them may take it. The other one sees the mark and goes home.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "Already done? Lovely.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "So the snail crossed the road, after one dark morning, one new line and one long wait.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "I was happy to wait.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "No room had done its work twice for nothing.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Worth the chair.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call this a workflow with checkpoints. The steps are drawn before anybody starts, every finished step is written down, and at one point the machine stops and waits for a person.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "I am good at waiting.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-2"
+    }
+  ]
+}
