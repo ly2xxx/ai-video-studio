@@ -39,7 +39,7 @@ STORY = {
             "panels": [
                 {
                     "narration": "The film is ready, but it took the whole morning. Mara blames the camera. Tomas blames the ledger. Everybody has an opinion, and nobody has a number.",
-                    "dialogue": [("tomas", "不是我的错！", "It wasn't my camera!")],
+                    "dialogue": [("tomas", "不是我的错！", "It's not my fault!")],
                     "shot": "A big clock on the wall between the director and the film maker, who both lift their hands.",
                     "characters": ["mara", "tomas"],
                     "props": ["clock", "reel"],
