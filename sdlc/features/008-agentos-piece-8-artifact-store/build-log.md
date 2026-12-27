@@ -29,3 +29,19 @@
 - The message says what was tried (`can't read`, `can't delete`), where the plan always says `can't store`. A key that S3 kept is named: it is the studio's own name for a file. S3's messages, which can quote key ids and roles, are left out.
 - Most tests ask moto, an S3 inside the process, where the plan has fakes of the client.
 - Without an endpoint, a region that boto3 finds by itself (`AWS_DEFAULT_REGION`) is enough.
+
+## Phase 3: Settings, factory, MinIO bucket helper and readiness
+
+**Status:** done
+
+**Files:** `src/studio/settings.py`, `src/studio/artifacts/{factory,ensure_bucket}.py`, `src/studio/container.py`, `tests/artifacts/test_factory.py`, `tests/api/test_storage_ready.py`
+
+**Built:** the studio takes its storage from the settings, signs links with the address that a browser can reach, and isn't ready while the storage is out. `python -m studio.artifacts.ensure_bucket` makes the bucket of a MinIO.
+
+**Verify:** `python -m pytest tests/artifacts/test_factory.py tests/api/test_storage_ready.py -v`: 10 passed
+
+**Deviations:**
+- `ensure_bucket` reads the studio's settings (`STUDIO_S3_BUCKET`, `STUDIO_S3_ENDPOINT_URL`) and has no arguments of its own, so Compose gives one set of names to every container.
+- The warning about a storage in memory goes to the log, like every other one of the studio.
+- Empty settings are `None` by the type that the other settings use, so no validator of its own.
+- The factory's tests use moto's address of S3 as the endpoint, because moto answers only there.
