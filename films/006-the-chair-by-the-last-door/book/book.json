@@ -1,0 +1,283 @@
+{
+  "film": "006-the-chair-by-the-last-door",
+  "title": "The Chair by the Last Door",
+  "logline": "Five doors, a stamp behind each one, and a chair where a ticket can wait for days.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/1-p1.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/1-p1.svg",
+      "narration": "The studio has a corridor with five doors. Behind the first, things are looked up. Behind the second, the script is written. Then it is checked, then a person is asked, and behind the last one the film is made.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "永远按这个顺序。",
+          "gloss": "Always in this order."
+        }
+      ],
+      "shot": "A long corridor with five coloured doors, a sign over each; the little runner stands at the left with a ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/1-p2.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/1-p2.svg",
+      "narration": "Nobody has to know the whole way by heart. At each door Pip asks only two things: what is done, and which door comes next? One door can even send you back.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "又要重写？",
+          "gloss": "Back to writing? Again?"
+        }
+      ],
+      "shot": "The film maker stands worried between the orange and the blue door; an arrow on the floor leads from the blue door back to the orange one.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/2-p1.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/2-p1.svg",
+      "narration": "Behind every door, Pip gets a mark on the ticket. It comes only when the work in that room is finished, and never before.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "有记号，就是做完了。",
+          "gloss": "Marked means done."
+        }
+      ],
+      "shot": "The writing room; the typewriter stands on a table with a finished page, the little runner holds up the ticket with two green ticks.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/2-p2.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/2-p2.svg",
+      "narration": "On Tuesday the lights went out. When they came back, Pip had forgotten the whole morning: the doors, the rooms, and even the snail.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "我刚才在哪儿？",
+          "gloss": "Where was I?"
+        }
+      ],
+      "shot": "The corridor is dark and blue, the doors have lost their colours; the little runner scratches his chin, the ticket lies on the floor.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/2-p3.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/2-p3.svg",
+      "narration": "But the ticket had not forgotten. Two marks meant that two rooms were done, and so the third door was next. Nothing had to be written twice.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "第三扇门！",
+          "gloss": "Door number three!"
+        }
+      ],
+      "shot": "The lights are on again; the little runner points at the open blue door and holds the ticket with two ticks.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/3-p1.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/3-p1.svg",
+      "narration": "Before the last door stands a red chair. Here the ticket waits until a person says yes. That may take an hour, or three days. Nobody has to stand beside it.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "一点也不急。",
+          "gloss": "No hurry at all."
+        }
+      ],
+      "shot": "A quiet corridor at night; the ticket lies on a red chair before the purple door, the gatekeeper walks past.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/3-p2.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/3-p2.svg",
+      "narration": "Mara came on Thursday, read the script in peace, and wanted one change. So the ticket went back to the writing room, was checked once more, and then lay on the chair again.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "再加一句，谢谢。",
+          "gloss": "One more line, please."
+        }
+      ],
+      "shot": "The director stands by the red chair, holds the script and points back at the orange door; the little runner takes the ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/4-p1.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/4-p1.svg",
+      "narration": "At last Mara said yes, and to be sure she said it twice. So Pip and Tomas both came running for one ticket. Only one of them may take it. The other one sees the mark and goes home.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "已经好了？太好了。",
+          "gloss": "Already done? Lovely."
+        }
+      ],
+      "shot": "The little runner and the film maker meet at the chair; the little runner has the ticket already, the film maker spreads his arms.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/4-p2.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/4-p2.svg",
+      "narration": "So the snail crossed the road, after one dark morning, one new line and one long wait. No room had done its work twice for nothing.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "那把椅子值得。",
+          "gloss": "Worth the chair."
+        }
+      ],
+      "shot": "The cinema; the snail crosses a road on the screen, the director and the gatekeeper watch.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/006-the-chair-by-the-last-door/book/pictures/4-p3.jpg",
+      "illustration": "films/006-the-chair-by-the-last-door/book/illustrations/4-p3.svg",
+      "narration": "Programmers call this a workflow with checkpoints. The steps are drawn before anybody starts, every finished step is written down, and at one point the machine stops and waits for a person.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "我很会等。",
+          "gloss": "I am good at waiting."
+        }
+      ],
+      "shot": "The corridor; the little runner stands beside the red chair, on which a new ticket lies.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    },
+    {
+      "card": "typewriter",
+      "kit": "cards/kit/typewriter.svg"
+    },
+    {
+      "card": "scrap",
+      "kit": "cards/kit/scrap.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    }
+  ],
+  "pdf": "the-chair-by-the-last-door.pdf"
+}
