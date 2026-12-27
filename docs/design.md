@@ -153,6 +153,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   `npm run types` writes `frontend/src/api/schema.ts` from `contracts/openapi.json`; CI's job `web` runs it, `npm run lint`, `typecheck`, `test` and `build`.
 - **Piece 14** (`docker-compose.yml`, `docker/`, `deploy/`, `tests/e2e/`): `docker/studio.Dockerfile` with the targets `api` and `worker` (user 10001), `docker/frontend.Dockerfile` (user 101, port 8080) with the template `docker/studio.conf.template`, which takes `STUDIO_API`, `STUDIO_HOSTS` and `STUDIO_STORAGE_ORIGIN`. The storage is Garage. Profiles `litellm` (`deploy/litellm/config.yaml`) and `observability`.
   `scripts/smoke.sh [address]` makes one offline film and fetches it, with `STUDIO_API_TOKEN` when there is one. `OwnPagesOnly` in `api/access.py` refuses other websites. The `Makefile` has `help`, `install`, `check`, `format`, `evals`, `up`, `down`, `logs` and `smoke`. CI has the job `stack`; `tests/test_ci.py`, `tests/test_readme.py` and `tests/test_compose.py` hold the rules for CI, the README and Compose.
+- **Piece 15** (`infra/terraform/`, `scripts/helm_values.py`): the smallest cluster, tested with a mocked AWS and never applied to a real one. Outputs: `cluster_name`, `aws_region`, `ecr_repository_urls`, `s3_bucket_name`, `app_namespace`, `app_service_account_name`, `app_service_account_role_arn`, `kubeconfig_command`, `ecr_login_command`.
+  `make helm-values` writes `deploy/helm/values-eks.yaml` with `images.<name>.repository`, `serviceAccount.name`, `storage.bucket` and `storage.region`. The images' tags can't be moved. CI has the job `terraform`.
 
 ## Extension points
 

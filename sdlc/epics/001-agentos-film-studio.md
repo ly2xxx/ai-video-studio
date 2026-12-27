@@ -19,7 +19,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 12: Traces and evals | `012-agentos-piece-12-traces-and-evals` | #149 | #157 | merged | `012-one-long-yellow-thread`: book #150, cartoon #153 |
 | 13: Web app | `013-agentos-piece-13-web-app` | #159 | #171 | merged | `013-a-desk-for-mara`: book #162, cartoon #165 |
 | 14: Compose and end-to-end tests | `014-agentos-piece-14-compose-and-end` | #174 | #180 | merged | `014-the-studio-in-a-suitcase`: book #170, cartoon #175 |
-| 15: Terraform | | | | planned | |
+| 15: Terraform | `015-agentos-piece-15-terraform` | #182 | #195 | merged | `015-the-hall-on-paper`: book #193, cartoon #197 |
 | 16: Helm, CI and the runbook | | | | planned | |
 
 Status is one of: `planned`, `building` (the run has started), `in review` (the pipeline's pull request is open), `merged`.
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 15. Its section holds exact shapes that were tried with a mocked AWS.
+Build piece 16. Its section holds exact shapes that were tried on a real Kubernetes.
 
 ## Deviations and follow-ups
 
@@ -85,3 +85,7 @@ Build piece 15. Its section holds exact shapes that were tried with a mocked AWS
   - The pipeline's review said "does not meet the spec", and saw 60,000 of 292,000 characters. Its claims were compared with the design and the code. Two came from the cut: the player does begin at the scene that is picked (`run.tsx`), and a run is read again every 2 seconds. The others are the design's own choices, such as a list with every film and a strip that says a scene's state to screen readers in words and to eyes with a sign.
 - **Piece 14**: the storage is Garage instead of MinIO, which no longer publishes images. The code review of the dry build found six faults, all fixed in the section. The worst: any website could start films in a studio without a token, and LiteLLM's proxy could order, and pay, one clip three times.
   - The pipeline's review said "does not meet the spec". One concern led to a fix before the merge: five of Compose's services kept their Linux capabilities. The whole stack was started, used and restarted without them. The others are choices: the smoke test needs no token where the studio has none, and the end-to-end tests go through the API but look into the storage to prove that a finished clip is still the same one.
+- **Piece 15**: the first plan asked for Terraform where the pipeline has none, so the section now says that a phase is checked by pytest alone, and CI runs Terraform. The pipeline's security scan found five things in the finished build.
+  - Fixed: an image's tag can't be moved any more, and the Kubernetes API refuses to be opened to a network wider than /8.
+  - Accepted, each with its reason beside the resource and for that resource only: the Kubernetes API can be reached from outside, by the networks that the owner names; the nodes have public addresses, because there is no NAT gateway; the bucket and Kubernetes' own store are encrypted with keys of AWS.
+  - The pipeline's review said it meets the spec, with concerns. One led to a fix before the merge: the test of the app's rights in S3 would have let one right too many pass, and now compares the whole list. The others are choices: `terraform test` proves what Terraform would make, so no test compares the files with words; the images' names begin with the app's.
