@@ -7,10 +7,14 @@ from typing import Any
 from studio.domain import (
     CharacterSpec,
     EvidenceRef,
+    FilmRun,
     FilmScript,
     PolicyInput,
+    RenderJob,
+    RenderResult,
     SceneSpec,
     VideoModelConfig,
+    idempotency_key,
 )
 
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
@@ -71,3 +75,43 @@ def make_policy_input(**fields: Any) -> PolicyInput:
         "auto_approve_script": False,
     }
     return PolicyInput(**defaults | fields)
+
+
+def make_run(**fields: Any) -> FilmRun:
+    defaults = {
+        "id": RUN_ID,
+        "brief": "A film about a snail.",
+        "script_model": "mock",
+        "video_model": make_video_model(),
+        "created_at": NOW,
+        "updated_at": NOW,
+    }
+    return FilmRun(**defaults | fields)
+
+
+def make_job(**fields: Any) -> RenderJob:
+    defaults = {
+        "id": "job-1",
+        "run_id": RUN_ID,
+        "script_version": 1,
+        "scene_id": "s01",
+        "video_model": make_video_model(),
+        "idempotency_key": idempotency_key(RUN_ID, 1, "s01", make_video_model()),
+        "created_at": NOW,
+        "updated_at": NOW,
+    }
+    return RenderJob(**defaults | fields)
+
+
+def make_result(**fields: Any) -> RenderResult:
+    defaults = {
+        "job_id": "job-1",
+        "run_id": RUN_ID,
+        "scene_id": "s01",
+        "idempotency_key": make_job().idempotency_key,
+        "clip_key": "runs/r/clips/a.mp4",
+        "duration_seconds": 8.0,
+        "cost_usd": Decimal("0.40"),
+        "created_at": NOW,
+    }
+    return RenderResult(**defaults | fields)
