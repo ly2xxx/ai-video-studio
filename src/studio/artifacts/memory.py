@@ -42,8 +42,9 @@ class InMemoryArtifactStore:
         for key in keys:
             self._files.pop(key, None)
 
-    def presign_get(self, key: str, expires_seconds: int) -> str:
-        return f"https://memory.invalid/{quote(key)}?expires={expires_seconds}"
+    def presign_get(self, key: str, expires_seconds: int, *, save_as: str | None = None) -> str:
+        saved = f"&save_as={quote(save_as)}" if save_as else ""
+        return f"https://memory.invalid/{quote(key)}?expires={expires_seconds}{saved}"
 
     def check(self) -> None:
         """Memory always answers."""

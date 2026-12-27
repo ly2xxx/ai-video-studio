@@ -42,8 +42,9 @@ class ArtifactStore(Protocol):
         """Keys that aren't there are no error, so cleaning up can run twice."""
         ...
 
-    def presign_get(self, key: str, expires_seconds: int) -> str:
+    def presign_get(self, key: str, expires_seconds: int, *, save_as: str | None = None) -> str:
         """An address where a browser finds the file, for a while. It isn't checked whether the file is there.
+        With `save_as`, a plain file name, the browser keeps the file instead of showing it.
         It can end sooner: a link that a role has signed ends with the role's credentials. Then ask for a new one."""
         ...
 

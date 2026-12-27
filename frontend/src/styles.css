@@ -1,0 +1,1077 @@
+/* A cutting table: a cool, lit surface, white sheets, dark ink. Yellow tape means "a person is needed here". */
+
+:root {
+  color-scheme: light;
+  --table: #e6ecee;
+  --sheet: #fff;
+  --ink: #14303a;
+  --pencil: #49616a;
+  --line: #b9c7cc;
+  --petrol: #0a6473;
+  --petrol-dark: #084c58;
+  --tape: #f5c52c;
+  --done: #2b7449;
+  --stop: #b3261e;
+
+  --small: 0.875rem;
+  --large: 1.25rem;
+  --title: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+
+  font: 400 1rem/1.5 "Archivo Variable", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--table);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--title);
+  font-stretch: 115%;
+  font-weight: 650;
+}
+
+h2 {
+  font-size: var(--large);
+  font-weight: 650;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+p,
+dd,
+blockquote {
+  max-width: 70ch;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--petrol);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--petrol);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.unseen:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--sheet);
+}
+
+.skip:focus {
+  inset-block-start: 0.5rem;
+  z-index: 1;
+}
+
+.hint {
+  font-size: var(--small);
+  color: var(--pencil);
+}
+
+.empty {
+  color: var(--pencil);
+}
+
+/* Buttons and fields */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--petrol);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sheet);
+  text-decoration: none;
+  background: var(--petrol);
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--petrol-dark);
+  background: var(--petrol-dark);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.second {
+  color: var(--petrol);
+  background: var(--sheet);
+}
+
+.second:hover {
+  color: var(--sheet);
+}
+
+.quiet {
+  padding-inline: 0.5rem;
+  border-color: transparent;
+  color: var(--petrol);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+}
+
+.quiet:hover {
+  border-color: transparent;
+  color: var(--petrol-dark);
+  text-decoration-thickness: 2px;
+  background: none;
+}
+
+.danger {
+  border-color: var(--stop);
+  background: var(--stop);
+}
+
+.danger:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+label,
+legend {
+  display: block;
+  margin-block-end: 0.25rem;
+  font-weight: 600;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pencil);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: var(--sheet);
+}
+
+textarea {
+  resize: vertical;
+  field-sizing: content;
+  min-height: 5.5rem;
+}
+
+input[type="checkbox"] {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+input[type="number"] {
+  max-width: 6rem;
+}
+
+form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+form > .actions,
+form > button {
+  justify-self: start;
+  margin-block-start: 1rem;
+}
+
+form > .hint {
+  margin-block-end: 0.75rem;
+}
+
+form > input + label,
+form > textarea + label,
+form > select + label {
+  margin-block-start: 0.75rem;
+}
+
+.field-problem,
+.problem {
+  color: var(--stop);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0.875rem;
+  border-inline-start: 4px solid var(--stop);
+  background: var(--sheet);
+}
+
+details > summary {
+  cursor: pointer;
+}
+
+dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: var(--sheet);
+}
+
+dialog::backdrop {
+  background: rgb(20 48 58 / 60%);
+}
+
+dialog > * + * {
+  margin-block-start: 1rem;
+}
+
+/* The page */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem clamp(1rem, 4vw, 3rem);
+  color: var(--sheet);
+  background: var(--ink);
+}
+
+.masthead a,
+.masthead .quiet {
+  color: inherit;
+}
+
+.masthead :focus-visible {
+  outline-color: var(--tape);
+}
+
+.wordmark {
+  font-size: 1.125rem;
+  font-stretch: 125%;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 4rem;
+}
+
+.page > *,
+.film > *,
+.script > * {
+  min-width: 0;
+}
+
+/* A new film, and those that are there */
+
+@media (width >= 60rem) {
+  .start {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+.start h1 {
+  margin-block-end: 1.25rem;
+}
+
+.start h2 {
+  margin-block: 0.75rem 1rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-block: 0.75rem;
+}
+
+.sources {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+}
+
+.sources-over {
+  border-color: var(--petrol);
+  background: var(--sheet);
+}
+
+.sources .hint {
+  margin-block-start: 0.5rem;
+}
+
+.sources .drop-hint {
+  margin: 0;
+}
+
+@media (hover: none) {
+  .drop-hint {
+    display: none;
+  }
+}
+
+.files {
+  margin-block-start: 0.5rem;
+}
+
+.files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.files-refused li {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-block: 0.375rem;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+}
+
+.choice label {
+  margin: 0;
+}
+
+.choice .hint {
+  grid-column: 2;
+}
+
+.runs {
+  border-block-end: 1px solid var(--line);
+}
+
+.runs li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.875rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.runs a {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.runs time {
+  font-size: var(--small);
+  color: var(--pencil);
+}
+
+.runs + button {
+  margin-block-start: 1rem;
+}
+
+.status {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.status.flag {
+  padding-inline: 0.5rem;
+  font-weight: 600;
+  background: var(--tape);
+}
+
+/* One film */
+
+.run-head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.brief {
+  max-width: 70ch;
+  color: var(--pencil);
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 0.875rem 1.25rem;
+  border-inline-start: 0.625rem solid var(--petrol);
+  background: var(--sheet);
+}
+
+.next.flag {
+  border-color: var(--tape);
+}
+
+.next.done {
+  border-color: var(--done);
+}
+
+.next.stopped {
+  border-color: var(--stop);
+}
+
+.next-headline {
+  font-size: var(--large);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* The cut: the film as a strip on the table */
+
+.cut {
+  position: relative;
+  padding-block: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.cut ol {
+  display: flex;
+  gap: 3px;
+}
+
+.cut li {
+  position: relative; /* the playhead moves within its scene */
+  display: grid;
+  flex: 1 0 4.25rem;
+  gap: 0.125rem;
+}
+
+.clip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  justify-content: stretch;
+  gap: 0.25rem;
+  width: 100%;
+  height: 6rem;
+  padding: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  font-stretch: 78%;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+  text-align: start;
+  background: var(--sheet);
+}
+
+.clip:hover {
+  border-color: var(--petrol);
+  color: var(--ink);
+  background: var(--sheet);
+}
+
+.clip-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.clip-title {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  align-self: end;
+  overflow: hidden;
+  font-size: var(--small);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.clip-planned,
+.clip-pending {
+  border-style: dashed;
+  border-color: var(--pencil);
+  background: none;
+}
+
+.clip-submitted,
+.clip-submitted:hover {
+  background: repeating-linear-gradient(-55deg, var(--sheet) 0 12px, #cfe3e7 12px 24px);
+}
+
+.clip-retry_scheduled,
+.clip-retry_scheduled:hover {
+  background: repeating-linear-gradient(-55deg, var(--sheet) 0 5px, #dbe5e8 5px 7px);
+}
+
+.clip-human_takeover,
+.clip-human_takeover:hover {
+  background: var(--tape);
+}
+
+.clip-succeeded {
+  border-color: var(--ink);
+  color: var(--sheet);
+  background: var(--ink);
+}
+
+.clip-succeeded:hover {
+  color: var(--sheet);
+  background: var(--petrol-dark);
+}
+
+.clip-cancelled {
+  border-color: var(--line);
+  color: var(--pencil);
+  background: none;
+}
+
+.tick {
+  padding-inline-start: 0.25rem;
+  border-inline-start: 2px solid var(--ink);
+  font-size: 0.8125rem;
+  color: var(--pencil);
+}
+
+.playhead {
+  position: absolute;
+  inset-block: 0 0;
+  width: 3px;
+  background: var(--stop);
+  pointer-events: none;
+}
+
+.mark {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clip-submitted {
+    background-size: 200% 100%;
+    animation: run-through 12s linear infinite;
+  }
+}
+
+@keyframes run-through {
+  to {
+    background-position-x: -29.3px;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-block-end: 2px solid var(--line);
+}
+
+.tabs a {
+  margin-block-end: -2px;
+  padding: 0.5rem 0.125rem;
+  border-block-end: 4px solid transparent;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a[aria-current="page"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* The script */
+
+@media (width >= 60rem) {
+  .script {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .decision {
+    position: sticky;
+    inset-block-start: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.script-sheet {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+.versions label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.versions select {
+  width: auto;
+}
+
+.logline {
+  font-size: var(--large);
+  line-height: 1.4;
+}
+
+.characters {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.characters dt,
+.characters dd {
+  display: inline;
+}
+
+.characters dt {
+  font-weight: 650;
+}
+
+.characters dd::before {
+  content: ": ";
+}
+
+.sheets {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheet {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--sheet);
+  scroll-margin-block-start: 1rem;
+}
+
+.sheet > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 2.75rem;
+}
+
+.sheet > header > button {
+  grid-area: 1 / 3;
+}
+
+.scene-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  grid-column: 2 / -1;
+  color: var(--pencil);
+}
+
+.slate {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  font-weight: 700;
+  font-stretch: 78%;
+  color: var(--sheet);
+  background: var(--ink);
+}
+
+.note {
+  padding-inline: 0.5rem;
+  border: 1px solid var(--ink);
+  font-size: var(--small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sheet-removed {
+  background: none;
+  border: 2px dashed var(--line);
+}
+
+.sheet dl {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+
+.sheet dt {
+  color: var(--pencil);
+}
+
+.narration {
+  font-size: 1.125rem;
+}
+
+ins,
+del {
+  padding-inline: 0.0625rem;
+  box-decoration-break: clone;
+}
+
+ins {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  background: #d5ecdd;
+}
+
+del {
+  color: var(--stop);
+  background: #fbe4e2;
+}
+
+.evidence {
+  display: grid;
+  gap: 0.375rem;
+  font-size: var(--small);
+}
+
+.evidence summary {
+  overflow-wrap: anywhere;
+  color: var(--petrol);
+}
+
+.evidence blockquote {
+  margin-block-start: 0.375rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 3px solid var(--line);
+  white-space: pre-line;
+}
+
+.decision {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 2px solid var(--ink);
+}
+
+@media (width >= 60rem) {
+  .decision {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border: 0;
+  }
+}
+
+@media (width >= 60rem) {
+  .to-decision {
+    display: none;
+  }
+}
+
+.decision > button,
+.decision > form > button,
+.decision > .actions > button {
+  width: 100%;
+}
+
+.cost strong {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.policy ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+.policy li {
+  color: var(--stop);
+}
+
+.conversation ol {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.conversation li {
+  max-width: 90%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 2px 12px 12px;
+  background: var(--sheet);
+}
+
+.conversation .by-person {
+  justify-self: end;
+  border-radius: 12px 2px 12px 12px;
+  background: #cfe3e7;
+}
+
+/* Rendering, the film and what happened */
+
+.film {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.player {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.player video {
+  width: 100%;
+  max-height: 75vh;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+
+.scene-rows {
+  margin-block-start: 0.75rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.scene-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  padding-block: 0.625rem;
+  border-block-start: 1px solid var(--line);
+}
+
+@media (width >= 45rem) {
+  .scene-row {
+    grid-template-columns: minmax(0, 1fr) 13rem 13rem;
+  }
+}
+
+.scene-row h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scene-note,
+.takeover {
+  grid-column: 1 / -1;
+}
+
+.takeover {
+  max-width: 44rem;
+  margin-block: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-inline-start: 0.625rem solid var(--tape);
+  background: var(--sheet);
+}
+
+.takeover > p {
+  margin-block-end: 0.5rem;
+}
+
+.history {
+  max-height: 28rem;
+  margin-block-start: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  overflow-y: auto;
+  background: var(--sheet);
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.history li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+.history time {
+  color: var(--pencil);
+}
+
+.history summary {
+  font-size: var(--small);
+  color: var(--petrol);
+}
+
+.facts {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.375rem;
+  font-size: var(--small);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.facts dt {
+  color: var(--pencil);
+  overflow-wrap: anywhere;
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.trace > summary h2 {
+  display: inline;
+}
+
+.steps {
+  margin-block-start: 0.5rem;
+}
+
+.steps .steps {
+  margin: 0 0 0 1.25rem;
+}
+
+.steps summary {
+  list-style: none;
+}
+
+.steps summary::-webkit-details-marker {
+  display: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0 1rem;
+  padding-block: 0.25rem;
+}
+
+.steps summary .step > :first-child {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+.steps summary:hover {
+  background: var(--sheet);
+}
+
+.step-time {
+  text-align: end;
+}
+
+.step-failed {
+  font-weight: 600;
+  color: var(--stop);
+}
+
+.step-bar {
+  width: max(2px, calc(var(--share) * 100%));
+  height: 0.5rem;
+  background: var(--petrol);
+}
+
+@media (width < 30rem) {
+  .history li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

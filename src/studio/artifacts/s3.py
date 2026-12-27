@@ -89,9 +89,11 @@ class S3ArtifactStore:
             if errors := answer.get("Errors"):  # S3 answers 200 even when it kept some of them
                 raise ArtifactStoreUnavailable(f"can't delete {errors[0]['Key']!r}: {errors[0]['Code']}")
 
-    def presign_get(self, key: str, expires_seconds: int) -> str:
+    def presign_get(self, key: str, expires_seconds: int, *, save_as: str | None = None) -> str:
         with self._asking("sign a link to", key):
             where = {"Bucket": self._bucket, "Key": key}
+            if save_as:
+                where["ResponseContentDisposition"] = f'attachment; filename="{save_as}"'
             return self._presign_client.generate_presigned_url("get_object", Params=where, ExpiresIn=expires_seconds)
 
     def check(self) -> None:

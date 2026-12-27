@@ -50,8 +50,11 @@ class ResumeScene(DomainModel):
 
 
 class FilmLinks(DomainModel):
+    """They work without a token, until `expires_at`."""
+
     video_url: Text
-    """It works without a token, until `expires_at`."""
+    download_url: Text
+    """The same film, which the browser saves instead of playing it."""
     expires_at: UtcTime
 
 

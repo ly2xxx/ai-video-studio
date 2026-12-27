@@ -67,6 +67,8 @@ def test_a_link_names_the_file_and_ends(artifacts: ArtifactStore) -> None:
     assert link.startswith("https://")
     assert "runs/1/film/1.mp4?" in link
     assert "xpires=60" in link
+    assert "sam.mp4" not in link
+    assert "sam.mp4" in artifacts.presign_get("runs/1/film/1.mp4", 60, save_as="sam.mp4")
 
 
 def test_a_store_that_answers_passes_its_check(artifacts: ArtifactStore) -> None:
