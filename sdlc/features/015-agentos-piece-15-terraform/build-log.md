@@ -17,3 +17,19 @@ Deviations, where the design says it otherwise:
 - The guard asks for one name, not for a count, and says how to delete the films on purpose. Unfinished uploads are no films, so it doesn't ask for them. Its variables are `BUCKET`, `REGION` and `FORCE`. It goes before the bucket's settings: with the plan's order, a refused destroy would leave a bucket without its protection.
 - The lock file holds real checksums for Linux and macOS, made by `terraform providers lock`. The plan has an empty list, with which nothing would be checked.
 - No test compares the files with words of the plan. The promises are checked by `terraform test` in phase 2, on what Terraform would make.
+
+## Phase 2: EKS, IAM, outputs and CI
+
+Status: done
+
+Files: the seven targets of the plan.
+
+Built: the cluster, its nodes and add-ons, four roles, the outputs, and eight tests that apply all of it to a mocked AWS. `terraform test`: 8 passed, 0 failed. Nothing was applied to a real account.
+
+Verify: `python -m pytest tests/infra/test_terraform.py tests/test_ci.py -v` → 7 passed in 0.03s
+
+Deviations:
+- The nodes wait for `vpc-cni` and the volumes' driver waits for its rights, so that a destroy happens in the right order.
+- The nodes may pull images, not read the registries (`AmazonEC2ContainerRegistryPullOnly`).
+- CI has Terraform 1.17.3. Actions are pinned to a commit, as in the other jobs.
+- Names of resources and tests are others than in the plan. Every output of the design is there.
