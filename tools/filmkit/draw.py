@@ -418,7 +418,7 @@ def broom(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
     return group("prop:broom", x, y, [stick, hair], scale, turn)
 
 
-def camera(x: float, y: float, scale: float = 1) -> str:
+def camera(x: float, y: float, scale: float = 1, body: str = "#3c3550") -> str:
     """A film camera on three legs that looks to the right. It stands on `y`."""
     return group(
         "prop:camera",
@@ -430,7 +430,7 @@ def camera(x: float, y: float, scale: float = 1) -> str:
             circle(24, -196, 25, "#8397a6", 5),
             circle(-24, -196, 7, "#f2ead6", 3),
             circle(24, -196, 7, "#f2ead6", 3),
-            rect(-50, -174, 100, 58, "#3c3550", 5, 6),
+            rect(-50, -174, 100, 58, body, 5, 6),
             path("M50 -160 L82 -172 L82 -118 L50 -130 Z", "#69708c", 5),
             circle(-28, -146, 7, "#c23b30", 3),
         ],
@@ -500,6 +500,32 @@ def strip(
         else:
             parts.append(path(f"M{x0 + 8} 24 L{x0 + 34} -6 L{x0 + 52} 14 L{x0 + 66} 0 L{x0 + 84} 24", width=4))
     return group(f"prop:{label}", x, y, parts, scale, turn)
+
+
+def thread(x: float, y: float, pins: Sequence[tuple[float, float]], scale: float = 1, label: str = "thread") -> str:
+    """The yellow thread of one film: it goes from pin to pin, and at each pin hangs a tag."""
+    line = "M" + " L".join(f"{across} {down}" for across, down in pins)
+    parts = [path(line, width=9), path(line, width=4, stroke="#e0a526")]
+    for across, down in pins:
+        tag = f"M{across} {down} l-15 16 l0 34 l30 0 l0 -34 Z"
+        lines = f"M{across - 8} {down + 28} l16 0 M{across - 8} {down + 38} l10 0"
+        parts += [
+            path(tag, "#fdf8ea", 4),
+            path(lines, width=3, stroke="#8a8577"),
+            circle(across, down, 6, "#c23b30", 3),
+        ]
+    return group(f"prop:{label}", x, y, parts, scale)
+
+
+def threads(x: float, y: float, rows: Sequence[tuple[float, float, str]], scale: float = 1) -> str:
+    """The thread cut at its pins, one piece under the other: where each step began, and how long it took."""
+    high = 34 * len(rows) + 22
+    parts = [rect(-170, -high / 2, 340, high, "#fdf8ea", 5, 6)]
+    for number, (begin, long, colour) in enumerate(rows):
+        down = -high / 2 + 28 + 34 * number
+        parts.append(path(f"M{begin - 150} {down} l{long} 0", width=15))
+        parts.append(path(f"M{begin - 150} {down} l{long} 0", width=8, stroke=colour))
+    return group("prop:threads", x, y, parts, scale)
 
 
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
