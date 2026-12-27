@@ -58,3 +58,6 @@ Deviations:
 ## Review fixes
 
 The code was reviewed before this build, with `code-review`, and all faults that it found are fixed here. The worst: films wouldn't have played in `us-east-1`; new code that was in no commit could get into an image that is named after one; new pods could meet LangGraph's old tables; and an upgrade with two workers on one small node would never have ended.
+
+After the pipeline's review: with four copies of the API or more, Kubernetes would have taken an old one away before its replacement was ready; the chart now forbids it. `push` names the files that are in no commit.
+The review measures the build against the plan. Where it misses a migration by every pod, a password for Redis, `eks-*` targets or `--kubeconfig` in each command, the build follows the design.

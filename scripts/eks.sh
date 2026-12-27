@@ -20,8 +20,11 @@ connect() {
 }
 
 push() {
-  [ -n "${TAG:-}" ] || [ -z "$(git status --porcelain)" ] ||
-    { echo "commit your changes first, new files too: the images are named after the commit" >&2; exit 1; }
+  # With a TAG of your own, it's your word that counts, and git may not even be there.
+  changes=""
+  [ -n "${TAG:-}" ] || changes=$(git status --porcelain)
+  [ -z "$changes" ] ||
+    { printf '%s\n' "commit these first, for the images are named after the commit:" "$changes" >&2; exit 1; }
   registries=$(terraform -chdir=infra/terraform output -json ecr_repository_urls)
   login=$(output ecr_login_command)
   sh -c "$login"

@@ -82,6 +82,11 @@ def test_a_new_worker_waits_until_an_old_one_has_made_room(render: Render) -> No
     assert worker["spec"]["strategy"]["rollingUpdate"] == {"maxSurge": 0, "maxUnavailable": 1}
 
 
+def test_an_old_api_stays_until_a_new_one_is_ready(render: Render) -> None:
+    api = render(api__replicas=4)["Deployment", "studio-api"]
+    assert api["spec"]["strategy"]["rollingUpdate"] == {"maxSurge": 1, "maxUnavailable": 0}
+
+
 def test_the_api_and_the_worker_share_the_account_that_reaches_the_bucket(render: Render) -> None:
     objects = render(serviceAccount__name="films")
     assert ("ServiceAccount", "films") in objects

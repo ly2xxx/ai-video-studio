@@ -6,6 +6,9 @@ metadata:
   labels: {{- include "studio.labels" $part | nindent 4 }}
 spec:
   replicas: {{ .Values.api.replicas }}
+  # A new one is ready before an old one goes. Left to itself, Kubernetes would take away a quarter first.
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
   selector:
     matchLabels: {{- include "studio.selector" $part | nindent 6 }}
   template:

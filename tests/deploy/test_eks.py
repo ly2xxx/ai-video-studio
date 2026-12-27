@@ -46,6 +46,7 @@ class Eks:
         outside = {"PATH": f"{self.folder}:{os.environ['PATH']}", "TAG": tag}
         done = subprocess.run([str(SCRIPT), command], env=outside, capture_output=True, check=False)  # noqa: S603  # our own script
         said = self.diary.read_text(encoding="utf-8").splitlines()
+        self.told = done.stderr.decode()
         return done.returncode, [line for line in said if not line.startswith("terraform")]
 
 
@@ -77,6 +78,7 @@ def test_push_refuses_code_that_is_in_no_commit(eks: Eks) -> None:
     eks.stand_in("git", '[ "$1" = rev-parse ] && echo 0123456789ab || echo "?? src/studio/new.py"')
     code, said = eks.run("push", tag="")
     assert code == 1
+    assert "src/studio/new.py" in eks.told
     assert not [line for line in said if line.startswith("docker")]
 
 
