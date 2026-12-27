@@ -45,6 +45,24 @@ def test_the_token_opens_the_door(open_studio: OpenStudio) -> None:
     assert desk.client.get("/healthz").json() == {"status": "ok"}
 
 
+@pytest.mark.parametrize("sender", ["cross-site", "same-site"])
+def test_another_website_can_not_use_the_studio(desk: Desk, sender: str) -> None:
+    """A browser sends a form with files anywhere, without asking first."""
+    answer = desk.start(auto_approve_script=True, headers={"Sec-Fetch-Site": sender})
+    assert refusal(answer) == (403, "other_website", None)
+    assert desk.client.get("/api/runs").json()["runs"] == []
+
+
+def test_another_website_does_not_learn_whether_there_is_a_token(open_studio: OpenStudio) -> None:
+    client = open_studio(api_token=TOKEN).client
+    assert refusal(client.get("/api/runs", headers={"Sec-Fetch-Site": "cross-site"})) == (403, "other_website", None)
+
+
+@pytest.mark.parametrize("sender", ["same-origin", "none"])
+def test_the_studios_own_page_can(desk: Desk, sender: str) -> None:
+    assert desk.client.get("/api/runs", headers={"Sec-Fetch-Site": sender}).status_code == 200
+
+
 def test_a_studio_that_can_not_work_says_so(desk: Desk) -> None:
     assert desk.client.get("/readyz").json() == {"status": "ok"}
     desk.container.checks["database"] = _fail  # type: ignore[index]

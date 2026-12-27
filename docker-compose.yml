@@ -1,0 +1,186 @@
+# The whole studio on one computer, with the same parts as on EKS:
+#
+#   docker compose up --build --wait     then open http://localhost:8080
+#   docker compose down                  stops it; with --volumes it also forgets every film
+#
+# It needs no key: until you choose another model, scripts and clips come from offline stand-ins.
+# .env.example explains the settings. The passwords here protect nothing: only this computer reaches
+# the ports, and nobody should put this file on a server.
+
+name: ai-video-studio
+
+# Nobody needs more than a plain user has.
+x-plain: &plain
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-studio: &studio
+  <<: *plain
+  build: &build
+    context: .
+    dockerfile: docker/studio.Dockerfile
+    target: api
+  image: ai-video-studio/api:local
+  environment: &environment
+    STUDIO_DATABASE_URL: postgresql+psycopg://studio:studio@postgres:5432/studio
+    STUDIO_REDIS_URL: redis://redis:6379/0
+    STUDIO_S3_BUCKET: studio
+    STUDIO_S3_REGION: garage
+    STUDIO_S3_ENDPOINT_URL: http://storage:3900
+    STUDIO_S3_PUBLIC_ENDPOINT_URL: http://localhost:${STORAGE_PORT:-3900}
+    STUDIO_EMBEDDING_PROFILE: ${STUDIO_EMBEDDING_PROFILE:-mock}
+    STUDIO_OTLP_ENDPOINT: ${STUDIO_OTLP_ENDPOINT:-}
+    AWS_ACCESS_KEY_ID: &storage-key GK000000000000000000000000
+    AWS_SECRET_ACCESS_KEY: &storage-secret "0000000000000000000000000000000000000000000000000000000000000000"
+    # Without a value, these are there only when .env has them.
+    STUDIO_API_TOKEN:
+    OPENAI_API_KEY:
+    LITELLM_API_KEY:
+  read_only: true
+  tmpfs: /tmp
+
+services:
+  postgres:
+    <<: *plain
+    image: pgvector/pgvector:pg16
+    user: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      # By its address: while the image prepares a new database, Postgres answers only on its socket.
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "studio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    <<: *plain
+    image: redis:7-alpine
+    user: redis
+    restart: unless-stopped
+    # What waits in the queue is still there after a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Speaks S3, as AWS does. It makes its key and the bucket when it starts for the first time.
+  storage:
+    <<: *plain
+    image: dxflrs/garage:v2.6.0
+    restart: unless-stopped
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_DEFAULT_ACCESS_KEY: *storage-key
+      GARAGE_DEFAULT_SECRET_KEY: *storage-secret
+      GARAGE_DEFAULT_BUCKET: studio
+      GARAGE_RPC_SECRET: *storage-secret
+    ports: ["127.0.0.1:${STORAGE_PORT:-3900}:3900"]
+    volumes:
+      - ./deploy/garage/garage.toml:/etc/garage.toml:ro
+      - storage:/var/lib/garage
+    healthcheck:
+      test: ["CMD", "/garage", "bucket", "info", "studio"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *studio
+    command: ["python", "-m", "studio.migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *studio
+    depends_on: &ready
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *studio
+    build:
+      <<: *build
+      target: worker
+    image: ai-video-studio/worker:local
+    depends_on: *ready
+    restart: unless-stopped
+    # Clips and films are put together on disk, not in memory. On EKS this is an emptyDir.
+    tmpfs: []
+    volumes: ["/tmp"]
+    # Longer than STUDIO_WORKER_GRACE_SECONDS, in which it finishes what it does.
+    stop_grace_period: 90s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8081/readyz', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    <<: *plain
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    image: ai-video-studio/frontend:local
+    environment:
+      STUDIO_HOSTS: localhost 127.0.0.1
+      STUDIO_STORAGE_ORIGIN: http://localhost:${STORAGE_PORT:-3900}
+    ports: ["127.0.0.1:${STUDIO_PORT:-8080}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # docker compose --profile litellm up: one door to many providers. Choose "LiteLLM proxy" in the
+  # studio, and put its key and your providers' into .env.
+  litellm:
+    <<: *plain
+    profiles: [litellm]
+    image: litellm/litellm:v1.115.1
+    restart: unless-stopped
+    command: ["--config", "/etc/litellm.yaml", "--port", "4000"]
+    environment:
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes: ["./deploy/litellm/config.yaml:/etc/litellm.yaml:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 90s
+      retries: 20
+
+  # docker compose --profile observability up: Jaeger, an OpenTelemetry collector with a viewer at
+  # http://localhost:16686. The studio sends it traces when .env has
+  # STUDIO_OTLP_ENDPOINT=http://traces:4318/v1/traces
+  traces:
+    <<: *plain
+    profiles: [observability]
+    image: jaegertracing/jaeger:2.23.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:${TRACES_PORT:-16686}:16686"]
+
+volumes:
+  postgres:
+  redis:
+  storage:
