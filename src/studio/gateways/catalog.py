@@ -60,13 +60,14 @@ class OpenAIEmbedding(OpenAIProfile):
 EmbeddingProfile = Annotated[MockEmbedding | OpenAIEmbedding, Field(discriminator="kind")]
 
 
-class MockVideo(DomainModel):
-    kind: Literal["mock"]
+class AnyVideo(DomainModel):
+    kind: str
     id: ProfileId
     label: Text
     model: Text
     resolution: Annotated[str, Field(pattern=r"^[1-9][0-9]*x[1-9][0-9]*$")]
     cost_per_second_usd: UsdAmount
+    clip_seconds: tuple[Annotated[int, Field(ge=1)], ...] = ()
 
     def config(self) -> VideoModelConfig:
         """What a run remembers of it, so that a later change of the catalog changes no run."""
@@ -76,10 +77,31 @@ class MockVideo(DomainModel):
             model=self.model,
             resolution=self.resolution,
             cost_per_second_usd=self.cost_per_second_usd,
+            clip_seconds=self.clip_seconds,
         )
 
 
-VideoProfile = MockVideo
+class MockVideo(AnyVideo):
+    kind: Literal["mock"]
+
+
+class HttpVideo(AnyVideo):
+    base_url: HttpUrl
+    api_key_env: Text
+
+
+class LiteLLMVideo(HttpVideo):
+    kind: Literal["litellm"]
+
+
+class DirectVideo(HttpVideo):
+    """A vendor's own address. `dialect` says how this vendor wants to be asked."""
+
+    kind: Literal["direct"]
+    dialect: Literal["generic"]
+
+
+VideoProfile = Annotated[MockVideo | LiteLLMVideo | DirectVideo, Field(discriminator="kind")]
 
 
 class ModelChoice(DomainModel):

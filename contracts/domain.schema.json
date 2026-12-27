@@ -665,6 +665,25 @@
       "title": "RenderErrorKind",
       "type": "string"
     },
+    "RenderFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/RenderErrorKind"
+        },
+        "message": {
+          "pattern": "\\S",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "message"
+      ],
+      "title": "RenderFailure",
+      "type": "object"
+    },
     "RenderJob": {
       "additionalProperties": false,
       "properties": {
@@ -678,6 +697,17 @@
           "format": "date-time",
           "title": "Created At",
           "type": "string"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RenderFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "id": {
           "pattern": "\\S",
@@ -759,6 +789,7 @@
         "attempt",
         "provider_job_id",
         "retry",
+        "failure",
         "revision",
         "created_at",
         "updated_at"
@@ -1000,6 +1031,15 @@
       "additionalProperties": false,
       "description": "The video model a run renders with. It is part of every scene's idempotency key.",
       "properties": {
+        "clip_seconds": {
+          "default": [],
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Clip Seconds",
+          "type": "array"
+        },
         "cost_per_second_usd": {
           "title": "Cost Per Second Usd",
           "type": "string"
@@ -1030,7 +1070,8 @@
         "provider",
         "model",
         "resolution",
-        "cost_per_second_usd"
+        "cost_per_second_usd",
+        "clip_seconds"
       ],
       "title": "VideoModelConfig",
       "type": "object"

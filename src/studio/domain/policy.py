@@ -1,9 +1,9 @@
 """What policy is asked, what it answers, and what a person decided."""
 
 from decimal import Decimal
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime
 from studio.domain.enums import ApprovalDecision
@@ -18,6 +18,13 @@ class VideoModelConfig(DomainModel):
     model: Text
     resolution: Text
     cost_per_second_usd: UsdAmount
+    clip_seconds: tuple[Annotated[int, Field(ge=1)], ...] = ()
+    """The only lengths this model makes. Empty when it makes any."""
+
+    def paid_seconds(self, wanted: int) -> int:
+        """The shortest clip that is long enough, or else the longest there is. That one is made, and paid."""
+        long_enough = [seconds for seconds in self.clip_seconds if seconds >= wanted]
+        return min(long_enough, default=max(self.clip_seconds, default=wanted))
 
 
 class PolicyInput(DomainModel):
@@ -28,7 +35,7 @@ class PolicyInput(DomainModel):
 
     @property
     def estimated_render_cost_usd(self) -> Decimal:
-        seconds = sum(scene.duration_seconds for scene in self.script.scenes)
+        seconds = sum(self.video_model.paid_seconds(scene.duration_seconds) for scene in self.script.scenes)
         return seconds * self.video_model.cost_per_second_usd
 
 

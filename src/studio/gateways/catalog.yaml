@@ -54,3 +54,15 @@ video:
     model: mock-video
     resolution: 1280x720
     cost_per_second_usd: 0.05
+
+  # `model` is a name from the proxy's own list. `clip_seconds` are the only lengths that the model behind it makes:
+  # a scene gets the next longer one, and that is what it costs.
+  - id: litellm
+    kind: litellm
+    label: LiteLLM proxy
+    base_url: http://litellm:4000/v1
+    model: studio-video
+    api_key_env: LITELLM_API_KEY
+    resolution: 1280x720
+    cost_per_second_usd: 0.40
+    clip_seconds: [4, 6, 8]
