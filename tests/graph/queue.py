@@ -6,10 +6,14 @@ class Queue:
 
     def __init__(self) -> None:
         self.runs: list[str] = []
+        self.follow_ups: list[str] = []
+        """The runs that are to be looked at once more when somebody works on them already."""
         self.renders: list[str] = []
 
-    def advance_run(self, run_id: str, *, follow_up: bool = True) -> None:  # noqa: ARG002
+    def advance_run(self, run_id: str, *, follow_up: bool = True) -> None:
         self.runs.append(run_id)
+        if follow_up:
+            self.follow_ups.append(run_id)
 
     def render_scene(self, job_id: str, attempt: int = 1, delay_seconds: float = 0) -> None:  # noqa: ARG002
         self.renders.append(job_id)

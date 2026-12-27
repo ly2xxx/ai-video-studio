@@ -18,7 +18,7 @@ def by_worker(event: str) -> Step:
     return Step(actor="worker", node="render_scene", event=event)
 
 
-def settle(store: RunStore, dispatcher: RenderDispatcher, run_id: str) -> None:
+def settle(store: RunStore, dispatcher: RenderDispatcher, run_id: str, *, follow_up: bool = True) -> None:
     """See what the scenes add up to. The run needs a person as soon as one scene does; the others still finish."""
     if store.get_run(run_id).status is not RunStatus.RENDERING:
         return
@@ -35,7 +35,7 @@ def settle(store: RunStore, dispatcher: RenderDispatcher, run_id: str) -> None:
                 stop_reason=why,
             )
     elif all(job.status is JobStatus.SUCCEEDED for job in newest.values()):
-        dispatcher.advance_run(run_id)
+        dispatcher.advance_run(run_id, follow_up=follow_up)
 
 
 def recover_stalled_work(store: RunStore, dispatcher: RenderDispatcher, clock: Callable[[], datetime] = utc_now) -> int:
@@ -53,5 +53,5 @@ def recover_stalled_work(store: RunStore, dispatcher: RenderDispatcher, clock: C
         dispatcher.render_scene(job.id, job.attempt)
         found += 1
     for run in store.list_runs_in({RunStatus.RENDERING}):
-        settle(store, dispatcher, run.id)
+        settle(store, dispatcher, run.id, follow_up=False)
     return found

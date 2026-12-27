@@ -64,4 +64,6 @@ The code review ran on a build of this piece before the pipeline did. It found t
 - Signed links to clips were written to the log.
 - A clip that can never be stored was fetched every 30 seconds for ever.
 
+The pipeline's own review led to one more: the recovery queued a run a second time while its last step was under way, and so took up another place of the worker's.
+
 One is left as it is: a provider that replays its answer for a key would give the same failed job on every try. The epic asks for one key on every try, the tries end after five, and then a person chooses another prompt or model, which makes a new key.

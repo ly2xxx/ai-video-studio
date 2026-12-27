@@ -36,6 +36,7 @@ def test_the_recovery_finishes_what_a_dead_worker_left_half_done(site: Site) -> 
     site.store.update_job(evolve(site.job(), status=JobStatus.SUCCEEDED), STEP)
     recover_stalled_work(site.store, site.queue, site.clock)
     assert site.queue.runs == [run.id]
+    assert site.queue.follow_ups == []  # it looks every minute, and a film may take longer than that
     failure = RenderFailure(kind=KIND.CONFLICT, message="no")
     site.store.update_job(evolve(site.job(), status=JobStatus.HUMAN_TAKEOVER, failure=failure), STEP)
     recover_stalled_work(site.store, site.queue, site.clock)
@@ -47,5 +48,5 @@ def test_the_recovery_leaves_a_run_that_waits_for_a_person(site: Site) -> None:
     waiting = site.store.create_run(make_run(id="waiting", status=RunStatus.AWAITING_APPROVAL, script_version=1), STEP)
     new = site.store.create_run(make_run(id="new"), STEP)
     recover_stalled_work(site.store, site.queue, site.clock)
-    assert site.queue.runs == [new.id]
+    assert (site.queue.runs, site.queue.follow_ups) == ([new.id], [])
     assert site.store.get_run(waiting.id).status is RunStatus.AWAITING_APPROVAL
