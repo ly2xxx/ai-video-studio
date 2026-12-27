@@ -20,3 +20,8 @@ def test_it_is_not_ready_while_the_storage_is_out(open_studio: OpenStudio, monke
     answer = open_studio().client.get("/readyz")
     assert refusal(answer) == (503, "not_ready", None)
     assert answer.json()["message"] == "the artifact store doesn't answer"
+
+
+def test_it_does_not_ask_redis(desk: Desk) -> None:
+    """Without the queue an order is still taken, and the worker finds it in the database later."""
+    assert set(desk.container.checks) == {"database", "artifact store"}

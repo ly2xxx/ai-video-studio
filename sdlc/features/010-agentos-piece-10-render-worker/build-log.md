@@ -31,3 +31,37 @@
 - One HTTP client and one event loop serve the whole process, where the plan makes a client for each scene and never closes it.
 - Failed work is tried again after pauses of its own, not at once: a database that starts again needs a moment.
 - The tests' names differ from the plan's; each behaviour has one.
+
+## Phase 3: Arq queue, worker, health, and CI
+
+**Status:** done
+
+**Files:** `.github/workflows/ci.yml`, `src/studio/api/__main__.py`, `src/studio/worker/{__main__,arq_dispatcher,health,process}.py`, `tests/worker/{test_health,test_process}.py`, `tests/test_ci.py`, `tests/api/test_storage_ready.py`
+
+**Built:** with `STUDIO_REDIS_URL` the API only queues, and `python -m studio.worker` does ten things at once. Every minute it looks in the database for what the queue has lost. After SIGTERM it takes nothing new, finishes what it can in its grace time and leaves the rest to the next worker. `/healthz` and `/readyz` answer from a thread of their own, so they tell when the event loop hangs.
+
+**Verify:** `python -m pytest tests/worker/test_health.py tests/worker/test_process.py tests/test_ci.py tests/api/test_storage_ready.py -v`: 17 passed (with a Postgres and a Redis; without them the tests of the process are skipped)
+
+**Deviations:**
+- The health server listens on all of the pod's addresses, where the plan says `127.0.0.1`: Kubernetes asks from outside the pod.
+- Its answers are `{"status": …}`, as the API's own `/healthz` has them, and name the first thing that doesn't answer.
+- The recovery is Arq's own job of every minute, not a thread: so two workers don't do it at once.
+- `compensate` has a name in the queue and nobody who does it yet. Piece 11 brings the tasks and the work.
+- The work is called `advance_run` and `render_scene` in the queue, like the dispatcher's methods.
+- `open_queue` is a context manager, so nobody can forget to close it. The API tries Redis once, the worker four times.
+- The tests of the process need Postgres and carry both marks, so CI's `-m postgres` step runs them.
+- `src/studio/api/app.py` needed no change: a test now says that its readiness doesn't ask Redis.
+
+## Review fixes
+
+The code review ran on a build of this piece before the pipeline did. It found ten faults. Nine are mended in what the phases brought:
+
+- A scene could be paid twice when Postgres failed right after the provider took the job.
+- A film could be made with another model than the approved one.
+- A short Redis outage ended the worker, and a stopped worker could outlive its grace time by minutes.
+- The recovery doubled scripts that were being written, and took up the worker's places with them.
+- Without Redis one scene held up all other work, stopping could hang, and films stayed in `rendering` after a restart.
+- Signed links to clips were written to the log.
+- A clip that can never be stored was fetched every 30 seconds for ever.
+
+One is left as it is: a provider that replays its answer for a key would give the same failed job on every try. The epic asks for one key on every try, the tries end after five, and then a person chooses another prompt or model, which makes a new key.
