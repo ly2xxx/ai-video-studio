@@ -64,7 +64,8 @@ Each piece builds on the ones before it. Look at the picture book, read the code
 | 11 | FFmpeg, and failure as a state with a next step | [Scene Two Says No](films/011-scene-two-says-no/book/scene-two-says-no.pdf) | [`film/`](src/studio/film) |
 | 12 | OpenTelemetry and evals: what it did, and whether it was good | [One Long Yellow Thread](films/012-one-long-yellow-thread/book/one-long-yellow-thread.pdf) | [`telemetry/`](src/studio/telemetry), [`evals/`](src/studio/evals) |
 | 13 | React: three screens on one API | [A Desk for Mara](films/013-a-desk-for-mara/book/a-desk-for-mara.pdf) | [`frontend/`](frontend/src) |
-| 14 | Docker Compose: the whole studio from one command | [The Studio in a Suitcase](films/014-the-studio-in-a-suitcase) | [`docker-compose.yml`](docker-compose.yml), [`tests/e2e/`](tests/e2e) |
+| 14 | Docker Compose: the whole studio from one command | [The Studio in a Suitcase](films/014-the-studio-in-a-suitcase/book/the-studio-in-a-suitcase.pdf) | [`docker-compose.yml`](docker-compose.yml), [`tests/e2e/`](tests/e2e) |
+| 15 | Terraform: a small cluster that can be taken down again | | [`infra/terraform/`](infra/terraform) |
 
 [docs/design.md](docs/design.md) holds the design with its rules and extension points. [The status file](sdlc/epics/001-agentos-film-studio.md)
 tells what each review found, which is a good read by itself.
