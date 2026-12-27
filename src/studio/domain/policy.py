@@ -1,11 +1,11 @@
 """What policy is asked, what it answers, and what a person decided."""
 
 from decimal import Decimal
-from typing import Annotated, Self
+from typing import Self
 
-from pydantic import Field, model_validator
+from pydantic import model_validator
 
-from studio.domain.base import DomainModel, Text, UsdAmount, UtcTime
+from studio.domain.base import DomainModel, ScriptVersion, Text, UsdAmount, UtcTime
 from studio.domain.enums import ApprovalDecision
 from studio.domain.script import FilmScript
 
@@ -54,7 +54,7 @@ class ApprovalGrant(DomainModel):
     """Who decided on one version of a script. A rejection says why."""
 
     run_id: Text
-    script_version: Annotated[int, Field(ge=1)]
+    script_version: ScriptVersion
     decision: ApprovalDecision
     actor: Text
     reason: Text | None = None

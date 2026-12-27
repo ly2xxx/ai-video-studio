@@ -6,7 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
-from studio.domain import ALLOWED_TRANSITIONS, RunStatus
+from studio.domain import ALLOWED_TRANSITIONS, RunStatus, storable
 from studio.gateways.catalog import UnknownProfile
 from studio.gateways.errors import ModelError
 from studio.graph.nodes import AGENT, NoEvidence, StudioNodes, StudioState
@@ -70,9 +70,7 @@ class WorkflowRunner:
     def _fail(self, run_id: str, node: str, error: Exception) -> None:
         usage = error.usage if isinstance(error, ModelError) else None
         step = Step(actor=AGENT, node=node, event="run_failed", usage=usage)
-        # What a model or a file wrote can be in it, and Postgres takes neither NUL nor half of a surrogate pair.
-        reason = str(error).replace("\0", "\N{REPLACEMENT CHARACTER}").encode("utf-8", "replace").decode("utf-8")
-        self._store.transition(run_id, RunStatus.FAILED, step, stop_reason=reason)
+        self._store.transition(run_id, RunStatus.FAILED, step, stop_reason=storable(str(error)))
 
 
 def _what_next(run_id: str, snapshot: StateSnapshot) -> StudioState | Command[None] | None:

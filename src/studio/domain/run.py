@@ -2,11 +2,11 @@
 
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Annotated, Self
+from typing import Self
 
-from pydantic import Field, model_validator
+from pydantic import model_validator
 
-from studio.domain.base import DomainModel, Text, UtcTime, evolve
+from studio.domain.base import DomainModel, ScriptVersion, Text, UtcTime, evolve
 from studio.domain.enums import OutcomePath, RunStatus
 from studio.domain.policy import VideoModelConfig
 
@@ -61,7 +61,7 @@ class FilmRun(DomainModel):
     auto_approve_script: bool = False
     script_model: Text
     video_model: VideoModelConfig
-    script_version: Annotated[int, Field(ge=1)] | None = None
+    script_version: ScriptVersion | None = None
     film_key: Text | None = None
     created_at: UtcTime
     updated_at: UtcTime

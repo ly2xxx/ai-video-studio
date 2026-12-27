@@ -6,7 +6,7 @@ from typing import Annotated, Self
 
 from pydantic import Field, FiniteFloat, StringConstraints, model_validator
 
-from studio.domain.base import DomainModel, Text
+from studio.domain.base import DomainModel, ScriptVersion, Text
 
 SceneId = Annotated[str, StringConstraints(pattern=r"^s[0-9]{2}$")]
 
@@ -38,7 +38,7 @@ class SceneSpec(DomainModel):
 
 
 class FilmScript(DomainModel):
-    version: Annotated[int, Field(ge=1)]
+    version: ScriptVersion
     title: Text
     logline: Text
     characters: tuple[CharacterSpec, ...]
