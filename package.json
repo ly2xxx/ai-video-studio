@@ -1,0 +1,9 @@
+{
+  "name": "ai-video-studio",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "test": "npm test --workspace frontend",
+    "typecheck": "npm run typecheck --workspace frontend"
+  }
+}

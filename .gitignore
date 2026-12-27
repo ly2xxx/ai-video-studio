@@ -1,3 +1,10 @@
+# made by a tool, never written by hand
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 node_modules/
+
 # videos are downloads of a run, never part of the history
 *.mp4
