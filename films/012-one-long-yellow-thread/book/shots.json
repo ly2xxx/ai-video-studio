@@ -1,0 +1,67 @@
+{
+  "film": "012-one-long-yellow-thread",
+  "source": "ollama",
+  "seconds": 81,
+  "shots": [
+    {
+      "panel": "1-p1",
+      "seconds": 7,
+      "move": "zoom-in"
+    },
+    {
+      "panel": "1-p2",
+      "seconds": 8,
+      "move": "pan-right"
+    },
+    {
+      "panel": "1-p3",
+      "seconds": 7,
+      "move": "hold"
+    },
+    {
+      "panel": "2-p1",
+      "seconds": 7,
+      "move": "zoom-out"
+    },
+    {
+      "panel": "2-p2",
+      "seconds": 6,
+      "move": "zoom-in"
+    },
+    {
+      "panel": "2-p3",
+      "seconds": 7,
+      "move": "pan-left"
+    },
+    {
+      "panel": "3-p1",
+      "seconds": 6,
+      "move": "pan-right"
+    },
+    {
+      "panel": "3-p2",
+      "seconds": 7,
+      "move": "zoom-in"
+    },
+    {
+      "panel": "3-p3",
+      "seconds": 6,
+      "move": "pan-left"
+    },
+    {
+      "panel": "4-p1",
+      "seconds": 6,
+      "move": "zoom-in"
+    },
+    {
+      "panel": "4-p2",
+      "seconds": 6,
+      "move": "hold"
+    },
+    {
+      "panel": "4-p3",
+      "seconds": 8,
+      "move": "zoom-out"
+    }
+  ]
+}
