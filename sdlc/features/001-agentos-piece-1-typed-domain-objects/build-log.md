@@ -14,3 +14,14 @@
   - `frontend/tsconfig.json` is stricter than planned (unused names, exact optional properties) and has no `skipLibCheck`.
   - `frontend/tsconfig.json` also includes `package.json`: without any file, which is so until phase 4, `tsc` stops with TS18003 and the Phase check fails. It goes when the first `.ts` files are there.
   - `npm test` has no test to run until phase 4, so the whole suite is run from there on.
+
+## Phase 2: Script and policy
+
+- **Status**: done
+- **Files**: `src/studio/domain/{script,policy,__init__}.py`, `tests/builders.py`, `tests/domain/{test_script,test_policy}.py`
+- **Built**: a script that can't point at characters or evidence it doesn't have; a policy decision that can't contradict its own violations; a rejection that can't go without a reason.
+- **Verify**: `python -m pytest tests/domain/test_script.py tests/domain/test_policy.py tests/domain/test_exports.py -v`: 31 passed. Also ruff and mypy: clean.
+- **Deviations**:
+  - Ids, names, titles, prompts and descriptions are `Text`, as `docs/phase-1.md` has them; the plan took them for plain `str`. `ApprovalGrant.script_version` starts at 1.
+  - The error messages are shorter than planned; they still name the scene and the ids.
+  - `tests/builders.py` has a builder for every nested object too, with a snail film as its example.

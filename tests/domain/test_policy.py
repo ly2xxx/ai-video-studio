@@ -1,0 +1,59 @@
+from decimal import Decimal
+
+import pytest
+from pydantic import ValidationError
+
+from studio.domain import ApprovalDecision, ApprovalGrant, PolicyDecision, PolicyViolation
+from tests.builders import NOW, RUN_ID, make_policy_input, make_scene, make_script, make_video_model
+
+TOO_LONG = PolicyViolation(rule="max_scenes", message="13 scenes; the most is 12")
+
+
+def decide(*violations: PolicyViolation, allow: bool) -> PolicyDecision:
+    return PolicyDecision(
+        allow=allow, violations=violations, policy_version="1", estimated_render_cost_usd=Decimal("0.80")
+    )
+
+
+def grant(decision: ApprovalDecision, reason: str | None) -> ApprovalGrant:
+    return ApprovalGrant(
+        run_id=RUN_ID, script_version=1, decision=decision, actor="mara", reason=reason, decided_at=NOW
+    )
+
+
+def test_a_decision_allows_only_without_violations() -> None:
+    assert decide(allow=True).allow
+    assert not decide(TOO_LONG, allow=False).allow
+
+
+def test_a_decision_that_contradicts_itself_is_refused() -> None:
+    with pytest.raises(ValidationError, match="exactly when"):
+        decide(TOO_LONG, allow=True)
+    with pytest.raises(ValidationError, match="exactly when"):
+        decide(allow=False)
+
+
+def test_a_rejection_says_why() -> None:
+    assert grant(ApprovalDecision.REJECTED, "too sad").reason == "too sad"
+
+
+@pytest.mark.parametrize("reason", [None, "", "  "])
+def test_a_rejection_without_a_reason_is_refused(reason: str | None) -> None:
+    with pytest.raises(ValidationError):
+        grant(ApprovalDecision.REJECTED, reason)
+
+
+@pytest.mark.parametrize("decision", [ApprovalDecision.APPROVED, ApprovalDecision.AUTO_APPROVED])
+def test_an_approval_needs_no_reason(decision: ApprovalDecision) -> None:
+    assert grant(decision, None).reason is None
+
+
+def test_the_estimate_is_every_second_at_the_models_price() -> None:
+    script = make_script(scenes=(make_scene(duration_seconds=8), make_scene(id="s02", duration_seconds=3)))
+    video_model = make_video_model(cost_per_second_usd=Decimal("0.10"))
+    assert make_policy_input(script=script, video_model=video_model).estimated_render_cost_usd == Decimal("1.10")
+
+
+def test_a_price_below_zero_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        make_video_model(cost_per_second_usd=Decimal("-0.01"))
