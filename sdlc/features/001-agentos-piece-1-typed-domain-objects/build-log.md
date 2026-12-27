@@ -49,3 +49,12 @@
   - `tests/test_ci.py` checks rules (actions pinned by commit, read-only, no secrets, every check runs) and not the file's text.
   - The planned tests of a missing and a stale contract would have tested their own helper; the one comparison with the saved file covers both.
   - In CI, the checks are steps of their own, so that a failure shows which one; checkouts don't keep their token.
+
+## After the phases: code review
+
+The whole change was reviewed before the merge. Two findings were fixed, each with a test that failed first:
+
+- `idempotency_key` gave 0.05 and 0.050 two keys, so one scene could be billed twice. The price now has one normal form. The pinned key is unchanged.
+- A run could be stopped or failed without a reason. `FilmRun` now refuses that. `docs/phase-1.md` has both rules.
+
+The security scan took the pinned SHA-256 of made-up test values for an API key; its fingerprint is in `.gitleaksignore`.
