@@ -1,0 +1,78 @@
+"""Builds every part of the studio once, from the settings, and closes what has to be closed."""
+
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+from sqlalchemy import Engine, text
+
+from studio.artifacts import InMemoryArtifactStore
+from studio.gateways.catalog import ModelCatalog, load_catalog
+from studio.gateways.factory import make_embedding, make_scripting_gateway
+from studio.gateways.scripting import ScriptingGateway
+from studio.graph.checkpointer import open_checkpointer
+from studio.graph.nodes import StudioNodes
+from studio.graph.runner import WorkflowRunner, build_graph
+from studio.graph.service import RunService
+from studio.policy import YamlPolicyEngine, load_rules
+from studio.rag.index import EvidenceIndex
+from studio.rag.stores import make_vector_store
+from studio.settings import Settings
+from studio.store import Base, make_engine, make_session_factory
+from studio.store.run_lock import make_run_lock
+from studio.store.run_store import RunStore
+from studio.worker.inline import InlineDispatcher
+
+
+@dataclass(frozen=True)
+class Container:
+    settings: Settings
+    catalog: ModelCatalog
+    store: RunStore
+    service: RunService
+    dispatcher: InlineDispatcher
+    checks: Mapping[str, Callable[[], None]]
+    """What has to answer before the studio can work, by name. A check raises when it doesn't."""
+
+
+@contextmanager
+def open_container(settings: Settings, environ: Mapping[str, str]) -> Iterator[Container]:
+    """`environ` holds the models' keys, under the names that the catalog gives."""
+    catalog = load_catalog(settings.model_catalog)
+    engine = make_engine(settings)
+    try:
+        if engine.dialect.name == "sqlite":
+            Base.metadata.create_all(engine)  # Postgres has migrations
+        with open_checkpointer(settings) as checkpointer:
+            store = RunStore(make_session_factory(engine))
+            artifacts, dispatcher = InMemoryArtifactStore(), InlineDispatcher()
+            embedding = catalog.embedding_profile(settings.embedding_profile)
+
+            def scripting(profile_id: str) -> ScriptingGateway:
+                return make_scripting_gateway(catalog.scripting_profile(profile_id), environ)
+
+            nodes = StudioNodes(
+                store=store,
+                artifacts=artifacts,
+                index=EvidenceIndex(make_vector_store(engine, embedding), make_embedding(embedding, environ)),
+                scripting=scripting,
+                policy=YamlPolicyEngine(load_rules(settings.policy_file)),
+                dispatcher=dispatcher,
+            )
+            runner = WorkflowRunner(store, make_run_lock(engine), build_graph(nodes, checkpointer))
+            dispatcher.connect(runner.advance)
+            yield Container(
+                settings=settings,
+                catalog=catalog,
+                store=store,
+                service=RunService(store, artifacts, dispatcher),
+                dispatcher=dispatcher,
+                checks={"database": lambda: _ask(engine)},
+            )
+    finally:
+        engine.dispose()
+
+
+def _ask(engine: Engine) -> None:
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
