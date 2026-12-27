@@ -418,6 +418,38 @@ def broom(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
     return group("prop:broom", x, y, [stick, hair], scale, turn)
 
 
+def camera(x: float, y: float, scale: float = 1) -> str:
+    """A film camera on three legs that looks to the right. It stands on `y`."""
+    return group(
+        "prop:camera",
+        x,
+        y,
+        [
+            path("M0 -120 L-46 0 M0 -120 L46 0 M0 -120 L4 -4", width=9),
+            circle(-24, -196, 25, "#8397a6", 5),
+            circle(24, -196, 25, "#8397a6", 5),
+            circle(-24, -196, 7, "#f2ead6", 3),
+            circle(24, -196, 7, "#f2ead6", 3),
+            rect(-50, -174, 100, 58, "#3c3550", 5, 6),
+            path("M50 -160 L82 -172 L82 -118 L50 -130 Z", "#69708c", 5),
+            circle(-28, -146, 7, "#c23b30", 3),
+        ],
+        scale,
+    )
+
+
+def token(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    """The round number that a film house gives for a job."""
+    return group(
+        "prop:token",
+        x,
+        y,
+        [circle(0, 0, 24, "#e0a526", 5), path("M-8 -11 L-11 11 M8 -11 L5 11 M-14 -4 L13 -4 M-15 5 L12 5", width=3)],
+        scale,
+        turn,
+    )
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 

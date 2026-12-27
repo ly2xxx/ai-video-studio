@@ -1,3 +1,4 @@
 # Not secrets. One line for each, with the reason.
 # The pinned SHA-256 of made-up test values, which shows that a render's idempotency key never changes.
 b9203ee085306e8f7270a4679e65e7e0ff97593b:tests/domain/test_render.py:generic-api-key:22
+233f9eefe26e9179ae7bca3667c85d89ba20a8fa:tests/domain/test_render.py:generic-api-key:27

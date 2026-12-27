@@ -61,6 +61,8 @@ PROPS = {
     "pass": ("The pass", "a paper pass with a blue edge and a small clock"),
     "basket": ("The basket", "a red basket by the door, full of film cuttings"),
     "broom": ("The broom", "a yellow broom that sweeps whatever it finds"),
+    "camera": ("The camera", "a big dark film camera with two reels on top, on three legs"),
+    "token": ("The number", "a round yellow token with a number on it"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -115,6 +117,8 @@ def cards(root: Path) -> None:
         "pass": draw.visitor_pass(200, 250, 2.4),
         "basket": draw.basket(200, 380, 2.6),
         "broom": draw.broom(200, 440, 1.5),
+        "camera": draw.camera(185, 440, 1.7),
+        "token": draw.token(200, 250, 5),
     }
     for name, (shown, look) in PROPS.items():
         write(
