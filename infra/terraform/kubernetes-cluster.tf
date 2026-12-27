@@ -5,6 +5,8 @@ resource "aws_cloudwatch_log_group" "cluster" {
 }
 
 # Creates the EKS control plane.
+# EKS encrypts everything that Kubernetes stores, Secrets too, with a key of AWS. One of our own costs extra.
+#trivy:ignore:AWS-0039
 resource "aws_eks_cluster" "cluster" {
   name     = var.app_name
   version  = var.kubernetes_version
@@ -18,7 +20,10 @@ resource "aws_eks_cluster" "cluster" {
   }
 
   vpc_config {
-    subnet_ids             = aws_subnet.public[*].id
+    subnet_ids = aws_subnet.public[*].id
+
+    # Without a VPN there is no other way in. Only the networks in public_access_cidrs get an answer.
+    #trivy:ignore:AWS-0040
     endpoint_public_access = true
     public_access_cidrs    = var.public_access_cidrs
 

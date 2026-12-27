@@ -25,6 +25,8 @@ resource "aws_s3_bucket_ownership_controls" "artifacts" {
   }
 }
 
+# S3's own keys encrypt the files. A key of one's own costs extra, and guards nothing here that the role doesn't.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
   bucket = aws_s3_bucket.artifacts.id
 

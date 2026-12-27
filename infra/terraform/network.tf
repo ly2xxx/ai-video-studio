@@ -25,6 +25,8 @@ data "aws_availability_zones" "available" {
 }
 
 # EKS asks for two zones, also when there is one node.
+# The nodes have public addresses, because a NAT gateway would cost more than half a node. No port is open to them.
+#trivy:ignore:AWS-0164
 resource "aws_subnet" "public" {
   count = 2
 

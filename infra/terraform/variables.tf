@@ -39,8 +39,8 @@ variable "public_access_cidrs" {
   type        = list(string)
 
   validation {
-    condition     = length(var.public_access_cidrs) > 0 && alltrue([for cidr in var.public_access_cidrs : can(cidrnetmask(cidr))])
-    error_message = "public_access_cidrs needs at least one IPv4 network, for example [\"203.0.113.7/32\"]."
+    condition     = length(var.public_access_cidrs) > 0 && alltrue([for cidr in var.public_access_cidrs : can(cidrnetmask(cidr)) && try(tonumber(split("/", cidr)[1]) >= 8, false)])
+    error_message = "public_access_cidrs needs at least one IPv4 network, for example [\"203.0.113.7/32\"], and none wider than /8."
   }
 }
 

@@ -101,11 +101,30 @@ run "a_lab_can_be_taken_away_whole" {
   }
 }
 
+run "a_tag_always_means_the_same_image" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for repository in aws_ecr_repository.app : repository.image_tag_mutability == "IMMUTABLE"])
+    error_message = "Nobody may put other code behind a tag that is there."
+  }
+}
+
 run "the_kubernetes_api_is_opened_to_somebody_by_name" {
   command = plan
 
   variables {
     public_access_cidrs = []
+  }
+
+  expect_failures = [var.public_access_cidrs]
+}
+
+run "the_whole_world_is_refused" {
+  command = plan
+
+  variables {
+    public_access_cidrs = ["203.0.113.7/32", "0.0.0.0/0"]
   }
 
   expect_failures = [var.public_access_cidrs]

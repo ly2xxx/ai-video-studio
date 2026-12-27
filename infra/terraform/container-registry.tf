@@ -6,6 +6,9 @@ resource "aws_ecr_repository" "app" {
   name         = "${var.app_name}/${each.value}"
   force_delete = true
 
+  # A tag is a commit. Once it is there, nobody can put other code behind it.
+  image_tag_mutability = "IMMUTABLE"
+
   image_scanning_configuration {
     scan_on_push = true
   }

@@ -52,3 +52,11 @@ Deviations:
 ## Review fixes
 
 The code was reviewed before this build, with `code-review`, and all faults that it found are fixed here. The worst: a node could join before pods could get an address; new versions of Kubernetes left the nodes behind; a database's volume could end up in a zone without a node; and a destroy that stopped at a full bucket had already taken the bucket's protection away.
+
+The pipeline's security scan then found five things.
+
+- Fixed: the tags of images can't be moved any more (AWS-0031). A tag is a commit.
+- Narrowed and accepted: the Kubernetes API can be reached from outside (AWS-0040), for without a VPN there is no other way in. `public_access_cidrs` still has no default, and now refuses any network wider than /8.
+- Accepted: nodes with public addresses (AWS-0164), as the design has no NAT gateway; no port is open to them. AWS's own keys, not ours, for the bucket (AWS-0132) and for what Kubernetes stores (AWS-0039).
+
+The reason for each stands beside the resource, and the exception holds for that resource only. `terraform test`: 10 passed, 0 failed.
