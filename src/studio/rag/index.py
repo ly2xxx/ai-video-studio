@@ -3,6 +3,7 @@
 import hashlib
 import sys
 from collections.abc import Iterable, Iterator
+from typing import Protocol
 
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.base.embeddings.base import BaseEmbedding
@@ -13,6 +14,14 @@ from llama_index.core.vector_stores.types import BasePydanticVectorStore
 
 from studio.domain import EvidenceRef
 from studio.rag.loader import SourceDocument
+
+
+class Evidence(Protocol):
+    """What the workflow knows about retrieval."""
+
+    def ingest(self, run_id: str, documents: Iterable[SourceDocument]) -> int: ...
+
+    def retrieve(self, run_id: str, query: str, top_k: int = 6) -> tuple[EvidenceRef, ...]: ...
 
 
 class EvidenceIndex:
