@@ -262,8 +262,20 @@ def snapshot(engine: Engine) -> dict[str, list[str]]:
         }
 
 
-@pytest.mark.parametrize("database_url", [pytest.param("postgres", marks=pytest.mark.postgres)], indirect=True)
 def test_writers_of_one_run_take_turns(store: RunStore) -> None:
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda _: store.record_event(RUN_ID, STEP), range(40)))
     assert [event.sequence for event in store.list_events(RUN_ID)] == list(range(1, 42))
+
+
+def test_only_one_of_two_people_who_decide_at_once_is_heard(store: RunStore) -> None:
+    def decide(to: RunStatus) -> RunStatus | None:
+        try:
+            return store.transition(RUN_ID, to, STEP).status
+        except InvalidTransition:
+            return None
+
+    with ThreadPoolExecutor(2) as pool:
+        decided = set(pool.map(decide, [RunStatus.CANCELLED, RunStatus.DRAFTING]))
+    assert RunStatus.CANCELLED in decided
+    assert store.get_run(RUN_ID).status is RunStatus.CANCELLED

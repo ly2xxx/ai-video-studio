@@ -33,3 +33,10 @@
 - **Verify**: `python -m pytest tests/store/test_run_store.py -v`: 30 passed, 31 skipped without Postgres; 61 passed with Postgres 16. `ruff check .`, `ruff format --check .`, `mypy`: clean.
 - **Also checked**: without the lock on the run's row, the test with 8 threads fails on Postgres, so it does prove that writers take turns.
 - **Deviations**: lists are tuples, and refusals say what is missing, as in phase 2.
+
+## Review fixes
+
+A code review of the whole piece found two mistakes. Both are fixed before phase 4.
+
+- **Two writers of one run on SQLite**: `with_for_update` does nothing there, so a cancelled run could come back to life. `src/studio/store/engine.py` now starts each SQLite transaction with `BEGIN IMMEDIATE`. The test with 8 threads runs on SQLite too, and a new test lets two people decide at once.
+- **NUL in text**: Postgres can't keep it. The domain's `Text` refuses it, in a pull request of its own to `main`, because the domain isn't part of this plan.
