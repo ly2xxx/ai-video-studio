@@ -1,0 +1,8 @@
+apiVersion: v2
+name: ai-video-studio
+description: An agent that turns a brief and your sources into a short film, with a person's yes in between.
+type: application
+version: 0.1.0
+# The images' tag, when values.yaml names no other.
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"

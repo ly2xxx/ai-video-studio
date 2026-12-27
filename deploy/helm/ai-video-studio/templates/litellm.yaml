@@ -1,0 +1,89 @@
+{{- if .Values.litellmProxy.enabled }}
+{{- $part := dict "root" . "component" "litellm" }}
+{{- $config := .Files.Get "files/litellm.yaml" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-litellm
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+data:
+  litellm.yaml: | {{- $config | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-litellm
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "studio.labels" $part | nindent 8 }}
+      # Another configuration starts another pod.
+      annotations: { checksum/config: {{ sha256sum $config }} }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 10001 | nindent 8 }}
+      containers:
+        - name: litellm
+          image: {{ .Values.litellmProxy.image }}
+          args: ["--config", "/etc/litellm/litellm.yaml", "--port", "4000"]
+          ports:
+            - { name: http, containerPort: 4000 }
+          env:
+            - { name: HOME, value: /tmp }
+          envFrom:
+            - secretRef: { name: {{ .Values.litellmProxy.existingSecret }} }
+          startupProbe:
+            httpGet: { path: /health/liveliness, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /health/liveliness, port: http }
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /health/readiness, port: http }
+            timeoutSeconds: 5
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.litellmProxy.resources | nindent 12 }}
+          volumeMounts:
+            - { name: config, mountPath: /etc/litellm }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          configMap: { name: {{ .Release.Name }}-litellm }
+        - name: tmp
+          emptyDir: { sizeLimit: 1Gi }
+---
+# Its plain name is in the studio's catalog: http://litellm:4000/v1
+apiVersion: v1
+kind: Service
+metadata:
+  name: litellm
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  selector: {{- include "studio.selector" $part | nindent 4 }}
+  ports:
+    - { name: http, port: 4000, targetPort: http }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-litellm
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range list "api" "worker" }}
+        - podSelector:
+            matchLabels: {{- include "studio.selector" (dict "root" $ "component" .) | nindent 14 }}
+        {{- end }}
+      ports:
+        - { port: http }
+{{- end }}

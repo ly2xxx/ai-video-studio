@@ -1,0 +1,43 @@
+{{- $part := dict "root" . "component" "worker" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-worker
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  # The old one goes first: a small node has no room for one more, and the work waits in the queue.
+  strategy:
+    rollingUpdate: { maxSurge: 0, maxUnavailable: 1 }
+  selector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "studio.labels" $part | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 10001 | nindent 8 }}
+      # A stopping worker finishes what it can, and leaves the rest to the next one.
+      terminationGracePeriodSeconds: {{ add .Values.worker.graceSeconds 30 }}
+      initContainers: {{- include "studio.waitForSchema" $part | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "studio.image" $part }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          ports:
+            - { name: http, containerPort: 8081 }
+          env:
+            - name: STUDIO_WORKER_GRACE_SECONDS
+              value: {{ .Values.worker.graceSeconds | quote }}
+            {{- include "studio.env" . | nindent 12 }}
+          {{- include "studio.modelKeys" . | nindent 10 }}
+          {{- include "studio.probes" . | nindent 10 }}
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - { name: scratch, mountPath: /tmp }
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: {{ .Values.worker.scratchSize }} }

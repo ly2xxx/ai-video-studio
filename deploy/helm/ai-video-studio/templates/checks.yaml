@@ -1,0 +1,26 @@
+{{- /* Makes nothing. Stops with a reason where the values contradict each other. */ -}}
+{{- $v := .Values }}
+{{- if eq $v.inClusterPostgres.enabled $v.externalDatabase.enabled }}
+{{- fail "choose one database: inClusterPostgres.enabled or externalDatabase.enabled" }}
+{{- end }}
+{{- if eq $v.inClusterRedis.enabled $v.externalRedis.enabled }}
+{{- fail "choose one queue: inClusterRedis.enabled or externalRedis.enabled" }}
+{{- end }}
+{{- range $part := list "inClusterPostgres" "externalDatabase" "externalRedis" "litellmProxy" }}
+{{- $values := index $v $part }}
+{{- if and $values.enabled (not $values.existingSecret) }}
+{{- fail (printf "%s.existingSecret is missing: the name of a Secret in this namespace" $part) }}
+{{- end }}
+{{- end }}
+{{- if not $v.storage.bucket }}
+{{- fail "storage.bucket is missing: `make helm-values` writes it" }}
+{{- end }}
+{{- if not (or $v.storage.region $v.storage.endpointUrl) }}
+{{- fail "storage.region is missing: links to S3 are signed for it" }}
+{{- end }}
+{{- if and $v.ingress.enabled (not $v.ingress.host) }}
+{{- fail "ingress.host is missing: the studio answers only to names that it knows" }}
+{{- end }}
+{{- if and (or $v.ingress.enabled (ne $v.frontend.service.type "ClusterIP")) (not $v.auth.existingSecret) }}
+{{- fail "auth.existingSecret is missing: without a token, everybody who reaches the studio could spend your money" }}
+{{- end }}

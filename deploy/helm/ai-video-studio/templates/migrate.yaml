@@ -1,0 +1,28 @@
+# Not a Helm hook: before an installation there would be no database to migrate, and after it Helm would
+# wait for pods that wait for this. Each revision has a job of its own, because a job can't be changed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+  labels: {{- include "studio.labels" (dict "root" . "component" "migrate") | nindent 4 }}
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels: {{- include "studio.labels" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      # Until Postgres is there, it fails and is started again.
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 10001 | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "studio.image" (dict "root" . "component" "api") }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          command: ["python", "-m", "studio.migrate"]
+          env: {{- include "studio.databaseEnv" . | nindent 12 }}
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 512Mi }

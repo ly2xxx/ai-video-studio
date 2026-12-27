@@ -57,6 +57,7 @@ filterwarnings = [
 markers = [
     "postgres: needs a real Postgres at STUDIO_TEST_POSTGRES_URL",
     "redis: needs a real Redis at STUDIO_TEST_REDIS_URL",
+    "helm: needs the command line of Helm",
 ]
 
 [tool.ruff]

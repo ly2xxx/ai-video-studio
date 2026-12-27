@@ -1,0 +1,100 @@
+{{- if .Values.inClusterPostgres.enabled }}
+{{- $part := dict "root" . "component" "postgres" }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-postgres
+  replicas: 1
+  selector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "studio.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 999 | nindent 8 }}
+      # Postgres waits for its clients, and these for theirs, before it stops cleanly.
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports:
+            - { name: postgres, containerPort: 5432 }
+          env:
+            - name: POSTGRES_USER
+              value: studio
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.inClusterPostgres.existingSecret }}, key: password }
+            # A new disk isn't empty, and Postgres wants an empty folder.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          # By its address: while the image prepares a new database, Postgres answers only on its socket.
+          startupProbe:
+            exec: &answers { command: ["pg_isready", "--host", "127.0.0.1", "--username", "studio"] }
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec: *answers
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec: *answers
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.inClusterPostgres.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: run, mountPath: /var/run/postgresql }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: run
+          emptyDir: { sizeLimit: 1Mi }
+        - name: tmp
+          emptyDir: { sizeLimit: 256Mi }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.inClusterPostgres.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ .Values.inClusterPostgres.size }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {{- include "studio.selector" $part | nindent 4 }}
+  ports:
+    - { name: postgres, port: 5432, targetPort: postgres }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range list "api" "worker" "migrate" }}
+        - podSelector:
+            matchLabels: {{- include "studio.selector" (dict "root" $ "component" .) | nindent 14 }}
+        {{- end }}
+      ports:
+        - { port: postgres }
+{{- end }}

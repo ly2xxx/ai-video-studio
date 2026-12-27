@@ -1,0 +1,50 @@
+# The other end: a database and a queue outside, the LiteLLM proxy, two of everything, and a way in.
+images:
+  api: { repository: registry.example/ai-video-studio/api }
+  worker: { repository: registry.example/ai-video-studio/worker }
+  frontend: { repository: registry.example/ai-video-studio/frontend }
+
+storage:
+  bucket: studio-files
+  region: eu-west-1
+
+auth:
+  existingSecret: studio-auth
+
+models:
+  existingSecret: studio-models
+  embeddingProfile: litellm
+
+api:
+  replicas: 2
+
+worker:
+  replicas: 2
+
+frontend:
+  replicas: 2
+
+ingress:
+  enabled: true
+  className: alb
+  host: studio.example.com
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+
+inClusterPostgres:
+  enabled: false
+
+externalDatabase:
+  enabled: true
+  existingSecret: studio-database
+
+inClusterRedis:
+  enabled: false
+
+externalRedis:
+  enabled: true
+  existingSecret: studio-redis
+
+litellmProxy:
+  enabled: true
+  existingSecret: studio-providers
