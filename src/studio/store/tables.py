@@ -56,12 +56,28 @@ class ScriptRow(Base):
     body: Mapped[Body]
 
 
+class EvidenceRow(Base):
+    __tablename__ = "evidence"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    position: Mapped[int] = mapped_column(primary_key=True)
+    body: Mapped[Body]
+
+
 class PolicyDecisionRow(Base):
     __tablename__ = "policy_decisions"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
     script_version: Mapped[int]
+    body: Mapped[Body]
+
+
+class ReviewCommandRow(Base):
+    __tablename__ = "review_commands"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    script_version: Mapped[int] = mapped_column(primary_key=True)
     body: Mapped[Body]
 
 
