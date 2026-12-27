@@ -40,7 +40,7 @@
 
 **Built:** the studio's API. A request is checked, saved and queued, and answered before any work is done, so any copy can answer any request. Every refusal has one shape: a code, a sentence and the field. The token is asked for before a request's body is read, and a body is read no further than its limit.
 
-**Verify:** `python -m pytest tests/api/test_access.py tests/api/test_runs.py tests/api/test_uploads.py -v`: 40 passed.
+**Verify:** `python -m pytest tests/api/test_access.py tests/api/test_runs.py tests/api/test_uploads.py -v`: 39 passed.
 
 **Deviations:**
 - `/healthz` and `/readyz` answer `{"status": "ok"}`, so that a person who looks sees something.
@@ -49,3 +49,31 @@
 - The limits are constants of the module, and the tests make them small, instead of parameters that only tests would use.
 - There is no test that each handler is a plain function: FastAPI keeps the included routes to itself. All handlers are in one file, and the review looked at them.
 - `studio.api` exports nothing by itself.
+
+## Phase 4: Contract and start command
+
+**Status:** done
+
+**Files:** `src/studio/api/{__main__,contract}.py`, `contracts/openapi.json`, `tests/api/{test_contract,test_main}.py`
+
+**Built:** the API's description as a file, from which the web app's types will be made, and a test that says when it is out of date; the command that starts the API with its queue in one process, and finishes what is queued when it is told to stop.
+
+**Verify:** `python -m studio.api.contract`, then `python -m pytest tests/api/test_contract.py tests/api/test_main.py -v`: the file is unchanged, 2 passed.
+
+**Deviations:**
+- The contract comes from a real container over a database in memory, not from a placeholder with a cast.
+- It is compared as text: a file that is only formatted otherwise is out of date, too. Its keys are in FastAPI's order, which doesn't change.
+- `uvicorn.run` is used after all: the handler of the signal, set before it, is what makes the end orderly, and the test of a real process proves it.
+
+## Review fixes
+
+The code review of the whole piece, before the last phase, found nine faults. Fixed here, each with a test that fails on the code before:
+- An empty `STUDIO_API_TOKEN` let everybody in. The studio doesn't start with one, and strips the newline that a secret from a file often has.
+- An error in the settings quoted the token.
+- The token was checked after the request's body was read. `TokenCheck`, a middleware, asks first.
+- Work in the queue that failed once was dropped. It is tried twice more.
+- A review whose `action` had a NUL in it was answered with 500.
+
+Fixed on `main` (#92), because they were in earlier pieces: a version too large for Postgres, and files put into the store in memory while the worker looks for others.
+
+Not fixed: files stay in memory for good. The next piece puts object storage in the place of that store.
