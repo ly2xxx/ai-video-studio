@@ -1,6 +1,8 @@
 """Runs the workflow, in a worker."""
 
 import logging
+from collections.abc import Callable
+from typing import Protocol
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -26,17 +28,36 @@ STOPS_THE_RUN = (ArtifactNotFound, SourceError, NoEvidence, UnknownProfile, Mode
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
 
 
-def build_graph(nodes: StudioNodes, checkpointer: BaseCheckpointSaver[str]) -> StudioGraph:
+class Node(Protocol):
+    """One step of the workflow."""
+
+    __name__: str
+
+    def __call__(self, state: StudioState) -> object: ...
+
+
+def _as_it_is(node: Node) -> Node:
+    return node
+
+
+def build_graph(
+    nodes: StudioNodes, checkpointer: BaseCheckpointSaver[str], wrap: Callable[[Node], Node] = _as_it_is
+) -> StudioGraph:
+    """`wrap` gets every step, so that a trace can go around it."""
     graph = StateGraph(StudioState)
-    graph.add_node("ingest_sources", nodes.ingest_sources)
-    graph.add_node("retrieve_evidence", nodes.retrieve_evidence)
-    graph.add_node("draft_or_revise_script", nodes.draft_or_revise_script)
-    graph.add_node("evaluate_policy", nodes.evaluate_policy)
-    graph.add_node("approval_gate", nodes.approval_gate)
-    graph.add_node("dispatch_scene_renders", nodes.dispatch_scene_renders)
-    graph.add_node("assemble_film", nodes.assemble_film)
-    graph.add_node("finalize", nodes.finalize)
-    graph.add_node("stop_without_render", nodes.stop_without_render)
+    steps: tuple[Node, ...] = (
+        nodes.ingest_sources,
+        nodes.retrieve_evidence,
+        nodes.draft_or_revise_script,
+        nodes.evaluate_policy,
+        nodes.approval_gate,
+        nodes.dispatch_scene_renders,
+        nodes.assemble_film,
+        nodes.finalize,
+        nodes.stop_without_render,
+    )
+    for step in steps:
+        graph.add_node(step.__name__, wrap(step))
     graph.add_edge(START, "ingest_sources")
     graph.add_edge("ingest_sources", "retrieve_evidence")
     graph.add_edge("retrieve_evidence", "draft_or_revise_script")

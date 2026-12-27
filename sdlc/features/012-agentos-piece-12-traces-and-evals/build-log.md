@@ -16,3 +16,18 @@ Deviations:
 - `export` answers `FAILURE`, not `SUCCESS`, when the database is away. That is what the interface asks for; the caller isn't disturbed by either.
 - `studio.telemetry` exports nothing by itself: callers import from the module, so `studio.store` and `studio.graph` aren't loaded by reading a run's id. Phase 2 adds nothing to it, too.
 - The tests have other names than in the plan, and prove the same.
+
+## Phase 2: A span around every call
+
+Status: done
+
+Files: `src/studio/telemetry/traced.py`, `src/studio/rag/index.py`, `src/studio/graph/nodes.py`, `src/studio/graph/runner.py`, `src/studio/worker/render_service.py`, `tests/telemetry/test_traced.py`
+
+Built: a wrapper with the same protocol around each part that does something: the graph's steps, evidence, the script's model, the policy, the video provider. No other code knows of tracing. Asking for a clip leaves one span, for the answer that ends the waiting. A refused clip has no cost, and a call that was cut off is a failure. A failure has its kind, never its words.
+
+Verify: `python -m pytest tests/telemetry/test_traced.py -v` → 9 passed in 1.33s
+
+Deviations:
+- `build_graph(…, wrap=…)` wraps each step's function, not the `StudioNodes` object, as `docs/phase-2.md` has it (`Node` is that function's type).
+- `src/studio/telemetry/__init__.py` is unchanged; see phase 1.
+- What the plan proves here with stand-ins for the graph, the evidence and the renderer is proven in phase 3 with the real ones, over HTTP.

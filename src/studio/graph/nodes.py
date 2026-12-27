@@ -34,7 +34,7 @@ from studio.film.assembler import FilmAssembler
 from studio.gateways.scripting import ScriptingGateway, ScriptRequest
 from studio.graph.dispatcher import RenderDispatcher
 from studio.policy import PolicyEngine
-from studio.rag.index import EvidenceIndex
+from studio.rag.index import Evidence
 from studio.rag.loader import load_source
 from studio.store.run_store import AlreadyRecorded, RunStore, Step
 
@@ -62,7 +62,7 @@ class StudioNodes:
         self,
         store: RunStore,
         artifacts: ArtifactStore,
-        index: EvidenceIndex,
+        index: Evidence,
         scripting: Callable[[str], ScriptingGateway],
         policy: PolicyEngine,
         dispatcher: RenderDispatcher,
