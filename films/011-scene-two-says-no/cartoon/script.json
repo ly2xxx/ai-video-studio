@@ -1,0 +1,399 @@
+{
+  "film": "011-scene-two-says-no",
+  "title": "Scene Two Says No",
+  "source": "edited",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Four scenes come home from the film house. One is tall, one is short, one has no sound.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "quill",
+      "text": "I asked for film, not a growth chart.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Glued together like this, the snail would jump from size to size.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "quill",
+      "text": "No two are the same size.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "So Quill cuts every piece to one size and one length, and gives the silent one a silent track.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "Silence is easy. Sizes are not.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Only then are they glued, in the order of the story. Nothing is painted twice.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "Trim first. Then glue.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "The finished reel goes to the shelf for good. The scraps on the floor go out, every evening, whether the glue held or not. Tomorrow's film starts at a clean table.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "pip",
+      "text": "The table is empty!",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "1-p3",
+      "who": "pip",
+      "text": "For now.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p3-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "One morning the film house sends three scenes and a red cross. Scene two is refused: a snail with a sword is too wild for them.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "I can work with a no.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Asking again wouldn't change a word of it.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "It was a very small sword.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "A stopped film is no secret here. A card on the wall says why it stopped, whether the film house was asked, and what somebody can do now.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "tomas",
+      "text": "Even I can read that.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Nobody has to dig through old papers.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "bo",
+      "text": "Three lines. It's all here.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "Mara may give scene two new words, or another camera. She may not send the same ticket again: the same ticket would bring the same no.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "mara",
+      "text": "Same ticket, same headache.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "Something has to change.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "mara",
+      "text": "No sword. An umbrella.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Pip takes one ticket to the film house, not four. Scenes one, three and four wait on the shelf. They are paid for, and they are good.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "Just the one, please!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "I'll bring back good news.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "In the box there is an older scene two, from before the story was changed. It looks fine.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "quill",
+      "text": "Fine is not newest.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "But the ledger knows which ticket is the newest, and only that one goes into the film.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "quill",
+      "text": "That is the old one.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Bo keeps count as well. Every try that was paid for is added up, also the ones nobody will see. So mending again and again can't sneak past the limit on the wall.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "Every try goes on my list.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "bo",
+      "text": "Mending costs, too.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Sometimes a film is called off half-way. Then somebody writes a slip: this scene may be used again, that half-made reel goes out.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "No mysterious stops on my watch.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Even stopping is written down.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "If we stop, we stop clean.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "And then all four are there.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "I can't see the seam!",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "The snail crosses the road under an umbrella, and nobody can see which scene was mended.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "That's the point.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "The reel was glued once, and paid for piece by piece.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-5"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "The umbrella is better!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-6"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call it human takeover: the machine stops, says what it needs, and goes on from the scene that failed.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "bo",
+      "text": "So the machine raises a hand.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "The clever part isn't that it never fails.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "mara",
+      "text": "It failed on Tuesday.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p3-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "It's that failing has a next step.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-5"
+    },
+    {
+      "panel": "4-p3",
+      "who": "mara",
+      "text": "Next time, a dragon!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-6"
+    }
+  ]
+}
