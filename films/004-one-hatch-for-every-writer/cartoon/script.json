@@ -1,0 +1,263 @@
+{
+  "film": "004-one-hatch-for-every-writer",
+  "title": "One Hatch for Every Writer",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The studio had three writers. One lived across the street. One lived at the end of the post road. And one was a tin typewriter that had to be wound up.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "Which one shall I ask?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Each of them wanted to be asked in a different way. One took letters, one took postcards, and one opened the door only after three knocks.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "Letters, postcards, three knocks. Easy.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Tomas always mixed them up.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "Knock, knock, knock?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So Mara had a hatch put into the wall, with a bell beside it. One form goes in, and one script comes out.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "Even the tin typewriter?",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "Especially the tin typewriter.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "mara",
+      "text": "From now on, everybody comes here.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Behind the hatch the writer can change on any afternoon. In front of it nothing changes: the same form, the same bell, the same shelf.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "tomas",
+      "text": "Who is writing today?",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "With every script came a small bill: so many words read, so many words written. Pip copied each bill into the ledger before anybody read the jokes.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "I check the commas too.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "Not one penny is left out.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "One script came without an ending.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "Did you check the back?",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "Scripts don’t have backs.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Pip pinned a note to it that said exactly what was missing, and pushed it through the hatch again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "The ending is missing.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-5"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "The second script was good. But both had been paid for, so both stand in the ledger. Had the second been wrong as well, Pip would have stopped asking.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "Twice is enough.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Most writers want to see a key before they start. It hangs behind the hatch.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "bo",
+      "text": "The key is shy.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "No script, no bill and no complaint ever says what it looks like.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "bo",
+      "text": "The key stays in here.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "On practice days the tin typewriter sits behind the hatch. It needs no key and sends no bill, and it always writes the same story.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "At least you meet deadlines.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "The snail again.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call the hatch a gateway. The studio asks in one way only. Who answers is one line in a file, and it can be another line tomorrow.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "tomas",
+      "text": "So no knocking?",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "Please ring the bell.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    }
+  ]
+}
