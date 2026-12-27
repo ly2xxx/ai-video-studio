@@ -63,6 +63,8 @@ class HttpVideoAdapter:
 
     async def fetch(self, provider_job_id: str, destination: Path) -> None:
         job = await self._ask("GET", self._dialect.job_path(provider_job_id))
+        if failure := self._job(job).failure:
+            raise VideoGatewayError(failure)
         if job.state != "succeeded" or not job.clip_url:
             raise self._error(RenderErrorKind.SERVER_ERROR, "has no clip for a finished job")
         half = destination.with_name(destination.name + ".part")
@@ -124,7 +126,7 @@ class HttpVideoAdapter:
             return ProviderJob(id=job.id, state=job.state)
         failure = RenderFailure(
             kind=failure_kind(job.code, job.message),
-            message=f"{self._name} could not make the clip{_shown(job.code)}",
+            message=self._told(f"could not make the clip{_shown(job.code)}"),
         )
         return ProviderJob(id=job.id, state="failed", failure=failure)
 
@@ -149,7 +151,11 @@ class HttpVideoAdapter:
         return self._error(refusal_kind(status, words), told)
 
     def _error(self, kind: RenderErrorKind, told: str) -> VideoGatewayError:
-        return VideoGatewayError(RenderFailure(kind=kind, message=f"{self._name} {told}"))
+        return VideoGatewayError(RenderFailure(kind=kind, message=self._told(told)))
+
+    def _told(self, words: str) -> str:
+        """A vendor could repeat the key even in its code."""
+        return f"{self._name} {words}".replace(self._key.get_secret_value(), "[key]")
 
     def _authorization(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._key.get_secret_value()}"}

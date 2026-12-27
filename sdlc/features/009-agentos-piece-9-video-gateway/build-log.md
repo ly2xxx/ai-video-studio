@@ -60,3 +60,5 @@ The code review ran on a build of this piece before the pipeline did. It found n
 - Damaged answers came through as raw library errors, and an empty job id crashed.
 - A clip that had moved to another address was given up, and `null` fields made an answer unreadable.
 - "Observer" counted as "server", and a clip held back by Google's filter looked like a server that is down.
+
+The pipeline's own review found two more: a job that failed between the last question and the fetch lost its reason, and a vendor that repeats the key in its code could have had it shown. Both are mended.

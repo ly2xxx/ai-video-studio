@@ -167,6 +167,18 @@ def test_moderation_can_come_after_the_job_was_taken() -> None:
     assert failure.kind is RenderErrorKind.SERVER_ERROR
 
 
+def test_a_job_that_fails_after_all_says_why(tmp_path: Path) -> None:
+    provider = Provider(says(id="1", status="failed", error_code="content_policy"))
+    with pytest.raises(VideoGatewayError, match="could not make the clip") as told:
+        fetch("direct", provider, tmp_path / "s01.mp4")
+    assert told.value.failure.kind is RenderErrorKind.CONTENT_MODERATION
+
+
+def test_a_code_that_is_the_key_is_not_repeated() -> None:
+    _, told = refused("litellm", says(401, error={"code": KEY}))
+    assert "[key]" in told
+
+
 def test_litellm_gives_the_clip_itself(tmp_path: Path) -> None:
     provider = Provider(says(id="job/1", status="completed"), httpx2.Response(200, content=b"clip"))
     fetch("litellm", provider, tmp_path / "s01.mp4")
