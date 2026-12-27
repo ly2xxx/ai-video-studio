@@ -60,17 +60,27 @@ Rendering happens in a worker that can be stopped at any moment and carry on wit
 
 ## Piece 11: Film assembly and takeover
 
-A stopped run tells you what it needs, and goes on from the scene that failed.
+A stopped run tells you what it needs, and goes on from the scene that failed. Tried in a prototype: use these names and shapes as they stand. Four phases: the film; the workflow to its end; takeover, cancelling and tidying up; the API.
 
-- **Graph**: `assemble_film` and `finalize` complete the lifecycle; the graph is compiled with `interrupt_before=["assemble_film"]`, and `advance` goes on only when every scene has a result.
-- **`src/studio/film/assembler.py`**: `FilmAssembler(ffmpeg_path, scratch_dir, timeout_seconds)`: downloads the clips in scene order into a temporary folder, joins them to one MP4 (H.264, one size, fast start), writes WebVTT captions from the narration, uploads both and always removes the
-  folder. FFmpeg gets an argument list, never a shell string; a failure is `AssemblyFailed` with the last lines of its output.
-- **Take over**: `POST /api/runs/{id}/scenes/{scene}/resume` with `ResumeScene(prompt=None, video_profile=None)`, at least one. The policy looks at the changed script first: a denial is 422 with its violations, and the run stays where it is. Otherwise a new script version and one
-  new `RenderJob` (so a new key) are saved, and only that scene renders. Finished clips are used as they are.
-- **Cancel**: `POST /api/runs/{id}/cancel`, from any state that isn't final. Unsent jobs are cancelled; `CompensationTask`s say which clips are kept for reuse and which temporary objects to delete, and the worker carries them out, safely twice.
-- **Watch**: `GET /api/runs/{id}/film` → `FilmLinks(video_url, expires_at)`; `GET /api/runs/{id}/captions` answers the WebVTT itself, because a browser refuses a `<track>` from another address.
-- `RunView` gains `next_step: NextStep(path, headline, detail, provider_called, actions)`, worked out by one pure function from stored state: why it stopped, whether the provider was called, and what can be done now.
-- **Tests**: a real two-clip film whose length is checked; scratch space is empty after success and after failure; take over with a new prompt and with a new model, billing only the new scene; a denied edit; cancel in each state; compensation run twice; `next_step` for every status.
+- **`artifacts/keys.py`** gains `captions_key(run_id, version)` = `runs/<run>/film/<version>.vtt`.
+- **`src/studio/film/`**: `captions.make_captions(lines: Iterable[tuple[narration, seconds]]) -> str`, WebVTT with one escaped line of text for each scene. `joiner.FilmJoiner.join(clips: Sequence[Clip(path, seconds)], resolution, destination)`, `AssemblyFailed`, and `FfmpegJoiner(ffmpeg)`:
+  each clip first becomes a `.mov` part of the film's size, 24 frames a second and exactly its paid length (scaled and padded; a short clip stands still at its end; sound of its own or silence), then the parts are joined with FFmpeg's `concat` without coding the picture again: H.264, AAC, `faststart`. Memory
+  doesn't grow with the film, and clips of two models fit together. `assembler.FilmAssembler(artifacts, joiner).assemble(run, script, clips: Mapping[scene_id, RenderResult])` works in a `TemporaryDirectory` (`TMPDIR` says where) and always removes it.
+- **Graph**: `dispatch_scene_renders -> assemble_film -> finalize`, compiled with `interrupt_before=["assemble_film"]`. `assemble_film` moves the run to `assembling` (`assembling_started`); `finalize` to `completed`, with `success` and `film_key` (`film_completed`).
+  `WorkflowRunner` loops while it can go on: not in `human_takeover` or a final state, and before `assemble_film` only when every scene of the script has a result. `AssemblyFailed` and `ArtifactNotFound` end the run as `failed`; storage that is away is tried again by the recovery, which also takes runs in `assembling`.
+  `InvalidTransition` from a final state means that somebody cancelled meanwhile: it is logged, nothing more.
+- **Domain**: `RenderJob.provider_called: bool = False`, set with `render_submitted` and by every error that the provider's gateway raised; `plan_render(run_id, version, scene_id, video_model, at) -> RenderJob`; `newest_jobs(jobs)`, for each scene the one that counts; `takeover_reason(jobs) -> str | None`.
+  `PolicyInput.scene_models: Mapping[SceneId, VideoModelConfig] = {}`: the cost is added up scene by scene, each at its own model's price. `docs/policy.md` (its question and its Rego) and `tests/fixtures/opa/input.json` follow.
+- **Take over**: `RunService(store, artifacts, policy, dispatcher).take_over(run_id, scene_id, SceneChange(prompt=None, video_model=None), actor)`. `NotStuck` when the scene doesn't wait for a person, `NothingChanged` when it would fail again, `PolicyDenied` with the violations (event `takeover_denied`; the run stays).
+  `RunStore.take_over(Takeover(script, decision, grant, job), step)` saves the new script version, the policy's decision, the approval of the person and one new job in one transaction (`scene_resumed`), and is refused when the run has moved on. The run stays in `human_takeover` while another scene needs a person, too.
+- **Cancel**: `RunService.cancel(run_id, actor)` (`run_cancelled`). Only workers change jobs, so a job that is being handed in at that moment is still written down; the others become `cancelled` when their turn comes.
+- **What is left behind** is written in the transaction of the stop itself: `store/leftovers.py`, `left_behind(run, to, clips, at)`, called by `RunStore.transition` for `human_takeover`, `cancelled` and `failed`: `keep_clips` with the clips there are, `done` at once; and from `assembling`, `delete_objects` with the film's and the captions' keys, `pending`.
+  `worker/compensation.py`: `Compensator(store, artifacts, lock).carry_out(task_id)` takes the run's lock, so that it waits for an assembly that is still under way (`tidied_up`). The queue's `compensate`, the inline worker and the recovery (`list_pending_compensations`) call it. `add_compensation` goes; `get_compensation` comes.
+- **`domain/next_step.py`**: `next_step(run, jobs) -> NextStep(path, headline, detail, provider_called, actions)`, `NextAction` = `review_script | resume_scene | watch_film | cancel`; one `match` over every status, closed with `assert_never`.
+- **API**: `POST /api/runs/{id}/scenes/{scene}/resume` with `ResumeScene(prompt=None, video_profile=None)`, at least one; `POST /api/runs/{id}/cancel`; both 202. `GET /api/runs/{id}/film` → `FilmLinks(video_url, expires_at)`, good for an hour; `GET /api/runs/{id}/captions` answers the WebVTT itself, because a browser refuses a
+  `<track>` from another address. `RunView.jobs` are the newest ones, and `RunView` gains `next_step`. Refusals: 409 `not_stuck`, `run_is_over`; 422 `nothing_changed`, `policy_denied`; 404 `no_film`.
+- **Tests**: FFmpeg for real with an upright clip with sound and a short one without; scratch space empty after success and failure; a crash at every commit leaves one film; a new prompt and a new model, with only that scene rendered; two people at once; a denied change; cancelling in each state and while the film is
+  uploaded; tidying up twice, and with the storage away; `next_step` for every status; the worker process with real Postgres and Redis from the request to the film.
 
 ## Piece 12: Traces and evals
 
