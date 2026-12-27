@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 import yaml
-from pydantic import Field, HttpUrl, StringConstraints, model_validator
+from pydantic import ConfigDict, Field, HttpUrl, StringConstraints, model_validator
 
 from studio.domain import DomainModel, Text, UsdAmount
 
@@ -52,6 +52,9 @@ class ModelChoice(DomainModel):
 
 
 class ModelCatalog(DomainModel):
+    # Somebody may write a key into the file by mistake. An error must not repeat it.
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     scripting: Annotated[tuple[ScriptingProfile, ...], Field(min_length=1)]
 
     @model_validator(mode="after")

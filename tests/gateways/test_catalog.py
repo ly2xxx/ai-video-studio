@@ -45,3 +45,11 @@ def test_a_mistake_in_the_file_is_refused_when_it_is_read(tmp_path: Path, old: s
     file.write_text(VALID.replace(old, new), encoding="utf-8")
     with pytest.raises(ValidationError, match=problem):
         load_catalog(file)
+
+
+def test_a_key_in_the_file_is_not_repeated_in_the_error(tmp_path: Path) -> None:
+    file = tmp_path / "catalog.yaml"
+    file.write_text(VALID.replace("api_key_env: OPENAI_API_KEY", "api_key: sk-123"), encoding="utf-8")
+    with pytest.raises(ValidationError) as caught:
+        load_catalog(file)
+    assert "sk-123" not in str(caught.value)
