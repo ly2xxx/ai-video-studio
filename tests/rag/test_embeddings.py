@@ -40,9 +40,12 @@ def test_a_text_without_words_still_has_a_direction(text: str) -> None:
 
 def vectors(*indexes: int, size: int = 2) -> httpx2.Response:
     """An answer with one vector for each index, which starts with it."""
-    data: list[dict[str, Any]] = [
-        {"object": "embedding", "index": index, "embedding": [index, *[0.5] * (size - 1)]} for index in indexes
-    ]
+    return holding(
+        [{"object": "embedding", "index": index, "embedding": [index, *[0.5] * (size - 1)]} for index in indexes]
+    )
+
+
+def holding(data: Any) -> httpx2.Response:
     usage = {"prompt_tokens": 1, "total_tokens": 1}
     return httpx2.Response(200, json={"object": "list", "model": "small", "data": data, "usage": usage})
 
@@ -77,7 +80,12 @@ def test_no_more_than_a_hundred_texts_are_sent_at_once() -> None:
         (httpx2.Response(200, text="<html>Welcome!</html>"), ModelRefused, "does not answer as an OpenAI API does"),
         (vectors(0), ModelRefused, "did not give 2 numbers for each text"),
         (vectors(0, 0), ModelRefused, "did not give 2 numbers for each text"),
+        (vectors(0, 1, 1), ModelRefused, "did not give 2 numbers for each text"),
         (vectors(0, 1, size=3), ModelRefused, "did not give 2 numbers for each text"),
+        (holding({"error": "busy"}), ModelRefused, "did not give 2 numbers for each text"),
+        (holding([None, None]), ModelRefused, "did not give 2 numbers for each text"),
+        (holding([{"index": 0, "embedding": [0, 0]}, {"index": 1, "embedding": [1, 0]}]), ModelRefused, "did not give"),
+        (holding([{"index": 0, "embedding": [None, 1]}, {"index": 1, "embedding": [1, 0]}]), ModelRefused, "not give"),
     ],
 )
 def test_an_error_is_told_in_our_words(answer: Answer, error: type[ModelError], message: str) -> None:

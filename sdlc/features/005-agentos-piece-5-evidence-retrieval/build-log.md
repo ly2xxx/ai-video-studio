@@ -32,3 +32,13 @@
 - `embedding` must be in the catalog, like `scripting`. Both lists share the rule that ids differ and the search by id, so its message is now "two profiles have the same id".
 - A character that no UTF-8 can write is replaced by the same line that takes out NUL. No small PDF holds one, so the test covers NUL only.
 - Names are imported from the module that has them; the packages re-export nothing.
+
+## Review fixes
+
+A code review of the whole piece, before its last phase was merged, found faults in the files of phases 1 and 2:
+
+- A PDF with AES, the usual kind today, was "not a readable PDF": pypdf needs `pypdf[crypto]` for it.
+- A small PDF could unfold to a text that fills the memory. It is read page by page, up to the longest text and 2,000 pages.
+- A file's name with a NUL raised pydantic's error instead of a `SourceError`.
+- The names `.` and `..` were keys that mean a folder. They are refused.
+- An embedding server's answer with other parts than OpenAI's, or with vectors of zeros or `null`, raised an `AttributeError`, or failed only in the database. Now it is `ModelRefused`.

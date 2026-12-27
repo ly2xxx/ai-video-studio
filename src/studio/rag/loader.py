@@ -3,11 +3,13 @@
 from io import BytesIO
 from pathlib import PurePosixPath
 
+from pydantic import ValidationError
 from pypdf import PdfReader
 
 from studio.domain import DomainModel, Text
 
 LONGEST_TEXT = 2_000_000  # characters
+MOST_PAGES = 2_000
 
 
 class SourceDocument(DomainModel):
@@ -40,8 +42,15 @@ def load_source(name: str, data: bytes) -> SourceDocument:
     if not text.strip():
         raise UnreadableSource(f"{name}: there is no text in it")
     if len(text) > LONGEST_TEXT:
-        raise UnreadableSource(f"{name}: its text is longer than {LONGEST_TEXT:,} characters")
-    return SourceDocument(name=name, text=text)
+        raise _too_long(name)
+    try:
+        return SourceDocument(name=name, text=text)
+    except ValidationError:  # the text is clean by now
+        raise UnreadableSource(f"{name!r}: this name can't be kept") from None
+
+
+def _too_long(name: str) -> UnreadableSource:
+    return UnreadableSource(f"{name}: its text is longer than {LONGEST_TEXT:,} characters")
 
 
 def _read_text(name: str, data: bytes) -> str:
@@ -56,7 +65,15 @@ def _read_pdf(name: str, data: bytes) -> str:
         reader = PdfReader(BytesIO(data))
         if reader.is_encrypted and not reader.decrypt(""):
             raise UnreadableSource(f"{name}: it needs a password")
-        return "\n\n".join(page.extract_text() for page in reader.pages)
+        if len(reader.pages) > MOST_PAGES:
+            raise UnreadableSource(f"{name}: it has more than {MOST_PAGES:,} pages")
+        # Counted page by page, because a small file can unfold to a text that fills the memory.
+        pages: list[str] = []
+        for page in reader.pages:
+            pages.append(page.extract_text())
+            if sum(map(len, pages)) > LONGEST_TEXT:
+                raise _too_long(name)
+        return "\n\n".join(pages)
     except UnreadableSource:
         raise
     except Exception as error:  # a broken PDF can raise nearly anything in pypdf

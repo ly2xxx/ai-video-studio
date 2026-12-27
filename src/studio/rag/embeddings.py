@@ -6,7 +6,7 @@ import re
 from llama_index.core.base.embeddings.base import BaseEmbedding
 from openai import OpenAI
 from openai.types import CreateEmbeddingResponse
-from pydantic import PrivateAttr
+from pydantic import BaseModel, ConfigDict, FiniteFloat, PrivateAttr, TypeAdapter, ValidationError
 
 from studio.gateways.catalog import OpenAIEmbedding
 from studio.gateways.errors import ModelRefused
@@ -16,10 +16,21 @@ from studio.gateways.openai_client import asking, expect
 WORDS = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]|[^\W\u3040-\u30ff\u3400-\u9fff]+")
 
 
+class Vector(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    index: int
+    embedding: list[FiniteFloat]
+
+
+VECTORS = TypeAdapter(list[Vector])
+
+
 class HashEmbedding(BaseEmbedding):
     """Counts words. Two texts are near when they share words, which is enough for tests and a demo."""
 
     dimensions: int
+    model_name: str = "words"
 
     def _get_text_embedding(self, text: str) -> list[float]:
         counts = [0.0] * self.dimensions
@@ -51,12 +62,19 @@ class OpenAICompatibleEmbedding(BaseEmbedding):
             answer = self._client.embeddings.create(
                 model=profile.model, input=texts, dimensions=profile.dimensions, encoding_format="float"
             )
-        found = {item.index: item.embedding for item in expect(CreateEmbeddingResponse, answer, profile.id).data or ()}
-        vectors = [found.get(place) or [] for place in range(len(texts))]
-        # Some servers ignore `dimensions`, or leave a text out. Then a piece would have another one's meaning.
-        if len(found) != len(texts) or any(len(vector) != profile.dimensions for vector in vectors):
-            raise ModelRefused(f"{profile.id} did not give {profile.dimensions} numbers for each text")
-        return vectors
+        # Some servers ignore `dimensions` or leave a text out, and openai hands on whatever they send.
+        problem = ModelRefused(f"{profile.id} did not give {profile.dimensions} numbers for each text")
+        try:
+            items = VECTORS.validate_python(expect(CreateEmbeddingResponse, answer, profile.id).data)
+        except ValidationError:
+            raise problem from None
+        vectors = {item.index: item.embedding for item in items}
+        # A vector of zeros has no direction, so nothing can be near it.
+        if vectors.keys() != set(range(len(texts))) or len(items) != len(texts):
+            raise problem
+        if any(len(vector) != profile.dimensions or not any(vector) for vector in vectors.values()):
+            raise problem
+        return [vectors[place] for place in range(len(texts))]
 
     def _get_text_embedding(self, text: str) -> list[float]:
         return self._get_text_embeddings([text])[0]

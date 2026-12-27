@@ -14,6 +14,8 @@ def source_key(run_id: str, name: str) -> str:
     encoded = quote(name, safe="")
     if not name.strip() or len(encoded) > LONGEST_NAME:
         raise ValueError("a file's name must not be empty, or longer than 800 bytes")
+    if name in {".", ".."} or "\0" in name:  # `quote` leaves dots alone, and these two mean folders
+        raise ValueError(f"{name!r} is not a name for a file")
     return sources_prefix(run_id) + encoded
 
 
