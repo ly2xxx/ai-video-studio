@@ -302,6 +302,30 @@ def typewriter(x: float, y: float, scale: float = 1) -> str:
     )
 
 
+def slip(x: float, y: float, turn: float = 0, scale: float = 1, stripe: str = "#4c8a55", label: str = "slip") -> str:
+    """A library slip: a few lines copied from a book, and a stripe in the colour of that book."""
+    lines = path("M-30 -6 L30 -6 M-30 6 L24 6 M-30 18 L12 18", width=3, stroke="#8a8577")
+    return group(
+        f"prop:{label}",
+        x,
+        y,
+        [rect(-40, -28, 80, 56, "#fdf8ea", 4, 4), rect(-40, -28, 80, 13, stripe, 3, 3), lines],
+        scale,
+        turn,
+    )
+
+
+def cabinet(x: float, y: float, scale: float = 1) -> str:
+    """The library's cabinet, with a drawer for every film. It stands on `y`."""
+    parts = [rect(-110, -250, 220, 250, "#8a5a34", 6, 6)]
+    for row in range(3):
+        for column in range(2):
+            left, top = -98 + column * 100, -238 + row * 78
+            parts += [rect(left, top, 94, 68, "#b98a5a", 4, 4), circle(left + 47, top + 44, 6, "#e0a526", 3)]
+            parts.append(rect(left + 27, top + 12, 40, 16, "#fdf8ea", 3, 2))
+    return group("prop:cabinet", x, y, parts, scale)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
