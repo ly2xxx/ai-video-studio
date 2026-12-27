@@ -1,0 +1,56 @@
+"""Who may ask, and who is asking."""
+
+import secrets
+from http import HTTPStatus
+from typing import Annotated
+from urllib.parse import unquote
+
+from fastapi import Depends, Header
+from fastapi.security import HTTPBearer
+from pydantic import SecretStr, TypeAdapter, ValidationError
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from studio.api.errors import Refusal, answer_with
+from studio.domain import Text
+
+NAME: TypeAdapter[str] = TypeAdapter(Text)
+LONGEST_NAME = 100
+describe_token = HTTPBearer(auto_error=False, description="Needed when the studio has STUDIO_API_TOKEN.")
+"""It only puts the token into the API's description. `TokenCheck` asks for it."""
+
+
+class TokenCheck:
+    """Asks for the token before a request's body is read, so that a stranger can't keep the studio busy with one."""
+
+    def __init__(self, app: ASGIApp, expected: SecretStr | None) -> None:
+        self._app = app
+        self._expected = None if expected is None else expected.get_secret_value().encode()
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith("/api") and not self._may_enter(scope):
+            answer = answer_with(HTTPStatus.UNAUTHORIZED, "unauthorized", "this studio needs its token")
+            answer.headers["WWW-Authenticate"] = "Bearer"
+            await answer(scope, receive, send)
+            return
+        await self._app(scope, receive, send)
+
+    def _may_enter(self, scope: Scope) -> bool:
+        if self._expected is None:
+            return True
+        scheme, _, token = dict(scope["headers"]).get(b"authorization", b"").partition(b" ")
+        return scheme.lower() == b"bearer" and secrets.compare_digest(token.strip(), self._expected)
+
+
+def read_actor(x_studio_actor: Annotated[str, Header(description="Your name, percent-encoded.")] = "operator") -> str:
+    """The name for the audit trail. It is taken on trust: the token says who may ask, not who it is."""
+    try:
+        name = NAME.validate_python(unquote(x_studio_actor))
+    except ValidationError:
+        name = ""
+    if not 0 < len(name) <= LONGEST_NAME:
+        message = f"a name has 1 to {LONGEST_NAME} characters"
+        raise Refusal(HTTPStatus.UNPROCESSABLE_ENTITY, "invalid_request", message, field="X-Studio-Actor")
+    return name
+
+
+Actor = Annotated[str, Depends(read_actor)]

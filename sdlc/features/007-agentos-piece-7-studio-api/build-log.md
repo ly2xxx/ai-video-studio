@@ -31,3 +31,21 @@
 - The scripting gateway is made for each run from the profile the run names, not once for `mock`.
 - A run that is queued when the container closes stays queued in memory and goes with it; its state is in the database. That is tested in phase 4 the other way round: `working()` finishes what is queued.
 - The tests of the settings are here: the token is read, stripped, not shown, and refused when it is empty.
+
+## Phase 3: Routes, refusals, access and uploads
+
+**Status:** done
+
+**Files:** `pyproject.toml`, `uv.lock`, `src/studio/api/{__init__,access,app,errors,uploads,views}.py`, `tests/api/{__init__,conftest,test_access,test_runs,test_uploads}.py`
+
+**Built:** the studio's API. A request is checked, saved and queued, and answered before any work is done, so any copy can answer any request. Every refusal has one shape: a code, a sentence and the field. The token is asked for before a request's body is read, and a body is read no further than its limit.
+
+**Verify:** `python -m pytest tests/api/test_access.py tests/api/test_runs.py tests/api/test_uploads.py -v`: 40 passed.
+
+**Deviations:**
+- `/healthz` and `/readyz` answer `{"status": "ok"}`, so that a person who looks sees something.
+- A run without a file is refused (`invalid_request`, field `files`): a script cites its sources, so without one the run could only fail.
+- `ApiError` and `Refusal` are as planned; `answer_with` builds every refusal, and cleans the sentence, which can repeat what a stranger sent.
+- The limits are constants of the module, and the tests make them small, instead of parameters that only tests would use.
+- There is no test that each handler is a plain function: FastAPI keeps the included routes to itself. All handlers are in one file, and the review looked at them.
+- `studio.api` exports nothing by itself.
