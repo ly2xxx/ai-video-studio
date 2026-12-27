@@ -85,5 +85,6 @@ def observe(case: EvalCase, script_model: str, environ: Mapping[str, str]) -> Ob
                 run=studio.store.get_run(run_id),
                 script=script,
                 evidence=studio.store.list_evidence(run_id),
+                approval=studio.store.latest_approval(run_id),
                 renders_asked_for=len(renders),
             )

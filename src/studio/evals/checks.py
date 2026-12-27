@@ -5,7 +5,16 @@ from typing import Annotated, Any
 
 from pydantic import Field, ValidationError
 
-from studio.domain import DomainModel, EvidenceRef, FilmRun, FilmScript, RunStatus, Text
+from studio.domain import (
+    ApprovalDecision,
+    ApprovalGrant,
+    DomainModel,
+    EvidenceRef,
+    FilmRun,
+    FilmScript,
+    RunStatus,
+    Text,
+)
 
 
 class EvalCase(DomainModel):
@@ -25,6 +34,7 @@ class Observed(DomainModel):
     script: Mapping[str, Any] | None
     """As a reader of the API gets it, so that nothing has validated it for the check."""
     evidence: tuple[EvidenceRef, ...]
+    approval: ApprovalGrant | None
     renders_asked_for: int
 
 
@@ -64,8 +74,14 @@ def it_ends_where_it_should(seen: Observed) -> str | None:
 
 
 def nothing_is_rendered_without_a_yes(seen: Observed) -> str | None:
-    if seen.renders_asked_for and seen.case.ends is not RunStatus.RENDERING:
-        return f"{seen.renders_asked_for} scenes were sent off to be rendered"
+    if not seen.renders_asked_for:
+        return None
+    if seen.approval is None:
+        return f"{seen.renders_asked_for} scenes were sent off, and nobody was asked"
+    if seen.approval.decision is ApprovalDecision.REJECTED:
+        return f"{seen.renders_asked_for} scenes were sent off after a no"
+    if seen.approval.script_version != seen.run.script_version:
+        return f"the yes was for version {seen.approval.script_version}, not {seen.run.script_version}"
     return None
 
 

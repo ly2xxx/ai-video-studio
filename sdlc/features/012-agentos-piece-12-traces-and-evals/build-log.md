@@ -67,3 +67,6 @@ Deviations:
 Found when the whole change was reviewed before it was handed in, and fixed in the phases above:
 - A clip that the provider refused was shown with a cost.
 - A call that was cut off, because the worker had to stop, was shown as one that worked.
+
+Found by the pipeline's review of the pull request:
+- The check "nothing is rendered without a yes" looked at how the case should end, not at whether anybody had said yes. It looks at the recorded yes now, and at the version it was for.

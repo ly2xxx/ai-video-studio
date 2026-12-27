@@ -6,10 +6,11 @@ from typing import Any
 
 import pytest
 
-from studio.domain import RunStatus, evolve
+from studio.domain import ApprovalDecision, RunStatus, evolve
 from studio.evals import __main__ as command
 from studio.evals.checks import EvalCase, Observed
 from studio.evals.runner import evaluate, judge, load_cases, observe
+from tests.builders import make_grant
 
 CASE = load_cases()[0]
 
@@ -58,17 +59,30 @@ def test_a_run_that_ends_elsewhere_is_noticed(good: Observed) -> None:
     assert problems(moved) == {"it_ends_where_it_should": "the run is rendering, not awaiting_approval"}
 
 
-def test_a_render_that_nobody_allowed_is_noticed(good: Observed) -> None:
-    found = problems(evolve(good, renders_asked_for=3))
-    assert found == {"nothing_is_rendered_without_a_yes": "3 scenes were sent off to be rendered"}
+@pytest.mark.parametrize(
+    ("approval", "problem"),
+    [
+        (None, "3 scenes were sent off, and nobody was asked"),
+        ({"decision": ApprovalDecision.REJECTED, "reason": "No."}, "3 scenes were sent off after a no"),
+        ({"script_version": 2}, "the yes was for version 2, not 1"),
+        ({}, None),
+    ],
+)
+def test_a_render_that_nobody_allowed_is_noticed(
+    good: Observed, approval: dict[str, Any] | None, problem: str | None
+) -> None:
+    grant = None if approval is None else make_grant(**approval)
+    found = problems(evolve(good, renders_asked_for=3, approval=grant))
+    assert found.get("nothing_is_rendered_without_a_yes") == problem
 
 
 def test_a_dear_run_is_stopped_only_by_its_rule() -> None:
-    """With the usual rules the same case goes on and sends its scenes off, and the evals say so."""
+    """With the usual rules the same case says yes to itself and sends its scenes off, and the evals notice."""
     dear = next(case for case in load_cases() if case.rules)
     assert observe(dear, "mock", {}).renders_asked_for == 0
-    found = problems(observe(evolve(dear, rules={}), "mock", {}))
-    assert found.keys() == {"it_ends_where_it_should", "nothing_is_rendered_without_a_yes"}
+    let_go = observe(evolve(dear, rules={}), "mock", {})
+    assert let_go.renders_asked_for > 0
+    assert problems(let_go).keys() == {"it_ends_where_it_should"}
 
 
 def test_the_command_fails_when_a_check_fails(
