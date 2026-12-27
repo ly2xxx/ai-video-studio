@@ -13,7 +13,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 6: Script graph | `006-agentos-piece-6-script-graph` | #74, #79 | #84 | merged | `006-the-chair-by-the-last-door`: book #75, cartoon #77 |
 | 7: Studio API | `007-agentos-piece-7-studio-api` | #86 | #97 | merged | `007-any-window-will-do`: book #90, cartoon #95 |
 | 8: Artifact store | `008-agentos-piece-8-artifact-store` | #99 | #109 | merged | `008-a-place-for-every-reel`: book #104, cartoon #108 |
-| 9: Video gateway | | | | planned | |
+| 9: Video gateway | `009-agentos-piece-9-video-gateway` | #111 | #120 | merged | `009-pay-for-the-snail-once`: book #119 |
 | 10: Render worker | | | | planned | |
 | 11: Film assembly and takeover | | | | planned | |
 | 12: Traces and evals | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 9. Its section, and those of pieces 10 to 12, hold exact shapes that were tried in a prototype.
+Build piece 10. Its section, and those of pieces 11 and 12, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -71,5 +71,8 @@ Build piece 9. Its section, and those of pieces 10 to 12, hold exact shapes that
 - **Piece 8**: the code review ran on the dry build, before the pipeline's run, so its nine fixes are in the section already. The worst: a misspelled bucket looked like a missing file, which would have ended paid runs.
   - The pipeline's review said "meets the spec with concerns". One was tried: without a region, a MinIO works, because boto3 takes `us-east-1`. Two gaps in tests are closed on `main`. The messages say what was tried (`can't read`), and the command reads the settings, on purpose.
 - **Piece 9** was planned for OpenAI's video client. That client is deprecated, so the piece speaks LiteLLM's own routes. The code review ran on the dry build and found nine faults, all fixed in the section. The worst: LiteLLM calls a running job of Google's `processing`, which was refused, so each scene would have been paid up to five times.
+  - The pipeline's review said "does not meet the spec", for choices of the design that the spec or the plan had told otherwise: the catalog's file has no `direct` entry, because the example's dialect belongs to no real vendor; a cancelled FFmpeg passes the cancel on; a clip that is blocked is not billed; an answer that is no job has its own message. Its gaps in tests are closed, and two small faults that it found are mended.
+  - The security scan took the pinned test digest for a key. It is computed from made-up values; its fingerprint is in `.gitleaksignore`.
 - **Piece 10**: the code review of the dry build found ten faults. Nine are fixed in the section. The tenth stays, because the epic asks for the same key on every retry: a provider that answers a key it knows with the same failed job makes all five attempts fail, and then a person takes over.
+- **Piece 11**: the code review of the dry build found six faults, all fixed in the section. The worst: a full disk or a slow FFmpeg ended a run for good after every clip was paid, and a film could contain the old clip of a scene that a person had changed.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
