@@ -15,6 +15,10 @@ def test_only_this_computer_reaches_a_port() -> None:
     assert [port for port in ports if not port.startswith("127.0.0.1:")] == []
 
 
+def test_nobody_has_more_rights_than_a_plain_user() -> None:
+    assert {name for name, service in SERVICES.items() if service.get("cap_drop") != ["ALL"]} == set()
+
+
 def test_everything_that_stays_up_comes_back_after_a_restart() -> None:
     assert {name for name, service in SERVICES.items() if service.get("restart") != "unless-stopped"} == {"migrate"}
 

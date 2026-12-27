@@ -53,6 +53,11 @@ def test_another_website_can_not_use_the_studio(desk: Desk, sender: str) -> None
     assert desk.client.get("/api/runs").json()["runs"] == []
 
 
+def test_another_website_does_not_learn_whether_there_is_a_token(open_studio: OpenStudio) -> None:
+    client = open_studio(api_token=TOKEN).client
+    assert refusal(client.get("/api/runs", headers={"Sec-Fetch-Site": "cross-site"})) == (403, "other_website", None)
+
+
 @pytest.mark.parametrize("sender", ["same-origin", "none"])
 def test_the_studios_own_page_can(desk: Desk, sender: str) -> None:
     assert desk.client.get("/api/runs", headers={"Sec-Fetch-Site": sender}).status_code == 200

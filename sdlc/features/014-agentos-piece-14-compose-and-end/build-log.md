@@ -67,3 +67,5 @@ Deviations:
 ## Review fixes
 
 The code was reviewed before this build, with `code-review`. It found six faults, and all are fixed here: any website could start films in a studio without a token; LiteLLM's proxy could order, and pay, a clip three times; the database, the queue and the storage stayed down after a restart of the computer; Nginx kept the API's old address for ever; the model for clips had been retired by its provider; the README had links to nowhere. While checking the last model, the one for scripts turned out to be retired, too.
+
+After the build, the pipeline's review found that five of Compose's services kept their Linux capabilities, although the design says they are dropped. Now none has any, and the whole stack was started, used and restarted that way. A test proves that another website is refused before the token is asked for.

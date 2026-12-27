@@ -9,7 +9,13 @@
 
 name: ai-video-studio
 
+# Nobody needs more than a plain user has.
+x-plain: &plain
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 x-studio: &studio
+  <<: *plain
   build: &build
     context: .
     dockerfile: docker/studio.Dockerfile
@@ -32,12 +38,12 @@ x-studio: &studio
     LITELLM_API_KEY:
   read_only: true
   tmpfs: /tmp
-  cap_drop: [ALL]
-  security_opt: ["no-new-privileges:true"]
 
 services:
   postgres:
+    <<: *plain
     image: pgvector/pgvector:pg16
+    user: postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: studio
@@ -51,7 +57,9 @@ services:
       retries: 30
 
   redis:
+    <<: *plain
     image: redis:7-alpine
+    user: redis
     restart: unless-stopped
     # What waits in the queue is still there after a restart.
     command: ["redis-server", "--appendonly", "yes"]
@@ -64,6 +72,7 @@ services:
 
   # Speaks S3, as AWS does. It makes its key and the bucket when it starts for the first time.
   storage:
+    <<: *plain
     image: dxflrs/garage:v2.6.0
     restart: unless-stopped
     command: ["/garage", "server", "--single-node", "--default-bucket"]
@@ -121,6 +130,7 @@ services:
       retries: 20
 
   frontend:
+    <<: *plain
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
@@ -134,8 +144,6 @@ services:
     restart: unless-stopped
     read_only: true
     tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101"]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
       interval: 5s
@@ -145,6 +153,7 @@ services:
   # docker compose --profile litellm up: one door to many providers. Choose "LiteLLM proxy" in the
   # studio, and put its key and your providers' into .env.
   litellm:
+    <<: *plain
     profiles: [litellm]
     image: litellm/litellm:v1.115.1
     restart: unless-stopped
@@ -165,6 +174,7 @@ services:
   # http://localhost:16686. The studio sends it traces when .env has
   # STUDIO_OTLP_ENDPOINT=http://traces:4318/v1/traces
   traces:
+    <<: *plain
     profiles: [observability]
     image: jaegertracing/jaeger:2.23.0
     restart: unless-stopped
