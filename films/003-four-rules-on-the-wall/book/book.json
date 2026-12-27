@@ -1,0 +1,283 @@
+{
+  "film": "003-four-rules-on-the-wall",
+  "title": "Four Rules on the Wall",
+  "logline": "The gatekeeper decides by the weather, until four rules on the wall decide instead.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/1-p1.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/1-p1.svg",
+      "narration": "Nobody got a camera without asking Bo. On sunny days Bo said yes, and on rainy days Bo said no. This Monday it rained.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "不行。",
+          "gloss": "No."
+        }
+      ],
+      "shot": "A rainy day by the studio door; the gatekeeper stops the film maker, who holds out a ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/1-p2.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/1-p2.svg",
+      "narration": "On Tuesday Tomas brought the same film and the same ticket. Nothing about it was new. But the sun was out.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "当然可以！",
+          "gloss": "Of course!"
+        }
+      ],
+      "shot": "A sunny day by the same door; the gatekeeper smiles and waves the puzzled film maker in.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/2-p1.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/2-p1.svg",
+      "narration": "Mara did not want to look out of the window before every film. So Bo wrote down what a yes needs, and hung it where everybody could read it.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "这样大家都看得懂。",
+          "gloss": "Now everybody can read it."
+        }
+      ],
+      "shot": "The office; the gatekeeper hangs up a board with four rules while the director watches.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/2-p2.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/2-p2.svg",
+      "narration": "There were four rules. Not too many scenes. Not too much money. Only a little money when nobody has signed. And some words stay outside.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "就这四条。",
+          "gloss": "Just these four."
+        }
+      ],
+      "shot": "The board from close by, with a small picture for each of its four rules, and the gatekeeper beside it.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/3-p1.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/3-p1.svg",
+      "narration": "Tomas brought thirteen scenes, and twelve was the most. He went home and cut one. Now the film cost too much. He went home again.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "你为什么不早说？",
+          "gloss": "Why did you not say so before?"
+        }
+      ],
+      "shot": "By the door; the tired film maker carries a pile of reels and the gatekeeper points at the board.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/3-p2.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/3-p2.svg",
+      "narration": "That was a fair question. From then on Bo read the whole board every time, and told people everything that was wrong in one go.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "一共三个问题。",
+          "gloss": "Three problems in all."
+        }
+      ],
+      "shot": "The gatekeeper holds up three marks on the board at once; the film maker writes them down.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/3-p3.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/3-p3.svg",
+      "narration": "One day a rude word stopped the snail film. It was not really there. Four of its letters stood in the middle of the snail's name, Gregore. Since then Bo looks for whole words.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "那是它的名字！",
+          "gloss": "That is his name!"
+        }
+      ],
+      "shot": "The director defends an offended snail on a table; the gatekeeper hides behind one hand.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/4-p1.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/4-p1.svg",
+      "narration": "One evening there was nobody at the door. Pip could have walked straight in. But no answer is not a yes. So Pip stood still and waited.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "我等着。",
+          "gloss": "I will wait."
+        }
+      ],
+      "shot": "Evening by the studio door; the little runner waits alone beside an empty chair with a ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/4-p2.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/4-p2.svg",
+      "narration": "In spring the studio had more money to spend. Nobody built a new door, and nobody sent Bo to school. Mara changed one number on the board.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "好了。",
+          "gloss": "Done."
+        }
+      ],
+      "shot": "The office; the director writes on the board with a pencil and the gatekeeper nods.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/003-four-rules-on-the-wall/book/pictures/4-p3.jpg",
+      "illustration": "films/003-four-rules-on-the-wall/book/illustrations/4-p3.svg",
+      "narration": "Programmers call the board a policy, and Bo's work a policy engine. It says no before a camera runs. So a no costs nothing, whatever the weather.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "下雨也一样。",
+          "gloss": "Even in the rain."
+        }
+      ],
+      "shot": "The cinema; the gatekeeper stands under an umbrella between the film maker and the director, below the snail on the screen.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    },
+    {
+      "card": "board",
+      "kit": "cards/kit/board.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    }
+  ],
+  "pdf": "four-rules-on-the-wall.pdf"
+}
