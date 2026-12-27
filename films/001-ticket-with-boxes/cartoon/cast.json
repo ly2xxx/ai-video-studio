@@ -1,0 +1,126 @@
+{
+  "people": {
+    "mara": {
+      "name": "Mara"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "tomas": {
+      "name": "Tomas"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "scrap"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "tomas",
+        "pip"
+      ],
+      "props": [
+        "scrap",
+        "reel"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "snail"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "scrap",
+        "scrap-two",
+        "scrap-three"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "ticket"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "ticket"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "ticket"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "tomas",
+        "pip"
+      ],
+      "props": [
+        "ticket",
+        "reel"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "mara",
+        "pip",
+        "tomas"
+      ],
+      "props": [
+        "snail"
+      ]
+    }
+  }
+}
