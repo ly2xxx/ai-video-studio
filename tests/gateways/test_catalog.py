@@ -51,7 +51,7 @@ def test_a_run_remembers_what_its_video_model_can_do() -> None:
         ("api_key_env: OPENAI_API_KEY", "api_key: sk-123", "api_key"),
         ("base_url: https://api.openai.com/v1", "base_url: api.openai.com", "base_url"),
         ("clip_seconds: [4, 6, 8]", "clip_seconds: [0]", "clip_seconds"),
-        ("prompt_cost_per_1k_usd: 0.00025", "prompt_cost_per_1k_usd: -1", "prompt_cost_per_1k_usd"),
+        ("prompt_cost_per_1k_usd: 0.0002", "prompt_cost_per_1k_usd: -1", "prompt_cost_per_1k_usd"),
         (VALID, "scripting: []", "scripting"),
         (VALID, "", "ModelCatalog"),
     ],

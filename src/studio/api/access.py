@@ -41,6 +41,23 @@ class TokenCheck:
         return scheme.lower() == b"bearer" and secrets.compare_digest(token.strip(), self._expected)
 
 
+class OwnPagesOnly:
+    """Refuses what a browser sends for another website. Without it, any page that somebody opens could start films in
+    their studio, because a studio on their own computer often has no token. Other programs don't send this header."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith("/api"):
+            sender = dict(scope["headers"]).get(b"sec-fetch-site", b"none")
+            if sender not in (b"same-origin", b"none"):
+                answer = answer_with(HTTPStatus.FORBIDDEN, "other_website", "another website can't use this studio")
+                await answer(scope, receive, send)
+                return
+        await self._app(scope, receive, send)
+
+
 def read_actor(x_studio_actor: Annotated[str, Header(description="Your name, percent-encoded.")] = "operator") -> str:
     """The name for the audit trail. It is taken on trust: the token says who may ask, not who it is."""
     try:
