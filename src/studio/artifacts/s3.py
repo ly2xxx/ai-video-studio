@@ -31,7 +31,8 @@ def make_s3_client(region: str | None, endpoint: str | None, *, patient: bool = 
         retries={"mode": "standard", "total_max_attempts": 3 if patient else 1},
         # AWS links must name the bucket's region in their address, or a browser is sent on and the signature fails.
         # MinIO has no address for each bucket.
-        s3={"addressing_style": "path" if endpoint else "virtual"},
+        # us-east-1 has an address with its name, like the others, and one without. The page expects the first.
+        s3={"addressing_style": "path" if endpoint else "virtual", "us_east_1_regional_endpoint": "regional"},
     )
     return session.client("s3", endpoint_url=endpoint, config=config)
 

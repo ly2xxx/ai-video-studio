@@ -1,0 +1,96 @@
+{{- $part := dict "root" . "component" "frontend" }}
+{{- $hosts := .Values.frontend.hosts }}
+{{- if .Values.ingress.enabled }}{{ $hosts = append $hosts .Values.ingress.host }}{{ end }}
+{{- $bucket := printf "https://%s.s3.%s.amazonaws.com" .Values.storage.bucket .Values.storage.region }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-frontend
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels: {{- include "studio.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "studio.labels" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "studio.podSecurity" 101 | nindent 8 }}
+      containers:
+        - name: frontend
+          image: {{ include "studio.image" $part }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            # Nginx doesn't complete a short name, so it gets the whole one.
+            - name: STUDIO_API
+              value: {{ .Release.Name }}-api.{{ .Release.Namespace }}.svc.cluster.local:8000
+            - name: STUDIO_HOSTS
+              value: {{ join " " $hosts | quote }}
+            # Films come straight from the storage.
+            - name: STUDIO_STORAGE_ORIGIN
+              value: {{ .Values.storage.publicEndpointUrl | default .Values.storage.endpointUrl | default $bucket | quote }}
+          readinessProbe: &healthy
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe: *healthy
+          lifecycle:
+            preStop:
+              exec: { command: ["sleep", "5"] }
+          securityContext: {{- include "studio.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.frontend.resources | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: conf, mountPath: /etc/nginx/conf.d }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 1Gi }
+        - name: conf
+          emptyDir: { sizeLimit: 1Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+  {{- with .Values.frontend.service.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.frontend.service.type }}
+  selector: {{- include "studio.selector" $part | nindent 4 }}
+  ports:
+    - { name: http, port: 80, targetPort: http }
+{{- if .Values.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "studio.labels" $part | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tlsSecret }}
+  tls:
+    - secretName: {{ . }}
+      hosts: [{{ $.Values.ingress.host | quote }}]
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-frontend
+                port: { name: http }
+{{- end }}

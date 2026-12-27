@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install check format evals up down logs smoke helm-values
+.PHONY: help install check format evals up down logs smoke helm-values connect push deploy undeploy
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -39,3 +39,15 @@ smoke: ## Make one offline film in the running studio, and fetch it
 
 helm-values: ## Write what Terraform made into the chart's values for EKS
 	terraform -chdir=infra/terraform output -json | uv run --no-sync python scripts/helm_values.py deploy/helm/values-eks.yaml
+
+connect: ## Write the way to the cluster into deploy/kubeconfig
+	scripts/eks.sh connect
+
+push: ## Build the images of this commit and send them to ECR
+	scripts/eks.sh push
+
+deploy: ## Install this commit on the cluster, or upgrade to it
+	scripts/eks.sh deploy
+
+undeploy: ## Take the studio off the cluster, with its database
+	scripts/eks.sh undeploy

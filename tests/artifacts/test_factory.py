@@ -22,6 +22,7 @@ def test_links_have_the_address_that_a_browser_reaches() -> None:
         return make_artifact_store(chosen).presign_get("runs/1/a", 60).partition("?")[0]
 
     assert link(s3_region="eu-west-2") == "https://studio.s3.eu-west-2.amazonaws.com/runs/1/a"
+    assert link(s3_region="us-east-1") == "https://studio.s3.us-east-1.amazonaws.com/runs/1/a"
     inside, outside = "http://minio:9000", "http://localhost:9000"
     assert link(s3_endpoint_url=inside, s3_public_endpoint_url=outside) == "http://localhost:9000/studio/runs/1/a"
 

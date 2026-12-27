@@ -1,6 +1,6 @@
-# The proxy of `docker compose --profile litellm`. The names on the left are those that the studio's
+# The LiteLLM proxy, of Compose and of the chart. The names on the left are those that the studio's
 # catalog asks for (src/studio/gateways/catalog.yaml); behind each may stand any model that LiteLLM knows.
-# Providers retire their models: when one is refused, look for its successor. Keys come from .env. None is written here.
+# Providers retire their models: when one is refused, look for its successor. Keys come from the environment. None is written here.
 model_list:
   - model_name: studio-script
     litellm_params:

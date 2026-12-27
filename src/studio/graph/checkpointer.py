@@ -10,7 +10,8 @@ from psycopg import Connection
 from psycopg.conninfo import make_conninfo
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool
-from sqlalchemy import make_url
+from sqlalchemy import Connection as Database
+from sqlalchemy import inspect, make_url, text
 
 from studio.settings import Settings
 
@@ -38,3 +39,13 @@ def make_checkpoint_tables(settings: Settings) -> None:
     with open_checkpointer(settings) as checkpointer:
         if isinstance(checkpointer, PostgresSaver):
             checkpointer.setup()
+
+
+def has_checkpoint_tables(database: Database) -> bool:
+    """As the installed version of LangGraph wants them. It counts its own changes, beside those of the studio."""
+    if database.dialect.name == "sqlite":
+        return True
+    if not inspect(database).has_table("checkpoint_migrations"):
+        return False
+    newest: int | None = database.scalar(text("SELECT max(v) FROM checkpoint_migrations"))
+    return newest is not None and newest >= len(PostgresSaver.MIGRATIONS) - 1

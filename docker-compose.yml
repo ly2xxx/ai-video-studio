@@ -162,7 +162,7 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    volumes: ["./deploy/litellm/config.yaml:/etc/litellm.yaml:ro"]
+    volumes: ["./deploy/helm/ai-video-studio/files/litellm.yaml:/etc/litellm.yaml:ro"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
       interval: 5s
