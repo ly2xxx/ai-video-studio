@@ -17,7 +17,9 @@ Attempt = Annotated[int, Field(ge=1)]
 
 def idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig) -> str:
     """The name of one paid job. The same work always gets the same name, so a provider bills it once."""
-    parts = [run_id, script_version, scene_id, video_model.model_dump(mode="json")]
+    price = f"{video_model.cost_per_second_usd.normalize():f}"  # 0.05 and 0.050 are one price
+    model = video_model.model_dump(mode="json") | {"cost_per_second_usd": price}
+    parts = [run_id, script_version, scene_id, model]
     return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 

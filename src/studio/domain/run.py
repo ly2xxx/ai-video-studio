@@ -2,9 +2,9 @@
 
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from studio.domain.base import DomainModel, Text, UtcTime, evolve
 from studio.domain.enums import OutcomePath, RunStatus
@@ -65,6 +65,12 @@ class FilmRun(DomainModel):
     film_key: Text | None = None
     created_at: UtcTime
     updated_at: UtcTime
+
+    @model_validator(mode="after")
+    def _a_stop_says_why(self) -> Self:
+        if self.status in {RunStatus.STOPPED_WITHOUT_RENDER, RunStatus.FAILED} and self.stop_reason is None:
+            raise ValueError(f"a run that is {self.status} needs a stop_reason")
+        return self
 
 
 def transition(run: FilmRun, to: RunStatus, **changes: object) -> FilmRun:

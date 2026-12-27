@@ -17,6 +17,11 @@ def test_the_key_outlives_a_trip_through_json() -> None:
     assert idempotency_key(RUN_ID, 1, "s01", saved) == KEY
 
 
+@pytest.mark.parametrize("price", ["0.050", "5E-2", "0.05000"])
+def test_the_same_price_written_differently_has_the_same_key(price: str) -> None:
+    assert idempotency_key(RUN_ID, 1, "s01", make_video_model(cost_per_second_usd=price)) == KEY
+
+
 def test_the_key_is_pinned() -> None:
     """A changed recipe would give work already paid for a new name, and a provider would bill it again."""
     assert KEY == "a90720ba3f0a4c05e88fdfe74ecc394163d61af2b87c4603f9acde516e9c5d81"

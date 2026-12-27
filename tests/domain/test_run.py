@@ -12,9 +12,9 @@ FINAL = {RunStatus.COMPLETED, RunStatus.STOPPED_WITHOUT_RENDER, RunStatus.CANCEL
 
 @pytest.mark.parametrize(("current", "to"), list(product(RunStatus, RunStatus)))
 def test_only_the_listed_steps_are_taken(current: RunStatus, to: RunStatus) -> None:
-    run = make_run(status=current)
+    run = make_run(status=current, stop_reason="made for the test")
     if to in ALLOWED_TRANSITIONS[current]:
-        assert transition(run, to).status is to
+        assert transition(run, to, stop_reason="tried it").status is to
     else:
         with pytest.raises(InvalidTransition):
             transition(run, to)
@@ -58,6 +58,12 @@ def test_a_step_brings_its_changes_with_it() -> None:
     )
     assert (stopped.outcome, stopped.stop_reason) == (OutcomePath.STOP_WITHOUT_RENDER, "over budget")
     assert run.status is RunStatus.DRAFTING
+
+
+@pytest.mark.parametrize("to", [RunStatus.STOPPED_WITHOUT_RENDER, RunStatus.FAILED])
+def test_a_run_that_stops_says_why(to: RunStatus) -> None:
+    with pytest.raises(ValidationError, match=f"a run that is {to} needs a stop_reason"):
+        transition(make_run(status=RunStatus.DRAFTING), to)
 
 
 def test_a_steps_changes_are_checked() -> None:
