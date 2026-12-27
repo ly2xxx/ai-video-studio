@@ -1,0 +1,10 @@
+# Copy this file to backend.hcl, which git ignores, and name a bucket of your own for the state.
+# It must be there already, and it isn't the studio's bucket: that one goes with `terraform destroy`.
+
+bucket  = "my-terraform-state"
+key     = "ai-video-studio/terraform.tfstate"
+region  = "eu-west-1"
+encrypt = true
+
+# A lock beside the state, so that two runs never write it at once.
+use_lockfile = true

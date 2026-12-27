@@ -12,3 +12,11 @@ dist/
 
 # keys and settings of this computer
 .env
+
+# Terraform's own files, and what a person keeps to themselves
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+backend.hcl
+deploy/helm/values-eks.yaml
