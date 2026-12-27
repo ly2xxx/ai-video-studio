@@ -23,14 +23,14 @@ Numbered lines are new. Everything else is the book, word for word.
 **2-p1**
 
 - Before anybody lifts a stone, the paper is held against the field. What's missing? What's too much?
-- **2. Mara:** I want a shorter list.
+- **2. Mara:** Don't tell me. Write it down.
 - That makes a list: many things to add, nothing to change, nothing to tear down.
 - Mara: First the list, please.
 
 **2-p2**
 
 - Mara reads the list in peace. In the last line it says: tear down the storeroom, with all films in it.
-- **3. Mara:** My hands are shaking.
+- **3. Mara:** My whole summer is in there!
 - Mara: Wait a moment!
 - One word was changed on the paper, nothing more. The list came before the hammer. Luckily.
 
@@ -48,7 +48,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p2**
 
 - The night shift needs the storeroom. Tomas would hand out keys.
-- **4. Bo:** I want no keys.
+- **4. Bo:** Keys? Not again.
 - Keys get lost, Bo says, and gives out a badge. It opens this one storeroom, it's good for a few hours, and then there's a new one.
 - Bo: Show the badge.
 
@@ -63,7 +63,7 @@ Numbered lines are new. Everything else is the book, word for word.
 
 - Quill: Cardboard first.
 - First everything is built of cardboard, by builders who only nod.
-- **6. Quill:** I want one nod.
+- **6. Quill:** One of them nodded twice.
 - It costs nothing and takes a few seconds. Is the door in the right place? Is the badge right? Then the cardboard goes back into the drawer.
 
 **4-p2**
@@ -71,11 +71,11 @@ Numbered lines are new. Everything else is the book, word for word.
 - In the evening all of it goes, and nothing that costs money may stay behind. But the broom stops at the storeroom. There are still films inside.
 - Bo: There are films inside.
 - Somebody has to say it out loud: throw them away.
-- **7. Bo:** I vote keep them.
+- **7. Bo:** I vote we keep them.
 
 **4-p3**
 
 - Programmers say: infrastructure as code. The hall is on paper, the paper is on the shelf, and tomorrow the same hall stands there again. It's still empty.
-- **8. Pip:** I want a crowd.
+- **8. Pip:** It echoes. I like it.
 - Pip is already at the door with the suitcase.
 - Pip: My turn now!

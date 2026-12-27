@@ -1,7 +1,7 @@
 {
   "film": "015-the-hall-on-paper",
   "title": "The Hall on Paper",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -86,7 +86,7 @@
     {
       "panel": "2-p1",
       "who": "mara",
-      "text": "I want a shorter list.",
+      "text": "Don't tell me. Write it down.",
       "mood": "deadpan",
       "added": true,
       "id": "2-p1-2"
@@ -118,7 +118,7 @@
     {
       "panel": "2-p2",
       "who": "mara",
-      "text": "My hands are shaking.",
+      "text": "My whole summer is in there!",
       "mood": "shock",
       "added": true,
       "id": "2-p2-2"
@@ -190,7 +190,7 @@
     {
       "panel": "3-p2",
       "who": "bo",
-      "text": "I want no keys.",
+      "text": "Keys? Not again.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p2-2"
@@ -262,7 +262,7 @@
     {
       "panel": "4-p1",
       "who": "quill",
-      "text": "I want one nod.",
+      "text": "One of them nodded twice.",
       "mood": "deadpan",
       "added": true,
       "id": "4-p1-3"
@@ -302,7 +302,7 @@
     {
       "panel": "4-p2",
       "who": "bo",
-      "text": "I vote keep them.",
+      "text": "I vote we keep them.",
       "mood": "happy",
       "added": true,
       "id": "4-p2-4"
@@ -318,7 +318,7 @@
     {
       "panel": "4-p3",
       "who": "pip",
-      "text": "I want a crowd.",
+      "text": "It echoes. I like it.",
       "mood": "excited",
       "added": true,
       "id": "4-p3-2"
