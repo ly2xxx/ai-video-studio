@@ -12,4 +12,5 @@
   - `[tool.ruff.format] exclude = ["*.md"]` is new: this version of ruff also formats Python inside Markdown, and it rewrote the approved plan.
   - Python 3.12's own syntax for the type parameter of `evolve`, and `Field(ge=0, allow_inf_nan=False)` instead of a function of our own for `UsdAmount`. The behaviour is the plan's.
   - `frontend/tsconfig.json` is stricter than planned (unused names, exact optional properties) and has no `skipLibCheck`.
+  - `frontend/tsconfig.json` also includes `package.json`: without any file, which is so until phase 4, `tsc` stops with TS18003 and the Phase check fails. It goes when the first `.ts` files are there.
   - `npm test` has no test to run until phase 4, so the whole suite is run from there on.
