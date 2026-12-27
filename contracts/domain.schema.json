@@ -799,6 +799,7 @@
       "properties": {
         "character_ids": {
           "items": {
+            "pattern": "\\S",
             "type": "string"
           },
           "title": "Character Ids",
@@ -812,6 +813,7 @@
         },
         "evidence_ids": {
           "items": {
+            "pattern": "\\S",
             "type": "string"
           },
           "minItems": 1,

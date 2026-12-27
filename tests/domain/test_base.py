@@ -38,6 +38,11 @@ def test_text_needs_something_to_read(text: str) -> None:
         evolve(NOTE, text=text)
 
 
+def test_text_has_no_nul_because_postgres_cannot_keep_it() -> None:
+    with pytest.raises(ValidationError, match="NUL"):
+        evolve(NOTE, text="a\0b")
+
+
 @pytest.mark.parametrize("price", ["-0.01", "NaN", "Infinity"])
 def test_an_amount_is_a_real_number_of_at_least_zero(price: str) -> None:
     with pytest.raises(ValidationError):
