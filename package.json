@@ -1,9 +1,16 @@
 {
   "name": "ai-video-studio",
   "private": true,
-  "workspaces": ["frontend"],
+  "workspaces": [
+    "frontend",
+    "contracts"
+  ],
   "scripts": {
     "test": "npm test --workspace frontend",
-    "typecheck": "npm run typecheck --workspace frontend"
+    "typecheck": "npm run typecheck --workspace frontend",
+    "lint": "npm run lint --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "dev": "npm run dev --workspace frontend",
+    "types": "npm run types --workspace contracts"
   }
 }

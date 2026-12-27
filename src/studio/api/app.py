@@ -1,6 +1,7 @@
 """The routes. Handlers are plain functions, so FastAPI runs them in threads and a slow database blocks nobody else."""
 
 from datetime import timedelta
+from functools import partial
 from http import HTTPStatus
 from typing import Annotated
 
@@ -115,8 +116,8 @@ def _studio_routes(container: Container) -> APIRouter:
     @router.get("/runs/{run_id}/film")
     def show_film(run_id: Text) -> FilmLinks:
         key, expires_at = film_key(run_id, _film_version(store.get_run(run_id))), utc_now() + LINK_LASTS
-        url = container.artifacts.presign_get(key, int(LINK_LASTS.total_seconds()))
-        return FilmLinks(video_url=url, expires_at=expires_at)
+        link = partial(container.artifacts.presign_get, key, int(LINK_LASTS.total_seconds()))
+        return FilmLinks(video_url=link(), download_url=link(save_as=f"film-{run_id}.mp4"), expires_at=expires_at)
 
     @router.get("/runs/{run_id}/captions", response_class=Response, responses={200: {"content": {"text/vtt": {}}}})
     def show_captions(run_id: Text) -> Response:

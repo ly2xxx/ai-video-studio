@@ -1080,6 +1080,11 @@
             "pattern": "\\S",
             "title": "Video Url"
           },
+          "download_url": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Download Url"
+          },
           "expires_at": {
             "type": "string",
             "format": "date-time",
@@ -1090,9 +1095,11 @@
         "type": "object",
         "required": [
           "video_url",
+          "download_url",
           "expires_at"
         ],
-        "title": "FilmLinks"
+        "title": "FilmLinks",
+        "description": "They work without a token, until `expires_at`."
       },
       "FilmRun": {
         "properties": {

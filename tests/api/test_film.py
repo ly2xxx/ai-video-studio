@@ -27,6 +27,7 @@ def test_a_run_goes_straight_to_the_film_when_nobody_wants_to_be_asked(desk: Des
     assert (view["approval"]["decision"], view["next_step"]["actions"]) == ("auto_approved", ["watch_film"])
     film = desk.client.get(f"/api/runs/{run_id}/film").json()
     assert film["video_url"].startswith("https://")
+    assert film["download_url"] == f"{film['video_url']}&save_as=film-{run_id}.mp4"
     left = datetime.fromisoformat(film["expires_at"]) - datetime.now(UTC)
     assert timedelta(minutes=59) < left <= timedelta(hours=1)
     assert b"moov" in desk.container.artifacts.get(view["run"]["film_key"])
