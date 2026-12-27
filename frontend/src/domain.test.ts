@@ -8,6 +8,7 @@ import {
   JOB_STATUSES,
   OUTCOME_PATHS,
   RENDER_ERROR_KINDS,
+  REVIEW_ACTIONS,
   RUN_STATUSES,
 } from "./domain";
 
@@ -26,4 +27,10 @@ test("every closed list of the contract is the same here", () => {
     Object.entries(contract.$defs).flatMap(([name, schema]) => ("enum" in schema ? [[name, schema.enum]] : [])),
   );
   expect(LISTS).toEqual(inContract);
+});
+
+test("every command about a script has its action here", () => {
+  const { ApproveScript, EditScript, RejectScript, ReviseScript } = contract.$defs;
+  const commands = [ApproveScript, RejectScript, ReviseScript, EditScript];
+  expect(REVIEW_ACTIONS).toEqual(commands.map((command) => command.properties.action.const));
 });
