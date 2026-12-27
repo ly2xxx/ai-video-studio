@@ -32,9 +32,11 @@ dependencies = [
 ]
 
 [dependency-groups]
+# The FFmpeg of the tests and of the worker's image. The studio itself only runs the command.
+ffmpeg = ["imageio-ffmpeg==0.8.2"]
 dev = [
+    { include-group = "ffmpeg" },
     "boto3-stubs[s3]==1.45.8",
-    "imageio-ffmpeg==0.8.2",
     "moto[s3]==5.2.7",
     "mypy==2.5.0",
     "pytest==9.2.0",

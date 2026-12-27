@@ -10,9 +10,8 @@ ROOT = Path(__file__).parents[1]
 
 def test_python_dependencies_are_pinned_exactly_and_locked() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    pins = (
-        project["build-system"]["requires"] + project["project"]["dependencies"] + project["dependency-groups"]["dev"]
-    )
+    groups = [pin for group in project["dependency-groups"].values() for pin in group if isinstance(pin, str)]
+    pins = project["build-system"]["requires"] + project["project"]["dependencies"] + groups
     assert [pin for pin in pins if not re.fullmatch(r"[\w.-]+(\[[\w,-]+\])?==[\w.]+", pin)] == []
     assert (ROOT / "uv.lock").is_file()
 

@@ -1,0 +1,74 @@
+# These are filled in when the container starts:
+#   STUDIO_API             the API's host and port
+#   STUDIO_STORAGE_ORIGIN  the only other address that the page may play films from
+#   STUDIO_HOSTS           the names that people may reach the studio by; "~." is any
+
+# The API's address is looked up again and again, because it changes when the API starts anew.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
+upstream api {
+  zone api 64k;
+  server ${STUDIO_API} resolve;
+}
+
+# Files under /assets have their content's hash in their name. Anything else may change tomorrow.
+map $uri $cached {
+  ~^/assets/  "public, max-age=31536000, immutable";
+  default     "no-cache";
+}
+
+# Another name for this address: perhaps a website that points its own name here, to use the studio of
+# whoever visits it. Only the health check may come without a name of ours.
+server {
+  listen 8080 default_server;
+  server_tokens off;
+
+  location / {
+    return 421;
+  }
+
+  location = /healthz {
+    access_log off;
+    return 200;
+  }
+}
+
+server {
+  listen 8080;
+  server_name ${STUDIO_HOSTS};
+  root /usr/share/nginx/html;
+  server_tokens off;
+
+  add_header Content-Security-Policy "default-src 'self'; media-src 'self' data: ${STUDIO_STORAGE_ORIGIN}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+  add_header Referrer-Policy no-referrer always;
+  add_header X-Content-Type-Options nosniff always;
+
+  gzip on;
+  gzip_types application/javascript text/css image/svg+xml;
+
+  location / {
+    add_header_inherit merge;
+    add_header Cache-Control $cached;
+    # The page itself knows its addresses, such as /runs/…
+    try_files $uri /index.html;
+  }
+
+  # A file of an older version is gone. The page would be a wrong answer.
+  location /assets/ {
+    add_header_inherit merge;
+    add_header Cache-Control $cached;
+    try_files $uri =404;
+  }
+
+  location /api/ {
+    proxy_pass http://api;
+    proxy_set_header Host $http_host;
+    # The API has limits of its own, and says in words what is too much.
+    client_max_body_size 0;
+    proxy_request_buffering off;
+  }
+
+  location = /healthz {
+    access_log off;
+    return 200;
+  }
+}
