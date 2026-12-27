@@ -30,3 +30,28 @@
 - An offline clip is as long and as large as it was asked for, and its picture comes from the key. The plan's clip is always one black second of 32 by 32, so a film of them would show nothing.
 - The offline model remembers in its job's id what it needs, as planned; the id also holds the length and the size.
 - The tests have other names than the plan's; each behaviour of the plan has one.
+
+## Phase 3: HTTP adapters and factory
+
+**Status:** done
+
+**Files:** `src/studio/gateways/{http_video,litellm_video,direct_video,factory}.py`, `tests/gateways/{test_http_video,test_factory}.py`
+
+**Built:** one adapter speaks to LiteLLM's proxy and one to a provider of one's own, through the same HTTP code: a request goes out once under its key, a refusal is told by its code and never in the provider's words, and a clip arrives whole or not at all. The key goes to the provider's own address and nowhere else.
+
+**Verify:** `python -m pytest tests/gateways/test_http_video.py tests/gateways/test_factory.py -v`: 42 passed
+
+**Deviations:**
+- The clip makers in the factory's signature are the protocol `ClipMaker`, where the plan lists the two classes.
+- Messages begin with the profile's name, as those of the script models do ("litellm can't be reached").
+- The tests have other names than the plan's; each behaviour of the plan has one.
+
+## Review fixes
+
+The code review ran on a build of this piece before the pipeline did. It found nine faults, and all are mended in what the phases brought:
+
+- LiteLLM calls a running job of Google's `processing`, which was refused, so a scene would have been paid up to five times.
+- A stopped FFmpeg left half a clip; a mock job that failed once failed for ever.
+- Damaged answers came through as raw library errors, and an empty job id crashed.
+- A clip that had moved to another address was given up, and `null` fields made an answer unreadable.
+- "Observer" counted as "server", and a clip held back by Google's filter looked like a server that is down.

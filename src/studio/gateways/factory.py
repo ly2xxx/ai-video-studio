@@ -1,16 +1,31 @@
 """From a profile to the gateway that serves it. The only place that reads a model's key."""
 
 from collections.abc import Mapping
+from typing import Protocol
 
+import httpx2
 from llama_index.core.embeddings import BaseEmbedding
 from pydantic import SecretStr
 
-from studio.gateways.catalog import EmbeddingProfile, MockEmbedding, MockScripting, OpenAIProfile, ScriptingProfile
+from studio.gateways.catalog import (
+    EmbeddingProfile,
+    LiteLLMVideo,
+    MockEmbedding,
+    MockScripting,
+    MockVideo,
+    ScriptingProfile,
+    VideoProfile,
+)
+from studio.gateways.clip_makers import ClipMaker
+from studio.gateways.direct_video import DirectVideoAdapter
 from studio.gateways.errors import ModelError
+from studio.gateways.litellm_video import LiteLLMVideoAdapter
 from studio.gateways.mock_scripting import MockScriptingGateway
+from studio.gateways.mock_video import MockVideoAdapter
 from studio.gateways.openai_client import make_client
 from studio.gateways.openai_scripting import OpenAICompatibleScriptingGateway
 from studio.gateways.scripting import ScriptingGateway
+from studio.gateways.video import VideoGateway
 from studio.rag.embeddings import HashEmbedding, OpenAICompatibleEmbedding
 
 
@@ -33,7 +48,24 @@ def make_embedding(profile: EmbeddingProfile, environ: Mapping[str, str]) -> Bas
     return OpenAICompatibleEmbedding(make_client(profile.base_url, find_key(profile, environ)), profile)
 
 
-def find_key(profile: OpenAIProfile, environ: Mapping[str, str]) -> SecretStr:
+def make_video_gateway(
+    profile: VideoProfile, environ: Mapping[str, str], http: httpx2.AsyncClient, clip_maker: ClipMaker
+) -> VideoGateway:
+    if isinstance(profile, MockVideo):
+        return MockVideoAdapter(clip_maker)
+    if isinstance(profile, LiteLLMVideo):
+        return LiteLLMVideoAdapter(http, profile, find_key(profile, environ))
+    return DirectVideoAdapter(http, profile, find_key(profile, environ))
+
+
+class NeedsKey(Protocol):
+    @property
+    def id(self) -> str: ...
+    @property
+    def api_key_env(self) -> str: ...
+
+
+def find_key(profile: NeedsKey, environ: Mapping[str, str]) -> SecretStr:
     # A secret that was made from a file often ends in a newline, which no HTTP header can have.
     if not (key := environ.get(profile.api_key_env, "").strip()):
         raise MissingKey(profile.id, profile.api_key_env)
