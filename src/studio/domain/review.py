@@ -4,14 +4,14 @@ from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 
-from studio.domain.base import DomainModel, Text, evolve
+from studio.domain.base import DomainModel, ScriptVersion, Text, evolve
 from studio.domain.script import FilmScript, SceneSpec
 
 
 class _Command(DomainModel):
     """It names the version, so that nobody approves a script they haven't seen."""
 
-    script_version: Annotated[int, Field(ge=1)]
+    script_version: ScriptVersion
 
 
 class ApproveScript(_Command):

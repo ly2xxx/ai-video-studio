@@ -22,7 +22,8 @@ class InMemoryArtifactStore:
         return key in self._files
 
     def list_keys(self, prefix: str) -> list[str]:
-        return sorted(key for key in self._files if key.startswith(prefix))
+        # A copy, because a request can put a file while the worker looks for others.
+        return sorted(key for key in list(self._files) if key.startswith(prefix))
 
     def delete(self, keys: Iterable[str]) -> None:
         for key in keys:

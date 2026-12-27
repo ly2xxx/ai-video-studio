@@ -16,6 +16,12 @@ from tests.builders import make_scene, make_script
 COMMAND: TypeAdapter[ReviewCommand] = TypeAdapter(ReviewCommand)
 
 
+@pytest.mark.parametrize("version", [0, 2**31])
+def test_a_version_is_a_number_the_database_can_look_for(version: int) -> None:
+    with pytest.raises(ValidationError, match="script_version"):
+        COMMAND.validate_python({"action": "approve", "script_version": version})
+
+
 @pytest.mark.parametrize(
     ("sent", "command"),
     [

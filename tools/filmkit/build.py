@@ -106,7 +106,7 @@ def cards(root: Path) -> None:
         "cabinet": draw.cabinet(200, 400, 1.3),
         "tray": draw.tray(200, 280, 3, 2.4),
         "fish": draw.fish(200, 250, 2.4),
-        "sack": draw.sack(-85, 60, 0.45),
+        "sack": draw.sack(whole=True),
     }
     for name, (shown, look) in PROPS.items():
         write(

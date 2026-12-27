@@ -1,7 +1,17 @@
 """The studio's vocabulary. Import it from here: `from studio.domain import FilmScript`."""
 
 from studio.domain.audit import AuditEvent, ModelUsage, StateChange
-from studio.domain.base import DomainModel, Text, UsdAmount, UtcTime, evolve, new_id, utc_now
+from studio.domain.base import (
+    DomainModel,
+    ScriptVersion,
+    Text,
+    UsdAmount,
+    UtcTime,
+    evolve,
+    new_id,
+    storable,
+    utc_now,
+)
 from studio.domain.enums import (
     ApprovalDecision,
     CompensationKind,
@@ -70,6 +80,7 @@ __all__ = [
     "SceneId",
     "SceneSpec",
     "ScriptReview",
+    "ScriptVersion",
     "StateChange",
     "Text",
     "UsdAmount",
@@ -79,6 +90,7 @@ __all__ = [
     "evolve",
     "idempotency_key",
     "new_id",
+    "storable",
     "transition",
     "utc_now",
 ]

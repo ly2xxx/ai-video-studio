@@ -37,9 +37,8 @@ def hole(
 
 def counter(xs: tuple[float, ...], shut: tuple[int, ...] = (), left: float = 0, right: float = 800) -> str:
     """The counter in front of its windows, each under a sign of its own colour."""
-    out = rect(left - 10, 336, right - left + 20, 130, "#8a5a34", 6) + rect(
-        left - 10, 322, right - left + 20, 24, "#a8703f", 5
-    )
+    start, end = left + 2.5, min(right + 10, 797.5)  # its outline ends at the picture's edge
+    out = rect(start, 336, end - start, 130, "#8a5a34", 6) + rect(start, 322, end - start, 24, "#a8703f", 5)
     for number, x in enumerate(xs):
         out += rect(x - 78, 104, 156, 36, COLOURS[number], 5, 6)
         out += "".join(circle(x - 14 * number + 28 * dot, 122, 6, "#fdf8ea", 2) for dot in range(number + 1))

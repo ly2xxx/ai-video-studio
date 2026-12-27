@@ -339,11 +339,15 @@ def fish(x: float, y: float, scale: float = 1) -> str:
     )
 
 
-def sack(x: float = 0, y: float = 0, scale: float = 1) -> str:
-    """A sack that comes in from the right and has no end."""
-    d = "M330 548 Q300 430 420 420 Q470 340 580 372 Q640 300 740 330 L812 330 L812 560 Q560 580 330 548 Z"
-    folds = path("M430 432 Q470 470 440 520 M590 382 Q620 440 590 510 M720 340 Q740 420 715 500", width=4)
-    return group("prop:sack", x, y, [path(d, "#d9b98a", 6), folds], scale)
+def sack(x: float = 0, y: float = 0, scale: float = 1, *, whole: bool = False) -> str:
+    """A sack that comes in from the right and has no end, or a small one that has."""
+    if whole:
+        d = "M52 318 Q34 236 112 228 Q142 168 210 188 Q262 144 318 184 Q376 226 350 318 Q200 340 52 318 Z"
+        folds = "M116 236 Q142 262 124 300 M214 194 Q234 240 212 296 M306 184 Q322 236 304 296"
+    else:
+        d = "M330 548 Q300 430 420 420 Q470 340 580 372 Q640 300 740 330 L797 330 L797 560 Q560 580 330 548 Z"
+        folds = "M430 432 Q470 470 440 520 M590 382 Q620 440 590 510 M720 340 Q740 420 715 500"
+    return group("prop:sack", x, y, [path(d, "#d9b98a", 6), path(folds, width=4)], scale)
 
 
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
