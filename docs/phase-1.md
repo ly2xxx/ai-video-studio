@@ -136,22 +136,27 @@ The studio looks things up before it writes, and every fact it uses points back 
 
 ## Piece 6: Script graph
 
-The run becomes a flow chart with memory: it can stop for a person, for days, and go on in another process.
+The run becomes a flow chart with memory: it can stop for a person, for days, and go on in another process. Tried in a prototype on SQLite and on Postgres 16: use these names and shapes as they stand. Four phases: review commands and what the store keeps; nodes and dispatcher; graph, lock and `RunService`; checkpointer and migration.
 
-- **`src/studio/graph/state.py`**: `StudioState` (Pydantic) holds only `run_id`, `evidence_ids` and `feedback`, as plain types. Everything else is read from `RunStore`, so a checkpoint never disagrees with the database.
-- **`src/studio/graph/nodes.py`**: `StudioNodes(store, artifacts, index, scripting, policy, dispatcher)`, one method per node: `ingest_sources`, `retrieve_evidence`, `draft_or_revise_script`, `evaluate_policy`,
-  `approval_gate`, `dispatch_scene_renders`, `stop_without_render`. Each reads, does one thing, and records it with a `Step`.
-- **`approval_gate`** calls `interrupt()` only when `auto_approve_script` is false; otherwise it records an `auto_approved` grant. Resumed with a `ReviewCommand`: approve goes to
-  `dispatch_scene_renders`; reject to `stop_without_render`; revise (feedback) and edit (changed scenes) make a new script version that goes through `evaluate_policy` again.
-- **`src/studio/domain/review.py`**: `ReviewCommand`, a union told apart by `action`: `ApproveScript`, `RejectScript(reason)`, `ReviseScript(feedback)`, `EditScript(scenes)`, each with `script_version` and `actor`.
-- **`dispatch_scene_renders`** makes one `RenderJob` per scene, with its idempotency key, saves them all, then calls `RenderDispatcher.render_scene(job_id)` for each. Running the node again makes no second job.
-- **`src/studio/graph/dispatcher.py`**: `class RenderDispatcher(Protocol)`: `advance_run(run_id)`, `render_scene(job_id, attempt=1, delay_seconds=0)`, `compensate(task_id)`. This is the seam for Temporal.
-- **`src/studio/graph/runner.py`**: `build_graph(nodes, checkpointer)` and `RunService(store, graph, dispatcher)`: `start(request) -> FilmRun`, `review(run_id, command)`, `advance(run_id)`. `review` saves the command in a new table
-  `review_commands` (one per run and script version; a second is `ReviewConflict`) and dispatches; `advance` reads what is waiting and invokes the graph. A lost queue message loses no decision.
-- `src/studio/graph/checkpointer.py`: `make_checkpointer(settings)`: `PostgresSaver`, or `InMemorySaver` for SQLite.
-- A scripting error stops the run as `failed` with the reason; nothing is dispatched.
-- **Tests**: approve, reject, revise twice, edit into a policy denial, auto-approve, auto-approve over budget (the dispatcher is never called); a new graph object goes on from the same checkpoint; `advance`
-  twice does nothing the second time; on Postgres the wait survives a new connection pool.
+- **Dependencies**: `langgraph==1.3.6`, `langgraph-checkpoint-postgres==3.3.0`.
+- **`src/studio/domain/review.py`**: `ReviewCommand`, a union told apart by `action`: `ApproveScript`, `RejectScript(reason)`, `ReviseScript(feedback)`, `EditScript(scenes` with at least one`)`, each with `script_version` and `actor`. `edited(script, edit) -> FilmScript` is the next version with only those scenes changed; a scene the script doesn't have, or one named twice, is a `ValueError`. All are exported from `studio.domain`; the four commands join the browser contract.
+- **`RunStore`** gains `save_evidence(run_id, evidence, step)`, which replaces what was found before (the event leaves out the quotes), `list_evidence(run_id)`, `save_review(run_id, command, step)` and `get_review(run_id, script_version) -> ReviewCommand | None`. There is one review of each version: a second is `AlreadyRecorded`; one of a version that isn't the current one, or while the run isn't `awaiting_approval`, is `StaleReview`.
+  Tables `evidence` (run, position) and `review_commands` (run, script version), migration `0002`, and the missing `migrations/script.py.mako`.
+- **`src/studio/store/run_lock.py`**: `make_run_lock(engine) -> RunLock`, a function that gives a context manager for a run id: `pg_advisory_xact_lock` in a transaction of its own, or a `threading.Lock` on SQLite. Two workers with the same message must not both pay for a script.
+- **`src/studio/graph/dispatcher.py`**: `RenderDispatcher(Protocol)`: `advance_run(run_id)`, `render_scene(job_id, attempt=1, delay_seconds=0)`, `compensate(task_id)`. This is the seam for Temporal.
+- **`src/studio/graph/nodes.py`**: `StudioState(TypedDict)` holds only `run_id`; the rest is read from `RunStore`, so a checkpoint never disagrees with the database. `StudioNodes(store, artifacts, index, scripting, policy, dispatcher)`, where `scripting(profile_id)` gives a `ScriptingGateway`, has one method per node. **A node may run again after a crash at any point**, so it first looks at what is saved:
+  - `ingest_sources` moves the run to `drafting` and reads its files into the index; `retrieve_evidence` saves what is found, or raises `NoEvidence`.
+  - `draft_or_revise_script` writes version 1, or, when the review of the current version is `ReviseScript`, the next one with its feedback; else the version is there already and nothing is asked.
+  - `evaluate_policy` records the decision and goes to `stop_without_render` or, moving the run to `awaiting_approval` unless it approves itself, to `approval_gate`.
+  - `approval_gate` records an `auto_approved` grant when `auto_approve_script`; else `interrupt(script.version)`, and what comes back is the version that was decided, whose review it reads. Approve goes to `dispatch_scene_renders`, reject to `stop_without_render`, revise to `draft_or_revise_script`, edit to `evaluate_policy`, the last two through `drafting`.
+  - `dispatch_scene_renders` saves one `RenderJob` per scene, if this version has none, moves the run to `rendering`, then dispatches the pending ones. `stop_without_render` takes the reason from the denied policy or the rejection.
+- **`src/studio/graph/runner.py`**: `NewRun(brief, script_model, video_model, auto_approve_script=False)`, `SourceFile(name, data)`, `build_graph(nodes, checkpointer)` and `RunService(store, lock, artifacts, graph, dispatcher)`:
+  - `start(request, sources, actor) -> FilmRun` and `review(run_id, command)` only save and call `advance_run`. An edit that doesn't fit is refused in `review`.
+  - `advance(run_id)`, under the lock, goes on as far as possible: it starts, answers the question the graph waits with (`Command(resume=version)`) when there is a review, or goes on after a crash (`invoke(None)`); with nothing to do it changes nothing. What is left is `snapshot.tasks`: `snapshot.next` leaves out a step that was done when the process died, and a run would stand still for ever. `durability="sync"`.
+  - `SourceError`, `NoEvidence` and `ModelError` end the run as `failed`, with the reason, the node and what was paid. `MissingKey` becomes a `ModelError`. Any other error leaves the run where it is.
+- **`src/studio/graph/checkpointer.py`**: `open_checkpointer(settings)`, a context manager: `PostgresSaver` over a `ConnectionPool` of its own, or `InMemorySaver` for SQLite; `make_checkpoint_tables(settings)`. **`python -m studio.migrate`** upgrades the tables and makes those of the checkpoints. It runs once before the studio starts, because LangGraph's `setup()` fails when two do it at once.
+- **Tests** in `tests/graph/`, on both databases, with the real store, index, policy and graph and only the queue and the writer replaced (`studio.py`): approve, reject, revise twice, edit, edit into a denial, auto-approve, auto-approve over budget (nothing is dispatched); each failure and its reason; a second decision, a decision about another version; `advance` twice; four workers at once write one script;
+  **a run that is written, revised, edited and approved ends the same wherever the process dies**, before any checkpoint and before any commit; on Postgres the wait survives a new pool, and `migrate` can run twice.
 
 ## Piece 7: Studio API
 
@@ -162,7 +167,7 @@ Any copy of the API can answer any request, because it only checks, records and 
   `script_profile`, `video_profile`, `files`) → 202; `GET /api/runs`; `GET /api/runs/{id}` → `RunView(run, script, policy, approval, jobs)`; `GET /api/runs/{id}/scripts/{version}`; `POST /api/runs/{id}/review` → 202;
   `GET /api/runs/{id}/audit`.
 - Uploads: at most 20 files, 10 MB each, 50 MB together, refused while they are being read. A folder's relative paths are kept as display names only.
-- **Errors** are one shape, `ApiError(code, message, field=None)`: 401, 404 `run_not_found`, 409 `review_conflict` or `stale_script`, 413, 415, 422. No stack trace or internal text reaches the client.
+- **Errors** are one shape, `ApiError(code, message, field=None)`: 401, 404 `run_not_found`, 409 `review_conflict` (`AlreadyRecorded`) or `stale_script` (`StaleReview`), 413, 415, 422. No stack trace or internal text reaches the client.
 - **Access**: when `STUDIO_API_TOKEN` is set, every `/api` route needs `Authorization: Bearer`, compared in constant time; `X-Studio-Actor` (default `operator`) names the person in the audit trail.
 - **`src/studio/worker/inline.py`**: `InlineDispatcher`, for tests and a demo without Redis: it queues work in memory and runs it when `drain()` is called, never inside the request.
 - Handlers are plain `def`, so blocking database calls run in FastAPI's thread pool.
