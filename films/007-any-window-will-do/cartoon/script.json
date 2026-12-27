@@ -1,0 +1,271 @@
+{
+  "film": "007-any-window-will-do",
+  "title": "Any Window Will Do",
+  "source": "edited",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The studio has a counter where people ask for films. For years it had one window, and behind it sat Bo, who listened to every wish and never wrote one down.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "And if you forget it?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "bo",
+      "text": "It is all up here.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Then Bo went to lunch. Quill kindly took the empty seat. But nobody could say what Tomas had asked for, except Bo, and Bo was eating soup.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "It says nothing here.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "And my snail?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So the counter was built again, with three windows and one big book in the middle. Nobody behind the glass keeps anything in mind any more. A wish goes straight into the book.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "quill",
+      "text": "First we write it down.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Now my head is free.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "A window does three small things. It looks if the wish makes sense, writes it down, and puts a ticket into the tray. Then it says thank you.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "mara",
+      "text": "I want the film here.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "The film is made somewhere else.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "bo",
+      "text": "Got it. Next, please!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "In the morning Tomas asked at the orange window. In the afternoon he came to the yellow one, where nobody had ever seen him.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "tomas",
+      "text": "You know me?",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "pip",
+      "text": "Tomas. One snail, slow.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "The book was the same, so the answer was the same.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Sometimes the counter has to say no. Then it says what is wrong, short and plain, and every window says it in the same way. It never complains about the pipes behind the wall.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "tomas",
+      "text": "I want a paper fish.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "bo",
+      "text": "Paper, yes. Fish, no.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "One day a sack came through the door that had no end. Nobody waited to see all of it. When the hall was half full, Bo said stop.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "The rest is still outside.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "And whoever wants something shows the key of the house first. A name on a slip is only a name. The key is what opens the window.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "quill",
+      "text": "Anybody can write a name.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "Here is my key.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "In the evening the windows close, one after the other. No new wishes come in, but the tray is not empty yet. So the lamp stays on until the last ticket has been taken away.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "One more.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "The next morning there were four windows instead of three, because a holiday was coming. Nobody had to explain anything to the new one. It reads the same book.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "I want the new one!",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Any window at all?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call this a stateless service. Every copy can answer everybody, because none of them keeps anything to itself. What matters is in the database, and slow work waits in a queue.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "I still don't get it.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "quill",
+      "text": "Any window will do.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    }
+  ]
+}
