@@ -1,0 +1,367 @@
+{
+  "film": "012-one-long-yellow-thread",
+  "title": "One Long Yellow Thread",
+  "logline": "A film took all morning and nobody knows why, until the librarian ties a thread to it, and then asks a harder question: was it any good?",
+  "pages": [
+    {
+      "page": 5,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/1-p1.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/1-p1.svg",
+      "narration": "The film is ready, but it took the whole morning. Mara blames the camera. Tomas blames the ledger. Everybody has an opinion, and nobody has a number.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "不是我的错！",
+          "gloss": "It's not my fault!"
+        }
+      ],
+      "shot": "A big clock on the wall between the director and the film maker, who both lift their hands.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/1-p2.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/1-p2.svg",
+      "narration": "So Quill ties a yellow thread to the next ticket. Wherever the ticket goes, the thread goes too. Whoever works on it pins on a tag: what was done, when it began, how long it took.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "一部片，一条线。",
+          "gloss": "One film, one thread."
+        }
+      ],
+      "shot": "A yellow thread runs from a ticket over several pins with paper tags; the librarian holds its end.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "1-p3",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/1-p3.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/1-p3.svg",
+      "narration": "A tag has times, sizes and prices. It never has a line of the script, and never the key. Many people may look at a thread, and most of them have no business with a secret.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "线上没有秘密。",
+          "gloss": "No secrets on the thread."
+        }
+      ],
+      "shot": "The gatekeeper stands before the thread with the tags and holds up a hand; the drawer cabinet is shut.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/2-p1.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/2-p1.svg",
+      "narration": "In the evening the whole thread hangs on the wall, piece under piece. The camera's piece is short. The ledger's is shorter. The long red one is the waiting at the film house.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "我就说嘛！",
+          "gloss": "I told you so!"
+        }
+      ],
+      "shot": "A pale sheet with short coloured threads and one long red one; the film maker points at it, delighted.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/2-p2.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/2-p2.svg",
+      "narration": "Small pieces hang under the big one they belong to. Writing the script took a while, and inside it were two things: looking up a page, and asking the writer.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "这条是我的！",
+          "gloss": "That one is mine!"
+        }
+      ],
+      "shot": "One long yellow thread with two shorter ones under it on a pale sheet; the little runner points up at them.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/2-p3.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/2-p3.svg",
+      "narration": "One night the wind takes a piece of the thread. The film doesn't mind. The thread is there for looking, not for holding up the roof, so nobody stops work for a lost tag.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "线断了，片子没断。",
+          "gloss": "The thread broke. The film didn't."
+        }
+      ],
+      "shot": "By an open night window hangs a short, torn thread; the director works on calmly at a reel under the lamp.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/3-p1.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/3-p1.svg",
+      "narration": "A thread tells what happened. It can't tell whether it was any good. So every morning, before the door opens, Quill hands out four practice tickets, and Quill knows how each one has to end.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "又考试？",
+          "gloss": "A test? Again?"
+        }
+      ],
+      "shot": "Four tickets lie in a row on the table; the librarian points to them, the little runner looks worried.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/3-p2.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/3-p2.svg",
+      "narration": "Does every scene name the page it comes from? Quill doesn't stop there. Quill opens the book and looks whether the sentence is really on that page. A nice page number proves nothing.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "翻开看看。",
+          "gloss": "Open it and look."
+        }
+      ],
+      "shot": "The librarian bends over the big open ledger with a strip of film beside it, a full shelf behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/3-p3.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/3-p3.svg",
+      "narration": "One practice ticket is much too dear, and it says yes to itself. That is on purpose. Every morning it tries to walk past Bo, and every morning it has to be stopped before anything is filmed.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "又是你。",
+          "gloss": "You again."
+        }
+      ],
+      "shot": "The gatekeeper holds out an arm before a ticket with three ticks; behind hangs the board with a red cross.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/4-p1.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/4-p1.svg",
+      "narration": "But who checks the checks? One evening Quill takes the rule about money off the wall. The dear ticket walks straight through, and the bell rings loudly. Good. A check that can never fail is only a decoration.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "响了，很好！",
+          "gloss": "It rang. Very good!"
+        }
+      ],
+      "shot": "The big bell swings; under it the ticket with three ticks, and the librarian lifts both arms.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 15,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/4-p2.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/4-p2.svg",
+      "narration": "All the practice is done with a wooden camera. No film house is asked, and nothing is paid. That is why it can be done every single morning, and not only when somebody feels brave.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "木头的，也很帅。",
+          "gloss": "Wooden, and still handsome."
+        }
+      ],
+      "shot": "The film maker stands proudly beside a camera made of wood that looks at the snail; the hatch is shut.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 16,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/012-one-long-yellow-thread/book/pictures/4-p3.jpg",
+      "illustration": "films/012-one-long-yellow-thread/book/illustrations/4-p3.svg",
+      "narration": "Programmers call the thread a trace, and the practice evals. The trace tells what happened. The evals tell whether it still works. A studio needs both, and then it may open the door.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "先练习，再开门。",
+          "gloss": "Practice first. Then open."
+        }
+      ],
+      "shot": "The yellow thread hangs on the wall over four ticked tickets; the director and the little runner are happy.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "quill",
+      "kit": "cards/kit/quill.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "clock",
+      "kit": "cards/kit/clock.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "thread",
+      "kit": "cards/kit/thread.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    },
+    {
+      "card": "cabinet",
+      "kit": "cards/kit/cabinet.svg"
+    },
+    {
+      "card": "ledger",
+      "kit": "cards/kit/ledger.svg"
+    },
+    {
+      "card": "strip",
+      "kit": "cards/kit/strip.svg"
+    },
+    {
+      "card": "board",
+      "kit": "cards/kit/board.svg"
+    },
+    {
+      "card": "bell",
+      "kit": "cards/kit/bell.svg"
+    },
+    {
+      "card": "camera",
+      "kit": "cards/kit/camera.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "hatch",
+      "kit": "cards/kit/hatch.svg"
+    }
+  ],
+  "pdf": "one-long-yellow-thread.pdf"
+}
