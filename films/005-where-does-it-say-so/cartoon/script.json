@@ -1,0 +1,287 @@
+{
+  "film": "005-where-does-it-say-so",
+  "title": "Where Does It Say So?",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Tomas had written the best scene of the year. In it, the snail gallops across a field. He had not looked it up.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "No checking needed.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "He simply felt that it was so.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "Snails gallop.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "The studio's library is at the end of the corridor. Quill, who looks after it, read the page twice, very slowly, and then asked only one question.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "Where does it say so?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "Is that a no?",
+      "mood": "shock",
+      "added": true,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "It is a question.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Nobody can search a whole book in one look. So Quill copies each book onto small slips, a few lines on each. The last line of one slip is also the first line of the next.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "quill",
+      "text": "So nothing falls into the gap.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Every slip says which book it comes from. Every film has a drawer of its own, and a slip never moves to another film's drawer.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "This one is the snail's.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "Mine to guard.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "And when a book comes a second time, Quill first writes the new slips, and only then throws out the old ones. Nothing is in the drawer twice, and the drawer is never empty.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "quill",
+      "text": "Old ones out, new ones in.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "To find something, Quill lays the slips out on the big rug. Slips about the same thing lie close together: weather under the window, food at the far end, snails in the middle.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "On the rug?",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "That's a map!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "quill",
+      "text": "Mind the snails.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Then the question itself goes on the rug, where it belongs. Pip picks up the slips that lie nearest. The words need not be the same; the meaning is near enough.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "I like near enough.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "These two are nearest.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "The slip came from a green book about gardens. It said, word for word, that a snail needs about an hour for fifty metres.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "That cannot be right.",
+      "mood": "shock",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "That is no gallop.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "An hour?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "Green book. Page proof.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-5"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "So Tomas wrote the scene again, slower. Beside it he pinned the slip, with its number and the name of the book. Now anybody who doubts the snail can go and look.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "Slow is still cinematic.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Slow, but true.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "I miss the gallop.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call this retrieval. First look it up, then write, and keep the slip. A story may be invented.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "Stories need no drawer?",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "What it calls a fact must stand somewhere.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "quill",
+      "text": "Hush. It has arrived.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-4"
+    }
+  ]
+}
