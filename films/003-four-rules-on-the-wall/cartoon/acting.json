@@ -1,0 +1,296 @@
+{
+  "film": "003-four-rules-on-the-wall",
+  "source": "ollama",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "start",
+          "who": "tomas",
+          "do": "look",
+          "to": "bo"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "start",
+          "who": "bo",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "start",
+          "who": "ticket",
+          "do": "hop",
+          "to": "right"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "2-p1-3",
+          "at": "hung",
+          "who": "board",
+          "do": "rise",
+          "to": ""
+        },
+        {
+          "line": "2-p1-4",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "right"
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "board"
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "start",
+          "who": "board",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "tomas"
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "start",
+          "who": "reel",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "cut",
+          "who": "reel",
+          "do": "drop",
+          "to": ""
+        },
+        {
+          "line": "3-p1-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "bo"
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "whole",
+          "who": "board",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "3-p2-3",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "3-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "snail"
+      },
+      "cues": [
+        {
+          "line": "3-p3-1",
+          "at": "stopped",
+          "who": "snail",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "3-p3-2",
+          "at": "start",
+          "who": "snail",
+          "do": "rise",
+          "to": ""
+        },
+        {
+          "line": "3-p3-3",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "left"
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "pip"
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "door",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "changed",
+          "who": "board",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "sly"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "bo"
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "no",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "4-p3-4",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    }
+  }
+}
