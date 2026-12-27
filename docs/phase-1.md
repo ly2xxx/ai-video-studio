@@ -121,7 +121,7 @@ One door to every text model: a provider's own address or a LiteLLM proxy, with 
 
 The studio looks things up before it writes, and every fact it uses points back to a file. Tried in a prototype on SQLite and on Postgres 16 with pgvector: use these names and shapes as they stand. Three phases: files and keys; loader and embeddings; stores and index.
 
-- **Dependencies**: `llama-index-core==0.14.26`, `llama-index-vector-stores-postgres==0.10.0`, `pypdf==7.4.2`.
+- **Dependencies**: `llama-index-core==0.14.26`, `llama-index-vector-stores-postgres==0.10.0`, `pypdf[crypto]==7.4.2`, because most locked PDFs use AES.
 - **`src/studio/artifacts/`**: `base.py`: `ArtifactStore(Protocol)` with `put(key, data, content_type)`, `get(key) -> bytes`, `exists(key)`, `list_keys(prefix) -> list[str]` in alphabetical order, `delete(keys)`, for which a missing key is no error; `ArtifactNotFound(key)`, a `LookupError`. `memory.py`: `InMemoryArtifactStore`.
   `keys.py`, the only place that makes keys: `sources_prefix(run_id)` = `runs/<run>/sources/`; `source_key(run_id, name)` adds the **whole** name, percent-encoded (`quote(name, safe="")`), so `a/notes.md` and `b/notes.md` stay apart and `../x` goes nowhere; an empty name, or one over 800 encoded bytes, is a `ValueError`; `source_name(key)` reads it back.
 - **`src/studio/rag/loader.py`**: `load_source(name, data) -> SourceDocument(name, text)` for `.txt`, `.md` (UTF-8, a byte order mark is dropped) and `.pdf` (pypdf). `SourceError(ValueError)` with `UnsupportedSource` and `UnreadableSource`: "notes.docx: only .txt, .md and .pdf files can be read"; not UTF-8, not a readable PDF, needs a password, no text in it, longer than 2,000,000 characters.

@@ -9,7 +9,7 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 2: Run store and audit trail | `002-agentos-piece-2-run-store-and` | #23 | #35 | merged | `002-book-by-the-door`: book #22, cartoon #25 |
 | 3: Policy engine | `003-agentos-piece-3-policy-engine` | #38 | #47 | merged | `003-four-rules-on-the-wall`: book #34, cartoon #39 |
 | 4: Scripting gateway | `004-agentos-piece-4-scripting-gateway` | #49 | #60 | merged | `004-one-hatch-for-every-writer`: book #50, cartoon #52 |
-| 5: Evidence retrieval | | | | planned | `005-where-does-it-say-so` |
+| 5: Evidence retrieval | `005-agentos-piece-5-evidence-retrieval` | #62 | #72 | merged | `005-where-does-it-say-so`: book #63, cartoon #65 |
 | 6: Script graph | | | | planned | |
 | 7: Studio API | | | | planned | |
 | 8: Artifact store | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build pieces 5, 6 and 7, in this order. Their sections, and those of pieces 8 and 9, hold exact shapes that were tried in a prototype.
+Build pieces 6 and 7, in this order. Their sections, and those of pieces 8, 9 and 10, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -58,5 +58,9 @@ Build pieces 5, 6 and 7, in this order. Their sections, and those of pieces 8 an
 - **Piece 4**: a draft whose scenes cite nothing can't exist, because piece 1 refuses such a scene; the test says so. The offline writer takes no profile. A server that answers 200 with a web page is told apart from one that refuses.
   - The code review found two faults, both mended before the merge: a key that ends in a newline was reported as "can't be reached", and a key written into the catalog by mistake was repeated in the error.
   - The pipeline's own review said "meets the spec with concerns": the two deviations above, and small gaps in tests.
+- **Piece 5**: the plan named library calls that don't exist (`SimpleVectorStore.from_namespaced_engine`); the build follows the design instead.
+  - The code review found ten faults, all mended before the merge. The worst: a worker killed between two saves could lose a run's evidence; a run whose id looks like a number couldn't use Postgres at all; PDFs with today's usual lock weren't readable; a small PDF could fill the memory.
+  - When a profile gets another model, older runs find no evidence until their files are read again: numbers of two models are never compared.
+  - The pipeline's review said "does not meet the spec" for two choices made on purpose: a PDF whose password is empty is read, as every reader does, and one of more than 2,000 pages is refused, because reading it would hold a worker for minutes.
 - **Piece 9** was planned for OpenAI's video client. That client is deprecated, so the piece speaks LiteLLM's own routes.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
