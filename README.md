@@ -1,0 +1,82 @@
+# AI Video Studio
+
+Give it a few documents and a wish. An agent finds evidence, writes a script, waits for your yes, has every
+scene filmed and joins the film. If something goes wrong, it says why, what was paid, and what you can do next.
+
+The films are the excuse. This is a teaching project about the part around the model, an **AgentOS**: typed state,
+a workflow that can wait for days, rules outside the code, retries that never pay twice, and a record of
+every step. It is built in 16 small pieces, one idea each, and every piece has a picture book.
+
+## Start it
+
+You need Docker with Compose. No key and no account: the first films are written and filmed by offline stand-ins.
+
+```bash
+git clone https://github.com/ly2xxx/ai-video-studio && cd ai-video-studio
+docker compose up --build --wait
+```
+
+Open <http://localhost:8080>, add a text file or a PDF, and ask for a film. Then try one that fails: put `[busy]`, `[lost]` or
+`[blocked]` into a scene's prompt while you review the script, and watch what the studio does.
+
+| To do this | Run |
+| :-- | :-- |
+| Make one film from the command line and check that it is one | `make smoke` |
+| Use real models | copy `.env.example` to `.env`, put a key in, then `make up` |
+| Reach many providers through one proxy | `docker compose --profile litellm up --wait` |
+| See each run as a trace in Jaeger | `docker compose --profile observability up --wait` |
+| Stop it | `make down`; with `docker compose down --volumes` it also forgets every film |
+
+Real models cost money. `src/studio/policy/rules.yaml` holds the limits, and [docs/policy.md](docs/policy.md) explains them.
+
+## What happens to a film
+
+```text
+ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_policy → approval_gate
+      → dispatch_scene_renders → [scenes render in the worker] → assemble_film → finalize
+```
+
+| What happens | The run ends or waits as | What is kept |
+| :-- | :-- | :-- |
+| The rules or a person say no | `stop_without_render` | the reason; nobody was asked to film anything |
+| The provider is busy, or its answer is lost | `retry_with_same_idempotency_key` | the attempt, the last error and the same key |
+| A scene is refused | `human_takeover` | every finished clip; that one scene waits for other words or another model |
+| All goes well | `success` | the film, its captions and its history |
+
+`tests/e2e/test_four_paths.py` shows all four, with a provider that keeps its own ledger.
+
+## Read it in this order
+
+Each piece builds on the ones before it. Look at the picture book, read the code, then the tests.
+
+| | The idea | Picture book | Code |
+| --: | :-- | :-- | :-- |
+| 1 | Pydantic: words become objects that can be checked | [The Ticket with Boxes](films/001-ticket-with-boxes/book/the-ticket-with-boxes.pdf) | [`domain/`](src/studio/domain) |
+| 2 | SQLAlchemy: state and its history change together | [The Book by the Door](films/002-book-by-the-door/book/the-book-by-the-door.pdf) | [`store/`](src/studio/store) |
+| 3 | The OPA pattern: "may we?" is data | [Four Rules on the Wall](films/003-four-rules-on-the-wall/book/four-rules-on-the-wall.pdf) | [`policy/`](src/studio/policy) |
+| 4 | LiteLLM: one door to every model | [One Hatch for Every Writer](films/004-one-hatch-for-every-writer/book/one-hatch-for-every-writer.pdf) | [`gateways/`](src/studio/gateways) |
+| 5 | LlamaIndex and pgvector: find first, then write | [Where Does It Say So?](films/005-where-does-it-say-so/book/where-does-it-say-so.pdf) | [`rag/`](src/studio/rag) |
+| 6 | LangGraph: a workflow that can wait | [The Chair by the Last Door](films/006-the-chair-by-the-last-door/book/the-chair-by-the-last-door.pdf) | [`graph/`](src/studio/graph) |
+| 7 | FastAPI: requests that only write a wish down | [Any Window Will Do](films/007-any-window-will-do/book/any-window-will-do.pdf) | [`api/`](src/studio/api) |
+| 8 | S3: a name and a place for every file | [A Place for Every Reel](films/008-a-place-for-every-reel/book/a-place-for-every-reel.pdf) | [`artifacts/`](src/studio/artifacts) |
+| 9 | Idempotency keys: ask twice, pay once | [Pay for the Snail Once](films/009-pay-for-the-snail-once/book/pay-for-the-snail-once.pdf) | [`gateways/video.py`](src/studio/gateways/video.py) |
+| 10 | Arq and Redis: work that outlives the request | [The Night Shift](films/010-the-night-shift/book/the-night-shift.pdf) | [`worker/`](src/studio/worker) |
+| 11 | FFmpeg, and failure as a state with a next step | [Scene Two Says No](films/011-scene-two-says-no/book/scene-two-says-no.pdf) | [`film/`](src/studio/film) |
+| 12 | OpenTelemetry and evals: what it did, and whether it was good | [One Long Yellow Thread](films/012-one-long-yellow-thread/book/one-long-yellow-thread.pdf) | [`telemetry/`](src/studio/telemetry), [`evals/`](src/studio/evals) |
+| 13 | React: three screens on one API | [A Desk for Mara](films/013-a-desk-for-mara/book/a-desk-for-mara.pdf) | [`frontend/`](frontend/src) |
+| 14 | Docker Compose: the whole studio from one command | [The Studio in a Suitcase](films/014-the-studio-in-a-suitcase) | [`docker-compose.yml`](docker-compose.yml), [`tests/e2e/`](tests/e2e) |
+
+[docs/design.md](docs/design.md) holds the design with its rules and extension points. [The status file](sdlc/epics/001-agentos-film-studio.md)
+tells what each review found, which is a good read by itself.
+
+## Work on it
+
+You need [uv](https://docs.astral.sh/uv/) and Node 22.
+
+```bash
+make install    # what the two lockfiles name
+make check      # what CI runs, without the databases
+```
+
+The tests need no network, no key and no Docker. Some also run on a real Postgres and a real Redis, when
+`STUDIO_TEST_POSTGRES_URL` and `STUDIO_TEST_REDIS_URL` say where these are. `make help` lists the rest.
