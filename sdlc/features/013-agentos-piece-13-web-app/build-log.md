@@ -51,3 +51,23 @@ Deviations:
 - The name of a saved film comes from the storage's answer, not from the `download` attribute, which browsers ignore for another address.
 - A link for saving is asked for when somebody clicks, since links end.
 - The names of properties and tests differ from the plan's.
+
+## Phase 4: The script
+
+Status: done
+
+Files: the 6 targets of the plan.
+
+Built: the script's page: any version, what changed since another one in scenes, logline and characters, the passages behind each scene, wishes, changes by hand, and the decision with the policy's answer and the estimate above it. What is on the screen is what gets decided, and nobody's words are lost.
+
+Verify: `npm exec --workspace frontend -- vitest run tests/script.test.tsx` → 16 passed (16); `npm run typecheck --workspace frontend` → exit code 0
+
+Deviations:
+- Every command carries the version that it is for, which the plan had left out. A yes to a script that has been replaced is refused by the API.
+- An edit sends whole scenes and may change several at once, as the API wants it.
+- Newer versions are known from the run itself, not from its history.
+- The names of properties and tests differ from the plan's.
+
+## Review fixes
+
+The code was reviewed twice before this build, with `code-review`. The reviews found 17 faults, and all are fixed here with a test each. The worst: a person who read an older version could approve a newer one that wasn't on the screen; typed words were lost when a new version came, a save failed or somebody else decided; scenes stood at the wrong seconds of the film.
