@@ -35,3 +35,4 @@ Deviations:
 - `inClusterPostgres`, `externalDatabase` and their Redis twins have `enabled`, as in the design, instead of being null.
 - Redis in the cluster has no password: only the API and the worker reach it. The storage class is made only when asked for, because a cluster has one name for it.
 - The chart's own checks run in the tests on the rendered objects, for both files of values. Names of tests and helpers are others than in the plan.
+- The first check on GitHub failed: a test signed a link and found no AWS key there, while the machine it was written on had one. It now brings a made-up key along.

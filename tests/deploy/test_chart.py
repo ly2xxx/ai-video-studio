@@ -65,7 +65,11 @@ def test_a_worker_gets_the_time_it_needs_to_stop_and_a_disk_that_is_not_endless(
     assert worker["containers"][0]["resources"]["limits"] == {"cpu": "2", "memory": "2Gi"}
 
 
-def test_the_page_may_play_films_from_the_address_that_links_have(render: Render) -> None:
+def test_the_page_may_play_films_from_the_address_that_links_have(
+    render: Render, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
     for region in ("eu-west-1", "us-east-1"):
         page = pods(render(storage__region=region))["studio-frontend"]
         origin = environment(page)["STUDIO_STORAGE_ORIGIN"]
