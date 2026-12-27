@@ -1,0 +1,263 @@
+{
+  "film": "001-ticket-with-boxes",
+  "title": "The Ticket with Boxes",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "At the Lantern Street film studio, every new film began as a wish on a scrap of paper. Mara the director wished out loud, and Pip the robot carried the scraps downstairs.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "Define not too long.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "I want a snail film! Not too long.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Downstairs, Tomas turned the scrap one way, and then the other. How long was not too long?",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "Maybe not too long means long-ish.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "And which snail?",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "tomas",
+      "text": "How many seconds is not too long?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So Tomas guessed. He guessed one hour.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "One hour is safe. Safe and sleepy.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "By the middle of the film, even the snail was asleep.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Nobody had lied, and nobody had been lazy. The words were just too soft to build on.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "mara",
+      "text": "This is not what I meant.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "Soft words wobble.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "These words have no shape.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "That night Pip drew a ticket with boxes.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "Boxes stop words from wobbling.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "One for the film's name. One for the seconds, and it took only a number. One for everybody in the scene.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "In the morning, Mara wrote long-ish in the box for the seconds. The ticket shook its corner, and would not take it.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "It will not take it!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "My own ticket has opinions!",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "pip",
+      "text": "It wants a number.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Mara thought about it properly, perhaps for the first time. Then she wrote eight, and the ticket rang like a small bell.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "Who knew a number could feel strict?",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "mara",
+      "text": "Eight seconds.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Downstairs, Tomas read the ticket once. Eight seconds, one snail, one road.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "No wondering. This feels illegal.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "This time there was nothing to wonder about.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "Now I know what to make.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Programmers call such a ticket a typed object, and Pydantic is the clerk that checks its boxes. It says no early, while a mistake is still only ink.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "An early no saves everybody work.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Then let us collect early nos.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "tomas",
+      "text": "I will start with the snail.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-4"
+    }
+  ]
+}
