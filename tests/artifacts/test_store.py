@@ -1,15 +1,10 @@
-"""What every artifact store does."""
+"""What every artifact store does. The same tests run in memory and against S3."""
 
 from pathlib import Path
 
 import pytest
 
 from studio.artifacts import ArtifactNotFound, ArtifactStore, InMemoryArtifactStore
-
-
-@pytest.fixture
-def artifacts() -> ArtifactStore:
-    return InMemoryArtifactStore()
 
 
 def test_a_file_is_kept_and_replaced(artifacts: ArtifactStore) -> None:
