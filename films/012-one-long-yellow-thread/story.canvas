@@ -1,0 +1,345 @@
+{
+ "nodes": [
+  {
+   "id": "title",
+   "type": "text",
+   "x": 0,
+   "y": -420,
+   "width": 1000,
+   "height": 300,
+   "text": "# One Long Yellow Thread\n\nA film took all morning and nobody knows why, until the librarian ties a thread to it, and then asks a harder question: was it any good?"
+  },
+  {
+   "id": "g-1",
+   "type": "group",
+   "label": "Scene 1 · Where did the morning go (reality)",
+   "x": 0,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-1",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/scenes/01-where-did-the-morning-go.md",
+   "x": 20,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-1",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/sketches/01-where-did-the-morning-go.jpg",
+   "x": 20,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-2",
+   "type": "group",
+   "label": "Scene 2 · The longest piece (reality)",
+   "x": 520,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-2",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/scenes/02-the-longest-piece.md",
+   "x": 540,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-2",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/sketches/02-the-longest-piece.jpg",
+   "x": 540,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-3",
+   "type": "group",
+   "label": "Scene 3 · Four practice films (reality)",
+   "x": 1040,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-3",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/scenes/03-four-practice-films.md",
+   "x": 1060,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-3",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/sketches/03-four-practice-films.jpg",
+   "x": 1060,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "g-4",
+   "type": "group",
+   "label": "Scene 4 · The bell has to ring (reality)",
+   "x": 1560,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sc-4",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/scenes/04-the-bell-has-to-ring.md",
+   "x": 1580,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "sk-4",
+   "type": "file",
+   "file": "films/012-one-long-yellow-thread/sketches/04-the-bell-has-to-ring.jpg",
+   "x": 1580,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "card-mara",
+   "type": "file",
+   "file": "cards/characters/mara.md",
+   "x": 3140,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-clock",
+   "type": "file",
+   "file": "cards/props/clock.md",
+   "x": 3900,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-tomas",
+   "type": "file",
+   "file": "cards/characters/tomas.md",
+   "x": 4660,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-thread",
+   "type": "file",
+   "file": "cards/props/thread.md",
+   "x": 5420,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-quill",
+   "type": "file",
+   "file": "cards/characters/quill.md",
+   "x": 6180,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ticket",
+   "type": "file",
+   "file": "cards/props/ticket.md",
+   "x": 6940,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-bell",
+   "type": "file",
+   "file": "cards/props/bell.md",
+   "x": 7700,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-style",
+   "type": "file",
+   "file": "cards/styles/2p5d-ink.md",
+   "x": 1620,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ip",
+   "type": "file",
+   "file": "cards/rules/ip-blocklist.md",
+   "x": 2380,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  }
+ ],
+ "edges": [
+  {
+   "id": "flow-1-2",
+   "fromNode": "g-1",
+   "fromSide": "right",
+   "toNode": "g-2",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-2-3",
+   "fromNode": "g-2",
+   "fromSide": "right",
+   "toNode": "g-3",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-3-4",
+   "fromNode": "g-3",
+   "fromSide": "right",
+   "toNode": "g-4",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "1-mara",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-mara",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "1-clock",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-clock",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "1-style",
+   "fromNode": "sc-1",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "2-tomas",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-tomas",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "2-thread",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-thread",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "2-style",
+   "fromNode": "sc-2",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "3-quill",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-quill",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "3-ticket",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-ticket",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "3-style",
+   "fromNode": "sc-3",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "4-quill",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-quill",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "character"
+  },
+  {
+   "id": "4-bell",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-bell",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "prop"
+  },
+  {
+   "id": "4-style",
+   "fromNode": "sc-4",
+   "fromSide": "bottom",
+   "toNode": "card-style",
+   "toSide": "top",
+   "toEnd": "arrow",
+   "label": "style"
+  },
+  {
+   "id": "style-ip",
+   "fromNode": "card-style",
+   "fromSide": "right",
+   "toNode": "card-ip",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "banned words"
+  }
+ ]
+}
