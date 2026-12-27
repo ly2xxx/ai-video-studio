@@ -1,0 +1,327 @@
+{
+  "film": "016-opening-night",
+  "title": "Opening Night",
+  "source": "edited",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "The hall is ready, and Pip has the suitcase. But a hall isn't a kitchen table. How many counters? How big a night shift? Which storeroom? Everybody shouts a different number, and Tomas shouts two.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "bo",
+      "text": "Three counters. Final answer.",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "pip",
+      "text": "Who do I listen to?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "quill",
+      "text": "There's a form for that.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Quill has one printed form for all halls. What never changes is printed on it. What differs is a yellow blank: two counters here, one there. Whoever writes nonsense into a blank gets the form back.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "quill",
+      "text": "Just fill in the blanks.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "Can I use a pencil?",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "There's no password on the form, because it hangs on the wall and everybody reads it. It only says in which drawer the password lies. Bo has the drawer. Bo is standing in front of it.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "bo",
+      "text": "Ask me.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "1-p3",
+      "who": "pip",
+      "text": "What's the password?",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p3-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "bo",
+      "text": "Nice try, Pip.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p3-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "In the hall there's a caretaker who reads the form all day long. It says: two counters. One has just fallen over.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "It wasn't me!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So the caretaker puts up a new one, and doesn't even ask who did it.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Before anybody starts, the big book gets its lines, from one hand only.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "quill",
+      "text": "One of us draws the lines.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "The others wait until they see the new lines. Once, three drew lines at the same time. It looked like a fishing net.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "bo",
+      "text": "Mine was the straight one.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-4"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "The parts of the studio talk to each other, and to nobody else. The counter may ask the book, the night shift may, too. A stranger from the next room knocks and hears nothing, not even a no.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "bo",
+      "text": "Nobody's here.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "On Thursday there are new coats, with a better pocket. Everybody changes, but not all at once. First a new coat stands at the counter.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "mara",
+      "text": "Changed already?",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Only then may the old one go home. No visitor notices.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "The night shift does it the other way around, for there's only room for one camera.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "One camera. One at a time.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "The old one finishes its scene and leaves. The next one carries on with scene four.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "tomas",
+      "text": "Finish the scene first.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "The new coat doesn't fit? Quill has kept the last form.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "quill",
+      "text": "I kept yesterday's.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "One word, and everything is as it was yesterday. Only the book keeps its new lines, and an old coat can't read those. So look there first.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "pip",
+      "text": "I liked yesterday's pocket.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "The way there is written in a booklet: build the hall, send the boxes, fill in the form, order one film. Mara has never built a thing. After the last line there's a snail on the wall.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "mara",
+      "text": "Even I can do it!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "quill",
+      "text": "That wasn't in the instructions.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Then the whole town sits there. Every sentence of this film knows where it comes from. The four rules were kept, somebody said yes, and every scene was paid for once. Bo has checked it. Twice.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "Psst. Can we start?",
+      "mood": "excited",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "You may begin.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers say: Kubernetes and Helm. Pip says: a hall and a form. The snail crosses the finish line, very slowly, and everybody claps. Outside stands the red suitcase, shut and ready. There are other towns, too.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "quill",
+      "text": "I'll print more forms.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "One more film?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    }
+  ]
+}
