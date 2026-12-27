@@ -23,3 +23,25 @@ scripting:
     api_key_env: LITELLM_API_KEY
     prompt_cost_per_1k_usd: 0.00025
     completion_cost_per_1k_usd: 0.002
+
+# How evidence is found: one of these turns text into numbers, for all runs. STUDIO_EMBEDDING_PROFILE names it.
+embedding:
+  - id: mock
+    kind: mock
+    dimensions: 64
+
+  - id: direct
+    kind: openai
+    label: OpenAI
+    base_url: https://api.openai.com/v1
+    model: text-embedding-3-small
+    api_key_env: OPENAI_API_KEY
+    dimensions: 1536
+
+  - id: litellm
+    kind: openai
+    label: LiteLLM proxy
+    base_url: http://litellm:4000/v1
+    model: studio-embedding
+    api_key_env: LITELLM_API_KEY
+    dimensions: 1536

@@ -14,3 +14,21 @@
 - `delete` takes any iterable of keys, and `ArtifactNotFound` says "there is no artifact 'x'" instead of the bare key.
 - A name of spaces only is refused like an empty one.
 - The tests cover the same behaviours under fewer, longer names.
+
+## Phase 2: Source loading and embedding profiles
+
+**Status:** done
+
+**Files:** `pyproject.toml`, `uv.lock`, `src/studio/rag/{__init__,loader,embeddings}.py`, `src/studio/gateways/{catalog.py,catalog.yaml,factory.py}`, `src/studio/settings.py`, `tests/rag/{__init__,pdfs,test_loader,test_embeddings}.py`, `tests/gateways/{test_embedding_catalog,test_embedding_factory}.py`, `tests/store/test_embedding_settings.py`
+
+**Built:** `load_source` for `.txt`, `.md` and `.pdf`; the embedding profiles `mock`, `direct` and `litellm`; `HashEmbedding`, which counts words offline, and `OpenAICompatibleEmbedding`; `make_embedding` and the setting `STUDIO_EMBEDDING_PROFILE`.
+
+**Verify:** `python -m pytest tests/rag/test_loader.py tests/rag/test_embeddings.py tests/gateways/test_embedding_catalog.py tests/gateways/test_embedding_factory.py tests/store/test_embedding_settings.py -v`: 34 passed.
+
+**Deviations:**
+- A PDF whose password is empty opens without one everywhere, so it is read. Only one that needs a password is refused.
+- The batches of 100 are LlamaIndex's own (`embed_batch_size=100`), not a second loop.
+- An answer with a text left out, or with vectors of another length, is refused as `ModelRefused`. Stored like that, a piece would be found under another one's meaning.
+- `embedding` must be in the catalog, like `scripting`. Both lists share the rule that ids differ and the search by id, so its message is now "two profiles have the same id".
+- A character that no UTF-8 can write is replaced by the same line that takes out NUL. No small PDF holds one, so the test covers NUL only.
+- Names are imported from the module that has them; the packages re-export nothing.
