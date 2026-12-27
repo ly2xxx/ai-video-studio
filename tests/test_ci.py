@@ -20,7 +20,8 @@ def test_ci_can_only_read_and_is_given_no_secret() -> None:
 
 def test_ci_runs_every_check() -> None:
     python = ("ruff check .", "ruff format --check .", "mypy", "python -m pytest -q", "python -m studio.evals")
-    checks = (*python, "npm run typecheck", "npm test")
+    types = "npm run types && git diff --exit-code -- frontend/src/api/schema.ts"  # written from the API's contract
+    checks = (*python, "npm run lint", "npm run typecheck", "npm test", "npm run build", types)
     assert [check for check in checks if not re.search(rf"- run: .*{re.escape(check)}$", CI, re.MULTILINE)] == []
 
 

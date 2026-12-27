@@ -1,0 +1,12 @@
+{
+  "name": "contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "openapi-typescript openapi.json --output ../frontend/src/api/schema.ts --root-types --root-types-no-schema-prefix --alphabetize --immutable"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}
