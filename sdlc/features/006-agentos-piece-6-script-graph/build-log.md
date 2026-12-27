@@ -30,3 +30,21 @@
 - `RunLock` is a type of function, not a class with one method.
 - The queue of the tests is called `Queue`. It refuses `compensate`, which nothing asks for yet.
 - `studio.graph` exports nothing by itself: the API imports the service without LangGraph.
+
+## Phase 3: LangGraph workflow and worker runner
+
+**Status:** done
+
+**Files:** `pyproject.toml`, `uv.lock`, `src/studio/gateways/factory.py`, `src/studio/graph/{nodes,runner}.py`, `tests/graph/{studio,test_workflow,test_crashes}.py`
+
+**Built:** the seven steps of the workflow, each of which first looks at what is saved; the graph that says which step can follow which; `WorkflowRunner.advance`, which starts a run, answers the question it waits with, or goes on after a crash, under the run's lock. What a person can mend (a file, a key, a model that refuses) ends the run with its reason; a fault of the studio leaves it where it is, for the next try.
+
+**Verify:** `python -m pytest tests/graph/test_workflow.py tests/graph/test_crashes.py -v`: 44 passed on SQLite and Postgres 16.
+
+**Deviations:**
+- Only the two steps with a choice return a `Command`; the others have plain edges. LangGraph reads the possible targets from the annotations, so `destinations` isn't needed.
+- What is left to do is read from `snapshot.tasks`, as the design says. `snapshot.next` is empty when the process dies between a step and its checkpoint.
+- The run moves to `drafting` before its files are read, so a file that can't be read is a failure of a run that has begun.
+- `MissingKey` is a `ModelError` and no longer a `LookupError`: nobody caught it as one. Its words stay as they were.
+- The runs are written by the agent (`actor="agent"`), not by "system". A script that is approved by itself has no invented reason in its grant.
+- `test_crashes.py` lets the process die before every checkpoint and before every commit in turn, instead of at two chosen places.
