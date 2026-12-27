@@ -72,6 +72,12 @@ PROPS = {
     "lamps": ("The lamps", "a row of small lamps, one for each scene, with a tick, three dots or a cross"),
     "suitcase": ("The suitcase", "a red suitcase with brass locks that holds a whole studio"),
     "plug": ("The plug", "a big green plug with two pins and a black cable"),
+    "blueprint": ("The blue paper", "a big sheet of blue paper with the plan of a hall in white lines"),
+    "hall": ("The hall", "a big hall with a round red roof, two windows and a wooden door"),
+    "checklist": ("The list", "a clipboard with short lines, green plus signs and red minus signs"),
+    "form": ("The form", "a printed form with grey lines and yellow blanks to fill in"),
+    "coat": ("The coat", "a blue work coat with a yellow pocket on a hook"),
+    "picture": ("The picture on the wall", "a big white cloth on the wall that shows a film"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -136,6 +142,12 @@ def cards(root: Path) -> None:
         "page": draw.page(200, 250, 2.1),
         "suitcase": draw.suitcase(200, 380, 1.1, [draw.reel(-60, -120, 0.7), draw.ticket(40, -140, scale=0.7)]),
         "plug": draw.plug(190, 230, 2.2),
+        "blueprint": draw.blueprint(200, 250, 1.4),
+        "hall": draw.hall(200, 350, 1.2),
+        "checklist": draw.checklist(200, 250, (True, True, None, False), 1.7),
+        "form": draw.form(200, 250, 1.7),
+        "coat": draw.coat(200, 130, 1.6),
+        "picture": draw.picture(200, 250, [draw.snail(0, 60, 1.4)], 0.95),
         "lamps": draw.lamps(200, 250, (True, True, None, False), 1.2),
     }
     for name, (shown, look) in PROPS.items():
