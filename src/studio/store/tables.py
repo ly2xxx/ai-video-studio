@@ -128,6 +128,17 @@ class AuditEventRow(Base):
     body: Mapped[Body]
 
 
+class RunSpanRow(Base):
+    """One step of a trace. It has no foreign key: a trace may come late, or not at all, and nothing depends on it."""
+
+    __tablename__ = "run_spans"
+
+    run_id: Mapped[str] = mapped_column(primary_key=True)
+    id: Mapped[str] = mapped_column(primary_key=True)
+    started_at: Mapped[datetime]
+    body: Mapped[Body]
+
+
 AUDIT_GUARD = {
     "postgresql": (
         """
