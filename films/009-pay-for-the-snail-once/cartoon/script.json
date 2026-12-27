@@ -1,0 +1,295 @@
+{
+  "film": "009-pay-for-the-snail-once",
+  "title": "Pay for the Snail Once",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "A snail in the rain needs a big camera, a big lamp and a lot of rain. The studio has none of these.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "So we borrow everything. Including weather.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "So it sends each scene to a film house down the road.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "They even have rain.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Pip hands in a ticket. It says what to film, how many seconds, and how wide. The house doesn't hand back a film. It hands back a number, because good rain takes time.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "Only a number?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "From then on Pip only asks. There are three answers: still filming, ready, or it went wrong, and why.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Three answers. I only like one.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Pip doesn't stand there and wait. There are other scenes to carry.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Is it ready?",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "When it is ready, Pip brings the reel home. A reel that breaks on the way goes into the basket at once. In the studio a scene is there, or it isn't. Nobody gets half a snail.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "mara",
+      "text": "Half a snail doesn't count.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "On a windy Tuesday the number flew off the bridge.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "I just got that number!",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "Was the house filming already? It might be. It might not. A new order could mean two snails, and two bills.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "My number!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-4"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "So Pip goes back with the very same ticket. Every ticket has a long name in its corner, made from the film, the scene and the words. The same scene always has the same name.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Same ticket, same name.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "A good house looks in its book. This name is here already: the same snail, the same number, one bill. Asking again was free.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "tomas",
+      "text": "Free is my favorite price.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "That is the best thing a name can do.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "tomas",
+      "text": "One snail, one bill.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "3-p4",
+      "who": "narrator",
+      "text": "Not every house keeps such a book. So Mara has one of her own. The moment a number arrives, she writes it down, before anybody takes another step.",
+      "mood": "",
+      "added": false,
+      "id": "3-p4-1"
+    },
+    {
+      "panel": "3-p4",
+      "who": "pip",
+      "text": "Before I even breathe?",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p4-2"
+    },
+    {
+      "panel": "3-p4",
+      "who": "mara",
+      "text": "First write, then walk.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p4-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Some houses sell only four, six or eight seconds. A scene of five costs six. Bo reckons with six before anybody says yes, so the bill is never a surprise.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "bo",
+      "text": "Five seconds, pay for six.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Sometimes a house says no to a scene. Pip doesn't ask again, because a no stays a no. The words go back to Mara, who writes them differently or picks another house.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "Please don't make it rhyme.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "mara",
+      "text": "Then I'll say it differently.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "For practice there is a house made of cardboard. It has the same window and gives the same numbers. It can be busy, or lose an answer, whenever somebody wants to see what happens then.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "tomas",
+      "text": "Can cardboard be busy?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p4",
+      "who": "narrator",
+      "text": "Programmers call the window a gateway, and the long name an idempotency key.",
+      "mood": "",
+      "added": false,
+      "id": "4-p4-1"
+    },
+    {
+      "panel": "4-p4",
+      "who": "pip",
+      "text": "Idempotency sounds like a sneeze.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p4-2"
+    },
+    {
+      "panel": "4-p4",
+      "who": "narrator",
+      "text": "It is a hard word for a kind promise: ask as often as you must, and pay once.",
+      "mood": "",
+      "added": false,
+      "id": "4-p4-3"
+    },
+    {
+      "panel": "4-p4",
+      "who": "pip",
+      "text": "I'll learn that word once, too.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p4-4"
+    }
+  ]
+}

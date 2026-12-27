@@ -450,6 +450,40 @@ def token(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
     )
 
 
+def clock(x: float, y: float, scale: float = 1, minutes: int = 10) -> str:
+    """An alarm clock. The red slice is the time that is still to wait."""
+    end = {5: "12 -21", 10: "21 -12", 20: "21 12", 30: "0 24"}[minutes]
+    return group(
+        "prop:clock",
+        x,
+        y,
+        [
+            path("M-20 24 L-28 36 M20 24 L28 36", width=6),
+            circle(-20, -28, 10, "#e0a526", 4),
+            circle(20, -28, 10, "#e0a526", 4),
+            circle(0, 0, 32, "#fdf8ea", 5),
+            path(f"M0 0 L0 -24 A24 24 0 0 1 {end} Z", "#c23b30", 3),
+            circle(0, 0, 4, INK, 1),
+        ],
+        scale,
+    )
+
+
+def bell(x: float, y: float, scale: float = 1) -> str:
+    """The big bell under the ceiling, which says that the shift is over."""
+    return group(
+        "prop:bell",
+        x,
+        y,
+        [
+            path("M0 -58 L0 -36", width=6),
+            path("M-32 24 Q-26 10 -26 -10 Q-26 -38 0 -38 Q26 -38 26 -10 Q26 10 32 24 Z", "#e0a526", 5),
+            circle(0, 31, 8, "#8a5a34", 4),
+        ],
+        scale,
+    )
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
