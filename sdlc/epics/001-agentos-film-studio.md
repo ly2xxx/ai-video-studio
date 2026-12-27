@@ -14,8 +14,8 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 7: Studio API | `007-agentos-piece-7-studio-api` | #86 | #97 | merged | `007-any-window-will-do`: book #90, cartoon #95 |
 | 8: Artifact store | `008-agentos-piece-8-artifact-store` | #99 | #109 | merged | `008-a-place-for-every-reel`: book #104, cartoon #108 |
 | 9: Video gateway | `009-agentos-piece-9-video-gateway` | #111 | #120 | merged | `009-pay-for-the-snail-once`: book #119, cartoon #124 |
-| 10: Render worker | `010-agentos-piece-10-render-worker` | #123 | #133 | merged | `010-the-night-shift`: book #128 |
-| 11: Film assembly and takeover | | | | planned | |
+| 10: Render worker | `010-agentos-piece-10-render-worker` | #123 | #133 | merged | `010-the-night-shift`: book #128, cartoon #132 |
+| 11: Film assembly and takeover | `011-agentos-piece-11-film-assembly-and` | #135 | #146 | merged | `011-scene-two-says-no`: book #140, cartoon #143 |
 | 12: Traces and evals | | | | planned | |
 | 13: Web app | | | | planned | |
 | 14: Compose and end-to-end tests | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 11. Its section, and that of piece 12, hold exact shapes that were tried in a prototype.
+Build piece 12. Its section, and that of piece 13, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -76,5 +76,7 @@ Build piece 11. Its section, and that of piece 12, hold exact shapes that were t
 - **Piece 10**: the code review of the dry build found ten faults. Nine are fixed in the section. The tenth stays, because the epic asks for the same key on every retry: a provider that answers a key it knows with the same failed job makes all five attempts fail, and then a person takes over.
   - The pipeline's review said "meets the spec with concerns". One led to a fix before the merge: the recovery queued a run a second time while its last step was under way, which took up a second place of the worker's. CI does run the tests with Redis: they carry the mark `postgres`, too.
 - **Piece 11**: the code review of the dry build found six faults, all fixed in the section. The worst: a full disk or a slow FFmpeg ended a run for good after every clip was paid, and a film could contain the old clip of a scene that a person had changed.
+  - The pipeline's review said "does not meet the spec" and saw less than half of the change. Most of it is the design's own choice, where the generated spec tells it otherwise: a headline has no full stop, a refusal holds the policy's words, a request without a change is an invalid request, a stop without clips leaves nothing behind, and a storage that is away makes the queue try again. One concern led to a fix before the merge: a change on a cancelled run could be answered with the policy's refusal, and was written into its history.
 - **Piece 12**: the code review of the dry build found two faults, both fixed in the section: a trace counted money for clips that the provider had refused, and a call that a stopping worker cut off was shown as done.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.
+- **Piece 13**: the two code reviews of the dry build found 17 faults, all fixed with a test each. The worst: a person who read an older version could approve a newer one that wasn't on the screen; typed words were lost in several ways; scenes were placed at the wrong seconds. The API gained a link that saves the film.
