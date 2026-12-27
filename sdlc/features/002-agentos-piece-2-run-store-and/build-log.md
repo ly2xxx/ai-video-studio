@@ -25,7 +25,7 @@
   - `latest_approval` is the one of the highest script version, because a version is decided once.
   - The writes are proven by one table of writes instead of one test each: each appends one event, and each leaves every table as it was when its event can't be saved.
 
-## Phase 3: Jobs, results, compensation and events
+## Phase 3: Jobs, results, compensations, events and Postgres concurrency
 
 - **Status**: done.
 - **Files**: `src/studio/store/run_store.py`, `tests/builders.py`, `tests/store/test_run_store.py`.
@@ -33,6 +33,18 @@
 - **Verify**: `python -m pytest tests/store/test_run_store.py -v`: 30 passed, 31 skipped without Postgres; 61 passed with Postgres 16. `ruff check .`, `ruff format --check .`, `mypy`: clean.
 - **Also checked**: without the lock on the run's row, the test with 8 threads fails on Postgres, so it does prove that writers take turns.
 - **Deviations**: lists are tuples, and refusals say what is missing, as in phase 2.
+
+## Phase 4: Alembic, CI Postgres job and final suite
+
+- **Status**: done.
+- **Files**: `pyproject.toml`, `uv.lock`, `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_runs_and_audit.py`, `.github/workflows/ci.yml`, `tests/store/test_migrations.py`.
+- **Built**: the first migration, written by hand, and a CI job that runs the tests marked `postgres` on a real Postgres 16.
+- **Verify**: `python -m pytest tests/store/test_migrations.py -v && python -m pytest -q`: 245 passed, 41 skipped without Postgres; 286 passed with Postgres 16. `ruff check .`, `ruff format --check .`, `mypy`: clean.
+- **Deviations**:
+  - Migrations always need a database: writing them out as SQL (`--sql`) is refused with a clear message instead of supported.
+  - Each test database is a schema of its own, so `compare_metadata` needs no filter.
+  - CI's Postgres has no password, so no secret, not even a harmless one, is in the workflow.
+  - `migrations/script.py.mako`, Alembic's template for new migrations, isn't in this plan. The next piece with a migration adds it.
 
 ## Review fixes
 
