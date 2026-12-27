@@ -45,3 +45,29 @@
 - The warning about a storage in memory goes to the log, like every other one of the studio.
 - Empty settings are `None` by the type that the other settings use, so no validator of its own.
 - The factory's tests use moto's address of S3 as the endpoint, because moto answers only there.
+
+## Phase 4: API outage response and start cleanup
+
+**Status:** done
+
+**Files:** `src/studio/api/errors.py`, `src/studio/graph/service.py`, `tests/api/test_uploads.py`, `tests/graph/test_service.py`
+
+**Built:** a storage that is out is a 503 that says so, not a 500; and a run that could not be started leaves no files behind.
+
+**Verify:** `python -m pytest tests/api/test_uploads.py tests/graph/test_service.py -v`: 18 passed, 9 skipped (no Postgres here; they pass with one)
+
+**Deviations:**
+- One helper, `_forget_files`, in place of the plan's three. The tests break the store and the database themselves, not the service's private methods.
+- The handler writes to the log which file could not be kept, so it is a function of its own.
+
+## Review fixes
+
+The code review of the whole piece, before the first phase, found nine faults. All are fixed, each with a test that fails on the code before, where one can:
+- An upload that S3 refused told no code.
+- `/readyz` could hang for three minutes. A probe has its own, impatient client.
+- A bucket that is gone looked like a file that is gone.
+- An empty `STUDIO_S3_BUCKET` counted as a bucket.
+- The files of a run that never started stayed for good.
+- Without a region, links were signed for the wrong address.
+- The lock file was not part of the change.
+- The policy planned for AWS would have refused the check of the bucket, and a link can end before its time, with the role's credentials. Both are written down in `docs/phase-4.md`.
