@@ -50,3 +50,6 @@ export type CompensationKind = (typeof COMPENSATION_KINDS)[number];
 
 export const COMPENSATION_STATUSES = ["pending", "done"] as const;
 export type CompensationStatus = (typeof COMPENSATION_STATUSES)[number];
+
+export const REVIEW_ACTIONS = ["approve", "reject", "revise", "edit"] as const;
+export type ReviewAction = (typeof REVIEW_ACTIONS)[number];

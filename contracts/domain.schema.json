@@ -61,6 +61,28 @@
       "title": "ApprovalGrant",
       "type": "object"
     },
+    "ApproveScript": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "approve",
+          "default": "approve",
+          "title": "Action",
+          "type": "string"
+        },
+        "script_version": {
+          "minimum": 1,
+          "title": "Script Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "script_version",
+        "action"
+      ],
+      "title": "ApproveScript",
+      "type": "object"
+    },
     "AuditEvent": {
       "additionalProperties": false,
       "properties": {
@@ -254,6 +276,38 @@
         "completed_at"
       ],
       "title": "CompensationTask",
+      "type": "object"
+    },
+    "EditScript": {
+      "additionalProperties": false,
+      "description": "Change scenes by hand. The scenes that aren't named stay as they are.",
+      "properties": {
+        "action": {
+          "const": "edit",
+          "default": "edit",
+          "title": "Action",
+          "type": "string"
+        },
+        "scenes": {
+          "items": {
+            "$ref": "#/$defs/SceneSpec"
+          },
+          "minItems": 1,
+          "title": "Scenes",
+          "type": "array"
+        },
+        "script_version": {
+          "minimum": 1,
+          "title": "Script Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "script_version",
+        "action",
+        "scenes"
+      ],
+      "title": "EditScript",
       "type": "object"
     },
     "EvidenceRef": {
@@ -565,6 +619,34 @@
       "title": "PolicyViolation",
       "type": "object"
     },
+    "RejectScript": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "reject",
+          "default": "reject",
+          "title": "Action",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "script_version": {
+          "minimum": 1,
+          "title": "Script Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "script_version",
+        "action",
+        "reason"
+      ],
+      "title": "RejectScript",
+      "type": "object"
+    },
     "RenderErrorKind": {
       "enum": [
         "timeout",
@@ -776,6 +858,35 @@
         "next_attempt_at"
       ],
       "title": "RetryState",
+      "type": "object"
+    },
+    "ReviseScript": {
+      "additionalProperties": false,
+      "description": "Ask the model for another version.",
+      "properties": {
+        "action": {
+          "const": "revise",
+          "default": "revise",
+          "title": "Action",
+          "type": "string"
+        },
+        "feedback": {
+          "pattern": "\\S",
+          "title": "Feedback",
+          "type": "string"
+        },
+        "script_version": {
+          "minimum": 1,
+          "title": "Script Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "script_version",
+        "action",
+        "feedback"
+      ],
+      "title": "ReviseScript",
       "type": "object"
     },
     "RunStatus": {

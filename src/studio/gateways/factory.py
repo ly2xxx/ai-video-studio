@@ -6,6 +6,7 @@ from llama_index.core.embeddings import BaseEmbedding
 from pydantic import SecretStr
 
 from studio.gateways.catalog import EmbeddingProfile, MockEmbedding, MockScripting, OpenAIProfile, ScriptingProfile
+from studio.gateways.errors import ModelError
 from studio.gateways.mock_scripting import MockScriptingGateway
 from studio.gateways.openai_client import make_client
 from studio.gateways.openai_scripting import OpenAICompatibleScriptingGateway
@@ -13,7 +14,7 @@ from studio.gateways.scripting import ScriptingGateway
 from studio.rag.embeddings import HashEmbedding, OpenAICompatibleEmbedding
 
 
-class MissingKey(LookupError):
+class MissingKey(ModelError):
     def __init__(self, profile_id: str, variable: str) -> None:
         super().__init__(f"model profile {profile_id!r} needs the environment variable {variable}")
         self.profile_id = profile_id

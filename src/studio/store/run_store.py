@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime
 
-from sqlalchemy import Select, func, select, tuple_
+from sqlalchemy import Select, delete, func, select, tuple_
 from sqlalchemy.orm import Session, sessionmaker
 
 from studio.domain import (
@@ -12,6 +12,7 @@ from studio.domain import (
     AuditEvent,
     CompensationTask,
     DomainModel,
+    EvidenceRef,
     FilmRun,
     FilmScript,
     ModelUsage,
@@ -19,6 +20,7 @@ from studio.domain import (
     RenderJob,
     RenderResult,
     RunStatus,
+    ScriptReview,
     StateChange,
     Text,
     evolve,
@@ -33,9 +35,11 @@ from studio.store.tables import (
     Base,
     Body,
     CompensationTaskRow,
+    EvidenceRow,
     PolicyDecisionRow,
     RenderJobRow,
     RenderResultRow,
+    ReviewCommandRow,
     RunRow,
     ScriptRow,
 )
@@ -53,6 +57,13 @@ class RecordNotFound(LookupError):
 
 class AlreadyRecorded(ValueError):
     """The same script version, approval, job or result was saved before: somebody else was faster."""
+
+
+class StaleReview(RuntimeError):
+    """A person decided about a script that isn't the one waiting for a decision."""
+
+    def __init__(self, run_id: str, script_version: int) -> None:
+        super().__init__(f"script {script_version} of run {run_id} isn't waiting for a decision")
 
 
 class StaleJob(RuntimeError):
@@ -104,7 +115,20 @@ class RunStore:
             self._append(session, run_id, step, state_changes(run, moved))
         return moved
 
-    # Scripts and decisions
+    # Evidence, scripts and decisions
+
+    def save_evidence(self, run_id: str, evidence: Sequence[EvidenceRef], step: Step) -> None:
+        """What was found for the run, in place of what was found before."""
+        with self._locked(run_id) as (session, _):
+            session.execute(delete(EvidenceRow).where(EvidenceRow.run_id == run_id))
+            rows = enumerate(evidence, start=1)
+            session.add_all(EvidenceRow(run_id=run_id, position=place, body=_body(item)) for place, item in rows)
+            found = [item.model_dump(mode="json", exclude={"quote"}) for item in evidence]
+            self._append(session, run_id, step, (StateChange(field="evidence", before=None, after=found),))
+
+    def list_evidence(self, run_id: str) -> tuple[EvidenceRef, ...]:
+        rows = EvidenceRow
+        return self._read(select(rows.body).where(rows.run_id == run_id).order_by(rows.position), EvidenceRef)
 
     def save_script(self, run_id: str, script: FilmScript, step: Step) -> FilmRun:
         """Keep a new version and make it the run's current one."""
@@ -132,6 +156,21 @@ class RunStore:
         rows = PolicyDecisionRow
         query = select(rows.body).where(rows.run_id == run_id).order_by(rows.id.desc()).limit(1)
         return next(iter(self._read(query, PolicyDecision)), None)
+
+    def save_review(self, run_id: str, review: ScriptReview, step: Step) -> None:
+        """Keep what a person decided until the workflow acts on it. There is one decision about each version."""
+        version = review.command.script_version
+        with self._locked(run_id) as (session, run):
+            _refuse_second(session, ReviewCommandRow, (run_id, version))
+            if (run.status, run.script_version) != (RunStatus.AWAITING_APPROVAL, version):
+                raise StaleReview(run_id, version)
+            session.add(ReviewCommandRow(run_id=run_id, script_version=version, body=_body(review)))
+            self._append(session, run_id, step, (_recorded("review", review),))
+
+    def get_review(self, run_id: str, script_version: int) -> ScriptReview | None:
+        with self._sessions() as session:
+            row = session.get(ReviewCommandRow, (run_id, script_version))
+            return None if row is None else ScriptReview.model_validate(row.body)
 
     def record_approval(self, grant: ApprovalGrant, step: Step) -> None:
         """Keep the one decision there can be about a version of the script."""

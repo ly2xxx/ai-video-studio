@@ -7,27 +7,35 @@ from pydantic.json_schema import models_json_schema
 
 from studio.domain import (
     ApprovalGrant,
+    ApproveScript,
     AuditEvent,
     CompensationTask,
     DomainModel,
+    EditScript,
     FilmRun,
     FilmScript,
     PolicyDecision,
+    RejectScript,
     RenderJob,
     RenderResult,
+    ReviseScript,
 )
 
 CONTRACT_PATH = Path("contracts/domain.schema.json")
 
 BROWSER_MODELS: tuple[type[DomainModel], ...] = (
     ApprovalGrant,
+    ApproveScript,
     AuditEvent,
     CompensationTask,
+    EditScript,
     FilmRun,
     FilmScript,
     PolicyDecision,
+    RejectScript,
     RenderJob,
     RenderResult,
+    ReviseScript,
 )
 
 
