@@ -29,3 +29,24 @@
 - `OpaInput` and `OpaResult` are `DomainModel`s, frozen like the rest; only `OpaResult` lets extra keys pass.
 - The four checks have private names. The tests use small rules of their own, so a change of `rules.yaml` breaks none of them, and have names that say the rule.
 - One test more: the end of one text and the start of the next make no term.
+
+## Phase 3: Policy documentation
+
+**Status:** done
+
+**Files:** `docs/policy.md`, `tests/policy/test_docs.py`
+
+**Built:** the four rules in words, a real question and answer of Open Policy Agent, and the same rules in Rego.
+
+**Verify:** `python -m pytest tests/policy/test_docs.py -v`: 3 passed
+
+**Deviations:**
+- The headings are fewer than the plan's: one for moving to Open Policy Agent holds the question, the answer and the Rego.
+- Instead of looking for words, the test reads the two JSON examples with `OpaInput` and `OpaResult`, and asks for every key of the rules file.
+- The Rego was evaluated with OPA 1.23 on this page's question, and gave this page's answer. OPA isn't part of the tests.
+
+## Review fixes
+
+A code review of the whole piece found two faults in `src/studio/policy/text.py`. Both are mended on the feature branch, with tests in `tests/policy/test_text.py`:
+- Dropping every combining mark also dropped the Japanese voicing marks, so ゴア (gore) was found in コア (core). Only accents, Arabic and Hebrew points and invisible characters are dropped now.
+- Terms in Korean, Thai, Lao, Burmese and Khmer weren't found inside a sentence, because these scripts attach words or endings to each other. They are treated like Chinese and Japanese now.
