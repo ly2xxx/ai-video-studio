@@ -1,16 +1,18 @@
 """The models people can choose, from a file. The browser sees their names and nothing about how they are reached."""
 
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol
 
 import yaml
-from pydantic import ConfigDict, Field, HttpUrl, StringConstraints, model_validator
+from pydantic import AfterValidator, ConfigDict, Field, HttpUrl, StringConstraints
 
 from studio.domain import DomainModel, Text, UsdAmount
 
 DEFAULT_CATALOG = Path(__file__).with_name("catalog.yaml")
 
 ProfileId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,30}$")]
+Dimensions = Annotated[int, Field(ge=1, le=2000)]
+"""How many numbers stand for one text. An index in pgvector takes no more than 2,000."""
 
 
 class UnknownProfile(LookupError):
@@ -44,6 +46,19 @@ class OpenAIScripting(OpenAIProfile):
 ScriptingProfile = Annotated[MockScripting | OpenAIScripting, Field(discriminator="kind")]
 
 
+class MockEmbedding(DomainModel):
+    kind: Literal["mock"]
+    id: ProfileId
+    dimensions: Dimensions
+
+
+class OpenAIEmbedding(OpenAIProfile):
+    dimensions: Dimensions
+
+
+EmbeddingProfile = Annotated[MockEmbedding | OpenAIEmbedding, Field(discriminator="kind")]
+
+
 class ModelChoice(DomainModel):
     """What the browser is told about a profile."""
 
@@ -51,23 +66,36 @@ class ModelChoice(DomainModel):
     label: Text
 
 
+class HasId(Protocol):
+    @property
+    def id(self) -> str: ...
+
+
+def _ids_differ[Profile: HasId](profiles: tuple[Profile, ...]) -> tuple[Profile, ...]:
+    if len({profile.id for profile in profiles}) < len(profiles):
+        raise ValueError("two profiles have the same id")
+    return profiles
+
+
+def _find[Profile: HasId](profiles: tuple[Profile, ...], profile_id: str) -> Profile:
+    for profile in profiles:
+        if profile.id == profile_id:
+            return profile
+    raise UnknownProfile(profile_id)
+
+
 class ModelCatalog(DomainModel):
     # Somebody may write a key into the file by mistake. An error must not repeat it.
     model_config = ConfigDict(hide_input_in_errors=True)
 
-    scripting: Annotated[tuple[ScriptingProfile, ...], Field(min_length=1)]
-
-    @model_validator(mode="after")
-    def _ids_differ(self) -> Self:
-        if len({profile.id for profile in self.scripting}) < len(self.scripting):
-            raise ValueError("two scripting profiles have the same id")
-        return self
+    scripting: Annotated[tuple[ScriptingProfile, ...], Field(min_length=1), AfterValidator(_ids_differ)]
+    embedding: Annotated[tuple[EmbeddingProfile, ...], Field(min_length=1), AfterValidator(_ids_differ)]
 
     def scripting_profile(self, profile_id: str) -> ScriptingProfile:
-        for profile in self.scripting:
-            if profile.id == profile_id:
-                return profile
-        raise UnknownProfile(profile_id)
+        return _find(self.scripting, profile_id)
+
+    def embedding_profile(self, profile_id: str) -> EmbeddingProfile:
+        return _find(self.embedding, profile_id)
 
     def scripting_choices(self) -> tuple[ModelChoice, ...]:
         return tuple(ModelChoice(id=profile.id, label=profile.label) for profile in self.scripting)

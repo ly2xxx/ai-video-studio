@@ -9,10 +9,13 @@ description = "AI Video Studio: an AgentOS that writes a film script from eviden
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",
+    "llama-index-core==0.14.26",
+    "llama-index-vector-stores-postgres==0.10.0",
     "openai==3.76.1",
     "psycopg[binary,pool]==3.3.11",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "pypdf[crypto]==7.4.2",
     "pyyaml==6.0.5",
     "sqlalchemy==2.0.59",
 ]
