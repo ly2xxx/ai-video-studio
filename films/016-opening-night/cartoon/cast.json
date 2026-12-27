@@ -1,0 +1,163 @@
+{
+  "people": {
+    "pip": {
+      "name": "Pip"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "mara": {
+      "name": "Mara"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "hall",
+        "suitcase"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "form"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "cabinet",
+        "key"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "hatch",
+        "hatch"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "hatch"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "coat",
+        "coat"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "camera",
+        "snail",
+        "reel"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "form",
+        "form",
+        "ledger"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "picture",
+        "checklist"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "picture"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "hall",
+        "suitcase"
+      ]
+    }
+  }
+}
