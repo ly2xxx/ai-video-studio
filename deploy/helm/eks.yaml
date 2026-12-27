@@ -1,0 +1,10 @@
+# What is always so on EKS. Use it before values-eks.yaml, which `make helm-values` writes for your cluster.
+ebsStorageClass:
+  create: true
+
+inClusterPostgres:
+  existingSecret: studio-postgres
+  storageClass: studio-gp3
+
+inClusterRedis:
+  storageClass: studio-gp3

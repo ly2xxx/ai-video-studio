@@ -37,3 +37,24 @@ Deviations:
 - The chart's own checks run in the tests on the rendered objects, for both files of values. Names of tests and helpers are others than in the plan.
 - The first check on GitHub failed: a test signed a link and found no AWS key there, while the machine it was written on had one. It now brings a made-up key along.
 - The second check stopped because GitHub refused four downloads of Kubernetes schemas. The job `chart` now keeps what has arrived and tries again twice.
+
+## Phase 3: EKS script, values, Makefile targets and runbook
+
+Status: done
+
+Files: the seven targets of the plan.
+
+Built: `scripts/eks.sh` with a `make` target for each command, and the runbook from nothing to a film on EKS and back. The script's `deploy` and `undeploy` ran against a real Kubernetes with a stand-in for Terraform. Nothing was run on AWS.
+
+Verify: `python -m pytest tests/deploy/test_eks.py -v` → 10 passed in 0.14s
+
+Deviations:
+- Names, registries and the way to log in come from Terraform's outputs. The plan takes the first cluster that `aws eks list-clusters` names, which can be somebody else's.
+- `eks.yaml` keeps the database and Redis in the cluster, as in the design; the plan has them outside, where Terraform makes none.
+- `undeploy` deletes the claims and waits until the disks of its own namespace are gone. The plan waits for claims that Helm never deletes, and would always time out.
+- The `make` targets are `connect`, `push`, `deploy` and `undeploy`. The kubeconfig is set once for the whole script, not in each command.
+- `TAG` names another tag than the commit, for a rehearsal.
+
+## Review fixes
+
+The code was reviewed before this build, with `code-review`, and all faults that it found are fixed here. The worst: films wouldn't have played in `us-east-1`; new code that was in no commit could get into an image that is named after one; new pods could meet LangGraph's old tables; and an upgrade with two workers on one small node would never have ended.

@@ -20,3 +20,5 @@ dist/
 *.tfvars
 backend.hcl
 deploy/helm/values-eks.yaml
+deploy/helm/values-mine.yaml
+deploy/kubeconfig
