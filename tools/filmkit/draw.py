@@ -247,7 +247,7 @@ def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Se
 
 def room(wall: str = "#f3dfb8", floor: str = "#b98a5a", line: float = 455) -> str:
     boards = "".join(
-        path(f"M{x} {line} L{x - 60 + x * 0.15} 600", width=2, stroke="#8f6841") for x in range(40, 800, 110)
+        path(f"M{x} {line} L{max(4, x - 60 + x * 0.15)} 600", width=2, stroke="#8f6841") for x in range(40, 800, 110)
     )
     return (
         flat(0, 0, 800, 600, wall)
