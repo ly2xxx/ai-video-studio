@@ -1,0 +1,286 @@
+{
+  "film": "004-one-hatch-for-every-writer",
+  "title": "One Hatch for Every Writer",
+  "logline": "Three writers want to be asked in three ways, until the studio puts a hatch in the wall.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "Three writers",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "The studio had three writers. One lived across the street. One lived at the end of the post road. And one was a tin typewriter that had to be wound up.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "我该找谁？",
+              "gloss": "Which one shall I ask?"
+            }
+          ],
+          "shot": "The office; the film maker looks at a map with two houses, the tin typewriter stands on a table.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "typewriter",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "Each of them wanted to be asked in a different way. One took letters, one took postcards, and one opened the door only after three knocks. Tomas always mixed them up.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "咚，咚，咚？",
+              "gloss": "Knock, knock, knock?"
+            }
+          ],
+          "shot": "In front of a closed house door; the film maker knocks with a letter in the other hand.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "The hatch",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "So Mara had a hatch put into the wall, with a bell beside it. One form goes in, and one script comes out.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "以后都来这里。",
+              "gloss": "From now on, everybody comes here."
+            }
+          ],
+          "shot": "The office; the director shows a new wooden hatch with a yellow bell to the film maker, who holds a form.",
+          "characters": [
+            "mara",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "hatch",
+              "form": "usual"
+            },
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "Behind the hatch the writer can change on any afternoon. In front of it nothing changes: the same form, the same bell, the same shelf.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "今天是谁写的？",
+              "gloss": "Who is writing today?"
+            }
+          ],
+          "shot": "The hatch from close by with a script on its shelf; the film maker bends to look into the dark.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "hatch",
+              "form": "usual"
+            },
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "What it costs",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "With every script came a small bill: so many words read, so many words written. Pip copied each bill into the ledger before anybody read the jokes.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "一分钱也不漏。",
+              "gloss": "Not one penny is left out."
+            }
+          ],
+          "shot": "Beside the hatch; the little runner copies a small bill into the big open book on a table.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "One script came without an ending. Pip pinned a note to it that said exactly what was missing, and pushed it through the hatch again.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "少了结尾。",
+              "gloss": "The ending is missing."
+            }
+          ],
+          "shot": "The little runner holds up a torn script in front of the hatch; the director looks at it with a worried face.",
+          "characters": [
+            "pip",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "The second script was good. But both had been paid for, so both stand in the ledger. Had the second been wrong as well, Pip would have stopped asking.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "两次就够了。",
+              "gloss": "Twice is enough."
+            }
+          ],
+          "shot": "The director points at the open book on the table; the little runner holds the new script.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Behind the hatch",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "Most writers want to see a key before they start. It hangs behind the hatch. No script, no bill and no complaint ever says what it looks like.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "钥匙不出这个门。",
+              "gloss": "The key stays in here."
+            }
+          ],
+          "shot": "The dark side of the hatch; the gatekeeper stands in front of a small yellow key on a hook.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "key",
+              "form": "usual"
+            },
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "On practice days the tin typewriter sits behind the hatch. It needs no key and sends no bill, and it always writes the same story.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "又是蜗牛。",
+              "gloss": "The snail again."
+            }
+          ],
+          "shot": "The cellar; the tin typewriter writes on a table under a lamp and the film maker reads its page.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "typewriter",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "Programmers call the hatch a gateway. The studio asks in one way only. Who answers is one line in a file, and it can be another line tomorrow.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "请按铃。",
+              "gloss": "Please ring the bell."
+            }
+          ],
+          "shot": "The cinema; the snail is on the screen, below it the little runner, the film maker and the director watch.",
+          "characters": [
+            "pip",
+            "tomas",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            },
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

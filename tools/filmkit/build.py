@@ -49,6 +49,9 @@ PROPS = {
     "board": ("The board", "a pale board with four rules, each with a small picture"),
     "scrap": ("The scrap", "a torn scrap of paper with a scribble"),
     "reel": ("The reel", "a grey film reel with five round holes"),
+    "hatch": ("The hatch", "a wooden hatch in the wall with a small shelf and a yellow bell"),
+    "key": ("The key", "a small yellow key"),
+    "typewriter": ("The typewriter", "a grey-blue tin typewriter with a yellow winding key in its side"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -91,6 +94,9 @@ def cards(root: Path) -> None:
         "scrap": draw.scrap(200, 250, 0, 3.2),
         "reel": draw.reel(200, 250, 2.6),
         "snail": draw.snail(190, 270, 1.8),
+        "hatch": draw.hatch(180, 250, 1.7),
+        "key": draw.key(200, 180, 2.8),
+        "typewriter": draw.typewriter(190, 270, 1.9),
     }
     for name, (shown, look) in PROPS.items():
         write(

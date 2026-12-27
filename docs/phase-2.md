@@ -29,7 +29,7 @@ Rendering is slow and paid, so it is submit, poll, fetch, and the same request c
 - **`direct_video.py`**: `DirectVideoAdapter(http, profile, dialect)`. A `VideoDialect` protocol turns a request into the vendor's HTTP call and its answers into `ProviderJob`; `GenericJsonDialect` is the example. A new vendor is a new dialect.
 - **`mock_video.py`**: `MockVideoAdapter(script_of_failures, clip_maker)`. It keeps a ledger of `billed` keys: submitting a known key returns the same job and bills nothing. `FfmpegClipMaker` makes a real, repeatable MP4 (a colour from the key, the
   scene's length); `BytesClipMaker` makes a few fixed bytes for fast tests. Failures are set per scene and attempt.
-- **Catalog**: `VideoProfile(id, label, adapter` litellm, direct or mock`, base_url, model, resolution, cost_per_second_usd, api_key_env)`.
+- **Catalog**: `VideoProfile`, a union told apart by `kind`, gains the profiles for LiteLLM (`openai`) and for a vendor (`direct`), with `base_url` and `api_key_env` beside what `MockVideo` has.
 - **Tests**: a table for the error map; both HTTP adapters send the key and the same key again on a second submit; moderation arriving through `poll`; the ledger; the same key makes the same clip.
 
 ## Piece 10: Render worker

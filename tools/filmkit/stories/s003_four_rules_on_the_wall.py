@@ -151,7 +151,7 @@ STORY = {
             "prop": "board",
             "panels": [
                 {
-                    "narration": "One evening there was nobody at the door. Pip could have rolled straight in. But no answer is not a yes. So Pip stood still and waited.",
+                    "narration": "One evening there was nobody at the door. Pip could have walked straight in. But no answer is not a yes. So Pip stood still and waited.",
                     "dialogue": [("pip", "我等着。", "I will wait.")],
                     "shot": "Evening by the studio door; the little runner waits alone beside an empty chair with a ticket.",
                     "characters": ["pip"],
