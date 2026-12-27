@@ -21,3 +21,9 @@ def test_ci_can_only_read_and_is_given_no_secret() -> None:
 def test_ci_runs_every_check() -> None:
     checks = ("ruff check .", "ruff format --check .", "mypy", "python -m pytest -q", "npm run typecheck", "npm test")
     assert [check for check in checks if not re.search(rf"- run: .*{re.escape(check)}$", CI, re.MULTILINE)] == []
+
+
+def test_ci_has_a_real_postgres_and_a_real_redis() -> None:
+    """Without their addresses the tests that need them are skipped, and nobody would notice."""
+    assert {"image: pgvector/pgvector:pg16", "image: redis:7-alpine"} <= set(re.findall(r"image: \S+", CI))
+    assert {"STUDIO_TEST_POSTGRES_URL", "STUDIO_TEST_REDIS_URL"} <= set(re.findall(r"STUDIO_TEST_\w+", CI))
