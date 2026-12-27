@@ -9,3 +9,6 @@ class Settings(BaseSettings):
 
     database_url: SecretStr
     """`postgresql+psycopg://…`, or `sqlite:///…` for tests and a first look."""
+
+    embedding_profile: str = "mock"
+    """Which of the catalog's embedding profiles finds evidence."""
