@@ -17,6 +17,7 @@ Read from `ly2xxx/microservices-lab` at `bc96064`, `terraform/`:
 ## Piece 15: Terraform
 
 The least AWS that can run the studio, with nothing left behind after `terraform destroy`. **Three phases, with exactly these files.** Nobody has to have an AWS account to test it.
+**The pipeline's machines have no `terraform`.** A phase's Verify command is only its `python -m pytest`, with that phase's test files, and none of these tests starts Terraform. CI's job `terraform` installs it and runs the rest.
 
 **Phase 1, the network, the registries and the bucket**: `infra/terraform/backend.tf`, `infra/terraform/backend.hcl.example`, `infra/terraform/providers.tf`, `infra/terraform/.terraform.lock.hcl`, `infra/terraform/variables.tf`, `infra/terraform/network.tf`, `infra/terraform/container-registry.tf`, `infra/terraform/artifact-storage.tf`, `infra/terraform/bucket-guard.sh`, `.gitignore`, `tests/infra/__init__.py`, `tests/infra/test_bucket_guard.py`.
 
