@@ -16,3 +16,4 @@ Deviations:
 - A source has no address of its own in the API. `lib/sources.ts` decides which chosen files are accepted; the script's page shows the passages themselves.
 - The command that writes the types also sorts them and makes them read-only.
 - The tests have other names than in the plan.
+- CI builds the page from this phase on, and the page is phase 2's. So `frontend/index.html` and an empty `frontend/src/main.tsx` were put on the feature branch first.
