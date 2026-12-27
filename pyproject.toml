@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "AI Video Studio: an AgentOS that writes a film script from evidence, asks before it spends, and renders it."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic==1.20.1",
     "psycopg[binary,pool]==3.3.11",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
@@ -43,5 +44,5 @@ exclude = ["*.md"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["migrations", "src", "tests"]
 plugins = ["pydantic.mypy"]
