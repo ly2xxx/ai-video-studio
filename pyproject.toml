@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "studio"
+version = "0.1.0"
+description = "AI Video Studio: an AgentOS that writes a film script from evidence, asks before it spends, and renders it."
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic==2.14.4"]
+
+[dependency-groups]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/studio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S", "DTZ", "PT", "RET", "ARG", "BLE", "ERA", "T20", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"tools/filmkit/**" = ["E501", "RUF001", "S603", "S607", "T20"]
+
+[tool.ruff.format]
+# Ruff also formats the Python in Markdown, but an approved plan under sdlc/ must stay as it was approved.
+exclude = ["*.md"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
