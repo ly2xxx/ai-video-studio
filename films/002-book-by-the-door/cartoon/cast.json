@@ -22,25 +22,31 @@
       "name": "Tomas",
       "speakers": [
         "Tomas"
-      ]
+      ],
+      "voice": "bm_lewis"
     },
     "mara": {
       "name": "Mara",
       "speakers": [
         "Mara"
-      ]
+      ],
+      "voice": "bf_emma"
     },
     "bo": {
       "name": "Bo",
       "speakers": [
         "Bo"
-      ]
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
     },
     "pip": {
       "name": "Pip",
       "speakers": [
         "Pip"
-      ]
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
     }
   },
   "panels": {
@@ -77,6 +83,7 @@
         "bo"
       ],
       "props": [
+        "pen",
         "ledger",
         "reel"
       ]
@@ -86,7 +93,8 @@
         "mara"
       ],
       "props": [
-        "ledger"
+        "ledger",
+        "rubber"
       ]
     },
     "3-p2": {
