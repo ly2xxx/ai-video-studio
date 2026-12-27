@@ -1,12 +1,13 @@
 """The models people can choose, from a file. The browser sees their names and nothing about how they are reached."""
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Literal, Protocol
 
 import yaml
 from pydantic import AfterValidator, ConfigDict, Field, HttpUrl, StringConstraints
 
-from studio.domain import DomainModel, Text, UsdAmount
+from studio.domain import DomainModel, Text, UsdAmount, VideoModelConfig
 
 DEFAULT_CATALOG = Path(__file__).with_name("catalog.yaml")
 
@@ -59,6 +60,28 @@ class OpenAIEmbedding(OpenAIProfile):
 EmbeddingProfile = Annotated[MockEmbedding | OpenAIEmbedding, Field(discriminator="kind")]
 
 
+class MockVideo(DomainModel):
+    kind: Literal["mock"]
+    id: ProfileId
+    label: Text
+    model: Text
+    resolution: Annotated[str, Field(pattern=r"^[1-9][0-9]*x[1-9][0-9]*$")]
+    cost_per_second_usd: UsdAmount
+
+    def config(self) -> VideoModelConfig:
+        """What a run remembers of it, so that a later change of the catalog changes no run."""
+        return VideoModelConfig(
+            profile=self.id,
+            provider=self.kind,
+            model=self.model,
+            resolution=self.resolution,
+            cost_per_second_usd=self.cost_per_second_usd,
+        )
+
+
+VideoProfile = MockVideo
+
+
 class ModelChoice(DomainModel):
     """What the browser is told about a profile."""
 
@@ -66,9 +89,19 @@ class ModelChoice(DomainModel):
     label: Text
 
 
+class ModelChoices(DomainModel):
+    scripting: tuple[ModelChoice, ...]
+    video: tuple[ModelChoice, ...]
+
+
 class HasId(Protocol):
     @property
     def id(self) -> str: ...
+
+
+class HasLabel(HasId, Protocol):
+    @property
+    def label(self) -> str: ...
 
 
 def _ids_differ[Profile: HasId](profiles: tuple[Profile, ...]) -> tuple[Profile, ...]:
@@ -84,12 +117,17 @@ def _find[Profile: HasId](profiles: tuple[Profile, ...], profile_id: str) -> Pro
     raise UnknownProfile(profile_id)
 
 
+def _choices(profiles: Iterable[HasLabel]) -> tuple[ModelChoice, ...]:
+    return tuple(ModelChoice(id=profile.id, label=profile.label) for profile in profiles)
+
+
 class ModelCatalog(DomainModel):
     # Somebody may write a key into the file by mistake. An error must not repeat it.
     model_config = ConfigDict(hide_input_in_errors=True)
 
     scripting: Annotated[tuple[ScriptingProfile, ...], Field(min_length=1), AfterValidator(_ids_differ)]
     embedding: Annotated[tuple[EmbeddingProfile, ...], Field(min_length=1), AfterValidator(_ids_differ)]
+    video: Annotated[tuple[VideoProfile, ...], Field(min_length=1), AfterValidator(_ids_differ)]
 
     def scripting_profile(self, profile_id: str) -> ScriptingProfile:
         return _find(self.scripting, profile_id)
@@ -97,8 +135,11 @@ class ModelCatalog(DomainModel):
     def embedding_profile(self, profile_id: str) -> EmbeddingProfile:
         return _find(self.embedding, profile_id)
 
-    def scripting_choices(self) -> tuple[ModelChoice, ...]:
-        return tuple(ModelChoice(id=profile.id, label=profile.label) for profile in self.scripting)
+    def video_profile(self, profile_id: str) -> VideoProfile:
+        return _find(self.video, profile_id)
+
+    def choices(self) -> ModelChoices:
+        return ModelChoices(scripting=_choices(self.scripting), video=_choices(self.video))
 
 
 def load_catalog(path: Path = DEFAULT_CATALOG) -> ModelCatalog:
