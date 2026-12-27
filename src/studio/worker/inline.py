@@ -5,10 +5,14 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from queue import Empty, SimpleQueue
 from threading import Thread
+from time import sleep
 
 type Work = Callable[[], None]
 
 log = logging.getLogger(__name__)
+
+PAUSES = (1.0, 5.0)
+"""Seconds before the second try, and before the third. A database that is busy or starts again needs no more."""
 
 
 class InlineDispatcher:
@@ -54,10 +58,19 @@ class InlineDispatcher:
 
     def _work(self) -> None:
         while (work := self._queue.get()) is not None:
+            self._try(work)
+
+    def _try(self, work: Work) -> None:
+        """All work can be done again: each step first looks at what is saved."""
+        for pause in (*PAUSES, None):
             try:
                 work()
             except Exception:
                 log.exception("a piece of work failed")
+            else:
+                return
+            if pause is not None:
+                sleep(pause)
 
     def _connected(self) -> Callable[[str], None]:
         if self._advance is None:

@@ -8,7 +8,7 @@
 
 **Built:** what the API needs before it can be one: its settings, video models beside those that write, the check of a file's type by its name alone, and a queue in memory that does its work in a thread of its own, never in the request that asked for it.
 
-**Verify:** `python -m pytest tests/gateways/test_catalog.py tests/worker/test_inline.py -v`: 16 passed.
+**Verify:** `python -m pytest tests/gateways/test_catalog.py tests/worker/test_inline.py -v`: 16 passed; 17 after the review fixes below.
 
 **Deviations:**
 - `studio.worker` exports nothing by itself, like `studio.graph`: later the worker's process imports only what it needs.

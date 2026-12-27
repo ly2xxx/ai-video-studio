@@ -3,6 +3,7 @@ import threading
 
 import pytest
 
+from studio.worker import inline
 from studio.worker.inline import InlineDispatcher
 
 
@@ -34,7 +35,26 @@ def test_a_test_hears_of_a_failure_and_can_go_on_after_it() -> None:
     assert done == ["good"]
 
 
-def test_the_thread_outlives_a_failure_and_finishes_what_is_queued(caplog: pytest.LogCaptureFixture) -> None:
+def test_the_thread_tries_again_what_failed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(inline, "PAUSES", (0, 0))
+    dispatcher = InlineDispatcher()
+    tries: list[str] = []
+
+    def advance(run_id: str) -> None:
+        tries.append(run_id)
+        if len(tries) < 3:
+            raise ConnectionError("the database starts again")
+
+    dispatcher.connect(advance)
+    with dispatcher.working():
+        dispatcher.advance_run("a")
+    assert tries == ["a", "a", "a"]
+
+
+def test_the_thread_outlives_a_failure_and_finishes_what_is_queued(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(inline, "PAUSES", (0, 0))
     dispatcher = InlineDispatcher()
     done: list[tuple[str, str]] = []
 
