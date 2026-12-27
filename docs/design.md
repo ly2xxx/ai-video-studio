@@ -149,6 +149,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   Routes: `POST /api/runs/{id}/scenes/{scene}/resume`, `POST /api/runs/{id}/cancel`, `GET /api/runs/{id}/film`, `GET /api/runs/{id}/captions`; `RunView` has `next_step`. Tests have the fixture `studio` in `tests/graph/conftest.py` and what workers do to a scene in `tests/graph/scenes.py`.
 - **Piece 12** (`src/studio/telemetry/`, `src/studio/evals/`): `in_run(run_id, attributes)` and `root_id` in `telemetry/run_context.py`; `RunSpans(sessions)` with `trace(run_id) -> RunTrace(run_id, spans)` and `SpanView` in `run_spans.py`; `open_tracing(exporters)` and `make_exporters(settings)` in `setup.py`; the wrappers `traced_nodes`, `TracedEvidence`, `TracedScripting`, `TracedPolicy`, `TracedVideo` and `TracedRenderer` in `traced.py`. `Settings` has `otlp_endpoint`; `Container` has `traces` and `tracing`; migration `0003` makes `run_spans`.
   Route: `GET /api/runs/{id}/trace`. `python -m studio.evals [--json] [--live PROFILE]` judges the cases of `evals/cases.yaml` with `evals/checks.CHECKS`; CI's job `python` runs it. A real exporter in tests is flushed with `container.tracing.force_flush()`.
+- **Piece 13** (`frontend/`): the web app, a React page that Vite builds into `frontend/dist`. It talks to `/api` on its own address (`npm run dev` passes that on to port 8000) and plays films from the storage's address. Pages: `/`, `/runs/:id`, `/runs/:id/script`; any other path is the page, too. `FilmLinks` has `download_url`, `presign_get` has `save_as`.
+  `npm run types` writes `frontend/src/api/schema.ts` from `contracts/openapi.json`; CI's job `web` runs it, `npm run lint`, `typecheck`, `test` and `build`.
 
 ## Extension points
 
