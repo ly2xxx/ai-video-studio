@@ -484,6 +484,24 @@ def bell(x: float, y: float, scale: float = 1) -> str:
     )
 
 
+def strip(
+    x: float, y: float, frames: Sequence[str | None], scale: float = 1, turn: float = 0, label: str = "strip"
+) -> str:
+    """A strip of film, one picture for each scene. `None` is a scene that isn't there yet."""
+    wide = 104 * len(frames)
+    left = -wide / 2
+    parts = [rect(left - 8, -58, wide + 16, 116, "#2f3042", 5, 5)]
+    for number, colour in enumerate(frames):
+        x0 = left + 104 * number + 6
+        parts += [flat(x0 + 10 + 24 * hole, y0, 11, 9, "#f2ead6") for hole in range(4) for y0 in (-51, 42)]
+        parts.append(rect(x0, -34, 92, 68, colour or "#59608a", 4, 3))
+        if colour is None:
+            parts.append(path(f"M{x0 + 32} -14 L{x0 + 60} 14 M{x0 + 60} -14 L{x0 + 32} 14", width=8, stroke="#e8675a"))
+        else:
+            parts.append(path(f"M{x0 + 8} 24 L{x0 + 34} -6 L{x0 + 52} 14 L{x0 + 66} 0 L{x0 + 84} 24", width=4))
+    return group(f"prop:{label}", x, y, parts, scale, turn)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
