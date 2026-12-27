@@ -12,7 +12,7 @@ VALID = DEFAULT_RULES.read_text(encoding="utf-8")
 def test_the_studios_own_rules_are_valid() -> None:
     rules = load_rules()
     assert (rules.version, rules.max_scenes) == ("1", 12)
-    assert (rules.max_render_cost_usd, rules.auto_approve_budget_usd) == (25, 5)
+    assert (rules.max_render_cost_usd, rules.auto_approve_budget_usd) == (Decimal(25), Decimal(5))
     assert rules.disallowed_terms == ("gore", "graphic violence", "deepfake")
 
 
