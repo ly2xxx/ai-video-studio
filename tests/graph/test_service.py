@@ -18,6 +18,7 @@ from studio.domain import (
     evolve,
 )
 from studio.graph.service import NewRun, RunService, SourceFile
+from studio.policy import YamlPolicyEngine, load_rules
 from studio.store import make_session_factory
 from studio.store.run_store import AlreadyRecorded, RunStore, StaleReview, Step
 from tests.builders import make_scene, make_script, make_video_model
@@ -34,7 +35,7 @@ class Desk:
             InMemoryArtifactStore(),
             Queue(),
         )
-        self.service = RunService(self.store, self.artifacts, self.queue)
+        self.service = RunService(self.store, self.artifacts, YamlPolicyEngine(load_rules()), self.queue)
 
     def start(self) -> FilmRun:
         return self.service.start(REQUEST, [SourceFile(name="snails.md", data=b"Snails are slow.")], "mara")

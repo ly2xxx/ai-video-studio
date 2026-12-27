@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from studio.domain import (
     ApprovalGrant,
     AuditEvent,
+    CompensationStatus,
     CompensationTask,
     DomainModel,
     EvidenceRef,
@@ -26,10 +27,12 @@ from studio.domain import (
     Text,
     evolve,
     new_id,
+    takeover_reason,
     transition,
     utc_now,
 )
 from studio.store.changes import state_changes
+from studio.store.leftovers import left_behind
 from studio.store.tables import (
     ApprovalRow,
     AuditEventRow,
@@ -73,6 +76,22 @@ class StaleJob(RuntimeError):
         self.job_id = job_id
 
 
+class NotStuck(RuntimeError):
+    """Somebody wants to take over a scene that doesn't need it, or that another person has taken over just now."""
+
+    def __init__(self, run_id: str, scene_id: str) -> None:
+        super().__init__(f"scene {scene_id} of run {run_id} doesn't wait for a person")
+
+
+class Takeover(DomainModel):
+    """One scene changed by a person: the script with the change, why it may be rendered, and the job that does it."""
+
+    script: FilmScript
+    decision: PolicyDecision
+    grant: ApprovalGrant
+    job: RenderJob
+
+
 class Step(DomainModel):
     """Who does something to a run, at which node of the workflow, and what it is called."""
 
@@ -113,11 +132,15 @@ class RunStore:
         return self._read(select(RunRow.body).where(RunRow.status.in_(statuses)).order_by(RunRow.created_at), FilmRun)
 
     def transition(self, run_id: str, to: RunStatus, step: Step, **changes: object) -> FilmRun:
-        """Take a step from the status the run has now, whatever the caller last saw."""
+        """Take a step from the status the run has now, whatever the caller last saw. A step that stops the run says
+        what it leaves behind."""
         with self._locked(run_id) as (session, run):
             moved = transition(run, to, updated_at=self._clock(), **changes)
             _write_run(session, moved)
-            self._append(session, run_id, step, state_changes(run, moved))
+            tasks = left_behind(run, to, _read_results(session, run_id), self._clock())
+            session.add_all(_task_row(task) for task in tasks)
+            recorded = [_recorded(f"compensation_tasks.{task.id}", task) for task in tasks]
+            self._append(session, run_id, step, [*state_changes(run, moved), *recorded])
         return moved
 
     # Evidence, scripts and decisions
@@ -208,8 +231,8 @@ class RunStore:
 
     def list_jobs(self, run_id: str) -> tuple[RenderJob, ...]:
         """In the order of the scenes; for one scene, in the order they were made."""
-        jobs = self._read(select(RenderJobRow.body).where(RenderJobRow.run_id == run_id), RenderJob)
-        return tuple(sorted(jobs, key=lambda job: (job.scene_id, job.script_version)))
+        with self._sessions() as session:
+            return _read_jobs(session, run_id)
 
     def list_jobs_in(self, statuses: Set[JobStatus]) -> tuple[RenderJob, ...]:
         """Of all runs."""
@@ -227,6 +250,32 @@ class RunStore:
             self._append(session, job.run_id, step, state_changes(before, saved, f"render_jobs.{job.scene_id}."))
         return saved
 
+    def take_over(self, takeover: Takeover, step: Step) -> FilmRun:
+        """Go on with a changed scene, or change nothing. The run waits on while another scene needs a person, too."""
+        script, job = takeover.script, takeover.job
+        with self._locked(job.run_id) as (session, run):
+            if (run.status, run.script_version) != (RunStatus.HUMAN_TAKEOVER, script.version - 1):
+                raise NotStuck(run.id, job.scene_id)
+            key = {"run_id": run.id, "script_version": script.version}
+            session.add(ScriptRow(run_id=run.id, version=script.version, body=_body(script)))
+            session.add(PolicyDecisionRow(**key, body=_body(takeover.decision)))
+            session.add(ApprovalRow(**key, body=_body(takeover.grant)))
+            session.add(_job_row(job))
+            reason = takeover_reason([*_read_jobs(session, run.id), job])
+            changes = {"script_version": script.version, "stop_reason": reason, "updated_at": self._clock()}
+            if reason is None:
+                moved = transition(run, RunStatus.RENDERING, outcome=None, **changes)
+            else:
+                moved = evolve(run, **changes)
+            _write_run(session, moved)
+            recorded = [
+                _recorded("policy_decision", takeover.decision),
+                _recorded("approval", takeover.grant),
+                _recorded(f"render_jobs.{job.scene_id}", job),
+            ]
+            self._append(session, run.id, step, [*state_changes(run, moved), *recorded])
+        return moved
+
     def add_result(self, result: RenderResult, step: Step) -> None:
         with self._locked(result.run_id) as (session, _):
             _refuse_second(session, RenderResultRow, result.job_id)
@@ -234,15 +283,15 @@ class RunStore:
             self._append(session, result.run_id, step, (_recorded(f"render_results.{result.scene_id}", result),))
 
     def list_results(self, run_id: str) -> tuple[RenderResult, ...]:
-        results = self._read(select(RenderResultRow.body).where(RenderResultRow.run_id == run_id), RenderResult)
-        return tuple(sorted(results, key=lambda result: (result.scene_id, result.created_at)))
+        """In the order of the scenes."""
+        with self._sessions() as session:
+            return _read_results(session, run_id)
 
     # Compensation
 
-    def add_compensation(self, task: CompensationTask, step: Step) -> None:
-        with self._locked(task.run_id) as (session, _):
-            session.add(CompensationTaskRow(id=task.id, run_id=task.run_id, status=task.status, body=_body(task)))
-            self._append(session, task.run_id, step, (_recorded(f"compensation_tasks.{task.id}", task),))
+    def get_compensation(self, task_id: str) -> CompensationTask:
+        query = select(CompensationTaskRow.body).where(CompensationTaskRow.id == task_id)
+        return self._read_one(query, CompensationTask, f"compensation task {task_id}")
 
     def update_compensation(self, task: CompensationTask, step: Step) -> None:
         with self._locked(task.run_id) as (session, _):
@@ -254,6 +303,11 @@ class RunStore:
     def list_compensations(self, run_id: str) -> tuple[CompensationTask, ...]:
         rows = CompensationTaskRow
         return self._read(select(rows.body).where(rows.run_id == run_id).order_by(rows.id), CompensationTask)
+
+    def list_pending_compensations(self) -> tuple[CompensationTask, ...]:
+        """Of all runs."""
+        rows = CompensationTaskRow
+        return self._read(select(rows.body).where(rows.status == CompensationStatus.PENDING), CompensationTask)
 
     # Audit
 
@@ -308,6 +362,22 @@ def _read_run(session: Session, run_id: str, *, lock: bool = False) -> FilmRun:
     if row is None:
         raise RunNotFound(run_id)
     return FilmRun.model_validate(row.body)
+
+
+def _read_jobs(session: Session, run_id: str) -> tuple[RenderJob, ...]:
+    bodies = session.scalars(select(RenderJobRow.body).where(RenderJobRow.run_id == run_id))
+    jobs = [RenderJob.model_validate(body) for body in bodies]
+    return tuple(sorted(jobs, key=lambda job: (job.scene_id, job.script_version)))
+
+
+def _read_results(session: Session, run_id: str) -> tuple[RenderResult, ...]:
+    bodies = session.scalars(select(RenderResultRow.body).where(RenderResultRow.run_id == run_id))
+    results = [RenderResult.model_validate(body) for body in bodies]
+    return tuple(sorted(results, key=lambda result: result.scene_id))
+
+
+def _task_row(task: CompensationTask) -> CompensationTaskRow:
+    return CompensationTaskRow(id=task.id, run_id=task.run_id, status=task.status, body=_body(task))
 
 
 def _write_run(session: Session, run: FilmRun) -> None:

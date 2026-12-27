@@ -80,7 +80,7 @@ class Studio:
         assembler = FilmAssembler(self.artifacts, self.joiner)
         nodes = StudioNodes(self.store, self.artifacts, self.index, self._gateway, self.policy, self.queue, assembler)
         self.graph = build_graph(nodes, self.checkpointer)
-        self.service = RunService(self.store, self.artifacts, self.queue)
+        self.service = RunService(self.store, self.artifacts, self.policy, self.queue)
         self.runner = WorkflowRunner(self.store, self.lock, self.graph)
 
     def _gateway(self, profile_id: str) -> ScriptingGateway:

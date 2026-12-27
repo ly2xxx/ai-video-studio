@@ -26,6 +26,7 @@ from studio.settings import Settings
 from studio.store import Base, make_engine, make_session_factory
 from studio.store.run_lock import make_run_lock
 from studio.store.run_store import RunStore
+from studio.worker.compensation import Compensator
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class Container:
     artifacts: ArtifactStore
     service: RunService
     runner: WorkflowRunner
+    compensator: Compensator
     dispatcher: RenderDispatcher
     checks: Mapping[str, Callable[[], None]]
     """What has to answer before the studio can work, by name. A check raises when it doesn't."""
@@ -76,8 +78,9 @@ def open_container(settings: Settings, environ: Mapping[str, str], dispatcher: R
                 catalog=catalog,
                 store=store,
                 artifacts=artifacts,
-                service=RunService(store, artifacts, dispatcher),
+                service=RunService(store, artifacts, policy, dispatcher),
                 runner=runner,
+                compensator=Compensator(store, artifacts, lock),
                 dispatcher=dispatcher,
                 checks={"database": lambda: _ask(engine), "artifact store": artifacts.check},
             )

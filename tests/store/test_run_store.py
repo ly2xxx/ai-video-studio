@@ -23,7 +23,6 @@ from studio.store.tables import AuditEventRow
 from tests.builders import (
     NOW,
     RUN_ID,
-    make_compensation,
     make_decision,
     make_grant,
     make_job,
@@ -192,12 +191,22 @@ def test_a_job_has_one_result(store: RunStore) -> None:
     assert store.list_results(RUN_ID) == (make_result(),)
 
 
+def cancel_the_assembly(store: RunStore) -> None:
+    for status in (RunStatus.DRAFTING, RunStatus.RENDERING, RunStatus.ASSEMBLING, RunStatus.CANCELLED):
+        store.transition(RUN_ID, status, STEP, script_version=1)
+
+
 def test_a_compensation_is_ticked_off(store: RunStore) -> None:
-    store.add_compensation(make_compensation(), STEP)
-    done = evolve(make_compensation(), status=CompensationStatus.DONE, completed_at=LATER)
+    cancel_the_assembly(store)
+    (task,) = store.list_pending_compensations()
+    assert task.object_keys == (f"runs/{RUN_ID}/film/1.mp4", f"runs/{RUN_ID}/film/1.vtt")
+    assert task.reason == "the run went from assembling to cancelled"
+    assert f"compensation_tasks.{task.id}" in last_changes(store)
+    done = evolve(task, status=CompensationStatus.DONE, completed_at=LATER)
     store.update_compensation(done, STEP)
-    assert store.list_compensations(RUN_ID) == (done,)
-    assert last_changes(store)["compensation_tasks.task-1.status"] == ("pending", "done")
+    assert store.list_compensations(RUN_ID) == (store.get_compensation(task.id),) == (done,)
+    assert store.list_pending_compensations() == ()
+    assert last_changes(store)[f"compensation_tasks.{task.id}.status"] == ("pending", "done")
     with pytest.raises(RecordNotFound, match="compensation task other"):
         store.update_compensation(evolve(done, id="other"), STEP)
 
@@ -216,7 +225,7 @@ def test_an_event_says_who_where_what_and_at_what_cost(store: RunStore) -> None:
 
 def with_renders(store: RunStore) -> None:
     store.add_jobs(RUN_ID, [make_job()], STEP)
-    store.add_compensation(make_compensation(), STEP)
+    cancel_the_assembly(store)
 
 
 FIRST_WRITES: dict[str, Callable[[RunStore], object]] = {
@@ -225,14 +234,13 @@ FIRST_WRITES: dict[str, Callable[[RunStore], object]] = {
     "record_policy": lambda store: store.record_policy(RUN_ID, 1, make_decision(), STEP),
     "record_approval": lambda store: store.record_approval(make_grant(), STEP),
     "add_jobs": lambda store: store.add_jobs(RUN_ID, [make_job()], STEP),
-    "add_compensation": lambda store: store.add_compensation(make_compensation(), STEP),
     "record_event": lambda store: store.record_event(RUN_ID, STEP),
 }
 LATER_WRITES: dict[str, Callable[[RunStore], object]] = {
     "update_job": lambda store: store.update_job(evolve(make_job(), status=JobStatus.SUBMITTED), STEP),
     "add_result": lambda store: store.add_result(make_result(), STEP),
     "update_compensation": lambda store: store.update_compensation(
-        evolve(make_compensation(), status=CompensationStatus.DONE), STEP
+        evolve(store.list_pending_compensations()[0], status=CompensationStatus.DONE), STEP
     ),
 }
 
