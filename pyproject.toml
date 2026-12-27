@@ -12,11 +12,12 @@ dependencies = [
     "psycopg[binary,pool]==3.3.11",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "pyyaml==6.0.5",
     "sqlalchemy==2.0.59",
 ]
 
 [dependency-groups]
-dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8", "types-pyyaml==6.0.12.20261226"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/studio"]

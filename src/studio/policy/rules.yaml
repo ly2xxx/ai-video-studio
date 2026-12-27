@@ -1,0 +1,15 @@
+# The studio's rules. `load_rules` reads another file with the same keys just as well.
+# Change `version` with every change, because each decision is saved with the version that made it.
+version: "1"
+
+max_scenes: 12
+max_render_cost_usd: 25
+
+# A run that skips the script's approval may cost this much. A dearer one is denied before anything is rendered.
+auto_approve_budget_usd: 5
+
+# Whole words in the script, whatever their case and accents.
+disallowed_terms:
+  - gore
+  - graphic violence
+  - deepfake
