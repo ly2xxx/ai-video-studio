@@ -31,7 +31,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **2-p2**
 
 - Small pieces hang under the big one they belong to. Writing the script took a while, and inside it were two things: looking up a page, and asking the writer.
-- **6. Writer:** You asked me twice.
+- **6. Writer:** Pip: And I asked very nicely.
 - Pip: That one is mine!
 
 **2-p3**
@@ -50,7 +50,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p2**
 
 - Does every scene name the page it comes from?
-- **9. Quill:** I want the real sentence.
+- **9. Quill:** Page twelve. It says so.
 - Quill doesn't stop there. Quill opens the book and looks whether the sentence is really on that page. A nice page number proves nothing.
 - Quill: Open it and look.
 

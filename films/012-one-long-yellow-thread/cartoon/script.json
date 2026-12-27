@@ -1,7 +1,7 @@
 {
   "film": "012-one-long-yellow-thread",
   "title": "One Long Yellow Thread",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -126,7 +126,7 @@
     {
       "panel": "2-p2",
       "who": "writer",
-      "text": "You asked me twice.",
+      "text": "Pip: And I asked very nicely.",
       "mood": "deadpan",
       "added": true,
       "id": "2-p2-2"
@@ -206,7 +206,7 @@
     {
       "panel": "3-p2",
       "who": "quill",
-      "text": "I want the real sentence.",
+      "text": "Page twelve. It says so.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p2-2"
