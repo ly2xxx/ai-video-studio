@@ -95,8 +95,8 @@ With a token, put it before the command: `STUDIO_API_TOKEN=<token> make smoke`. 
 
 | | |
 | :-- | :-- |
-| A new version | commit, `make push`, `make deploy`. The tables are brought up to date first, and the new pods wait for that. |
-| Back to the one before | `helm --namespace ai-video-studio rollback studio`, when the new version changed no table. If it did, the old one finds tables that it doesn't know, and doesn't start; the newer pods go on working. |
+| A new version | commit, `make push`, `make deploy`. The tables are brought up to date first, and the new pods wait for that. If that fails, `make deploy` says so after ten minutes: the old API still answers, but the old worker is gone, and films wait in the queue until a version starts. |
+| Back to the one before | `helm --namespace ai-video-studio rollback studio --wait --timeout 10m`, **only when the new version changed no table**. Otherwise the old version finds tables that it doesn't know, and waits for ever. The newer API goes on answering, but the newer worker has made room already, so no film is made. The way out is forward: `make deploy` from the newer commit, or from one that mends it. |
 | A changed secret | `kubectl --namespace ai-video-studio rollout restart deployment`. The password of a database that exists isn't changed that way. |
 | More films at once | `worker: { replicas: 2 }`. When a node is full, raise `node_count` in Terraform. |
 | Something is wrong | `kubectl --namespace ai-video-studio get pods`, then `logs deployment/studio-worker` or `describe pod <name>` |
