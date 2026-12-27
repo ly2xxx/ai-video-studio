@@ -1,0 +1,158 @@
+{
+  "people": {
+    "pip": {
+      "name": "Pip"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "mara": {
+      "name": "Mara"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "door-look",
+        "door-write",
+        "door-check",
+        "door-ask",
+        "door-film",
+        "ticket"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "tomas",
+        "pip"
+      ],
+      "props": [
+        "door-write",
+        "door-check",
+        "ticket"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "typewriter",
+        "scrap",
+        "ticket"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "door-write",
+        "door-check",
+        "door-ask",
+        "ticket"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "door-look",
+        "door-write",
+        "door-check",
+        "ticket"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "door-film",
+        "chair",
+        "ticket"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "mara",
+        "pip"
+      ],
+      "props": [
+        "door-write",
+        "chair",
+        "scrap",
+        "ticket"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "pip",
+        "tomas"
+      ],
+      "props": [
+        "door-film",
+        "chair",
+        "ticket"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "mara",
+        "bo"
+      ],
+      "props": [
+        "snail"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "door-check",
+        "door-ask",
+        "door-film",
+        "chair",
+        "ticket"
+      ]
+    }
+  }
+}
