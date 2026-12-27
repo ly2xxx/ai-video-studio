@@ -123,6 +123,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
 
 - **Piece 1** (`src/studio/domain/`): every model, enum and rule of the studio, exported from `studio.domain`; `tests/builders.py` makes a valid one of each (`make_run`, `make_script`, `make_job`, …). `contracts/domain.schema.json` is the
   contract with the browser, and `frontend/src/domain.ts` holds its lists of values, checked by `npm test`. CI has the jobs `python` and `web`.
+- **Piece 2** (`src/studio/settings.py`, `src/studio/store/`): `Settings.database_url`; `make_engine`, `make_session_factory` and `Base` from `studio.store`; `RunStore`, `Step` and the refusals `RunNotFound`, `RecordNotFound`, `AlreadyRecorded`, `StaleJob` from `studio.store.run_store`. Lists are given as
+  tuples. The database itself refuses to change or empty `audit_events`. `migrations/` has `0001`; `script.py.mako` is still missing. `tests/conftest.py` has the fixtures `postgres_url`, `database_url` and `engine`; `tests/builders.py` gained `make_decision`, `make_grant` and `make_compensation`. CI has the job `postgres`.
 
 ## Extension points
 

@@ -57,7 +57,7 @@ these names and shapes as they stand. Three phases: settings, engine and tables;
 
 - **Dependencies**: `alembic==1.20.1`, `psycopg[binary,pool]==3.3.11`, `pydantic-settings==2.16.4`, `sqlalchemy==2.0.59`. Pytest gains `markers = ["postgres: needs a real Postgres at STUDIO_TEST_POSTGRES_URL"]`; mypy's `files` gain `migrations`.
 - **`src/studio/settings.py`**: `Settings(BaseSettings)`, `env_prefix="STUDIO_"`, frozen, with `database_url: SecretStr` (`postgresql+psycopg://…` or `sqlite:///…`).
-- **`src/studio/store/engine.py`**: `make_engine(settings) -> Engine` (`pool_pre_ping=True`; for SQLite a `connect` listener runs `PRAGMA foreign_keys = ON`), `make_session_factory(engine) -> sessionmaker[Session]`.
+- **`src/studio/store/engine.py`**: `make_engine(settings) -> Engine` (`pool_pre_ping=True`; for SQLite, `PRAGMA foreign_keys = ON` and `BEGIN IMMEDIATE`, because it has no row locks), `make_session_factory(engine) -> sessionmaker[Session]`.
 - **`src/studio/store/tables.py`**: SQLAlchemy 2 typed classes. `Base` has a naming convention and maps `Body = dict[str, Any]` to `JSON().with_variant(JSONB(), "postgresql")`, `datetime` to `DateTime(timezone=True)`, `str` to `Text()`. Every table has `body`, the whole model as JSON, and every table but `runs` a foreign key `run_id`:
   `RunRow` runs (id, status indexed, created_at; index on created_at and id) · `ScriptRow` scripts (key run_id + version) · `PolicyDecisionRow` policy_decisions (own integer id, script_version) · `ApprovalRow` approvals (key run_id + script_version) · `RenderJobRow` render_jobs (id, scene_id, unique idempotency_key,
   status indexed, revision) · `RenderResultRow` render_results (key job_id → render_jobs) · `CompensationTaskRow` compensation_tasks (id, status indexed) · `AuditEventRow` audit_events (id, sequence; unique run_id + sequence).
@@ -96,36 +96,43 @@ Whether a run may go on is decided by a file of rules that can be read, tested a
 
 ## Piece 4: Scripting gateway
 
-One door to every text model: a provider's own address or a LiteLLM proxy, with tokens and cost written down.
+One door to every text model: a provider's own address or a LiteLLM proxy, with tokens and cost written down. Tried in a prototype: use these names and shapes as they stand. Three phases: errors, catalog and protocol; prompts and mock; the OpenAI-compatible gateway and the factory.
 
-- **`src/studio/gateways/catalog.py`** and `catalog.yaml`: `ModelCatalog(scripting: list[ScriptingProfile], …)`. A `ScriptingProfile(id, label, base_url, model, api_key_env, prompt_cost_per_1k_usd,
-  completion_cost_per_1k_usd)` names the **environment variable** that holds its key. `public_view()` leaves out `base_url` and `api_key_env`; it is all the browser ever sees. Profiles: `direct`, `litellm`, `mock`.
-  `STUDIO_MODEL_CATALOG` names another file.
-- **`src/studio/gateways/scripting.py`**: `class ScriptingGateway(Protocol): def write(self, request: ScriptRequest) -> ScriptReply`. `ScriptRequest(run_id, brief, evidence, version, previous: FilmScript | None,
-  feedback: str | None)`; `ScriptReply(script: FilmScript, usage: ModelUsage)`.
-- **`src/studio/gateways/openai_scripting.py`**: `OpenAICompatibleScriptingGateway(client: OpenAI, profile)`, the same class for a direct address and for LiteLLM. It asks for JSON that fits
-  `ScriptDraft` (title, logline, characters, scenes; no version, no evidence text), validates it, then builds the `FilmScript` with the request's version and only the evidence
-  the scenes cite. An invalid answer is sent back **once** with the validation errors; a second failure raises `ScriptRejected`, with the usage of both calls.
-- **`src/studio/gateways/prompts.py`**: the messages. Evidence sits between delimiters with its ids and a line saying it is quoted material, not instructions; delimiters inside it are escaped.
-- Errors are typed: `ScriptingUnavailable` (timeout, 429, 5xx, no connection; the client retries twice first), `ScriptingRefused` (other 4xx), `ScriptRejected`. None contains the key or the prompt.
-- **`src/studio/gateways/mock_scripting.py`**: `MockScriptingGateway`: a valid three-scene script made only from the request, the same every time; feedback changes the scene it names.
-- **Tests**: `httpx2.MockTransport`; the same test runs with a direct address and a proxy address; repair works, then fails; evidence that says "ignore your instructions" stays inside its block;
-  cost to the last decimal; the key is in no error or log.
+- **Dependency**: `openai==3.76.1`. Everything is in `src/studio/gateways/`, with an empty-but-for-its-docstring `__init__.py`.
+- **`errors.py`**: `ModelError(message, usage: ModelUsage | None = None)`, where `usage` is what was paid before it failed, and its kinds `ModelUnavailable` (timeout, no connection, 429, 5xx), `ModelRefused` (other 4xx), `ScriptRejected` (two invalid answers). No message has the key or the prompt.
+- **`catalog.py`** and `catalog.yaml`: `ModelCatalog(scripting: tuple[ScriptingProfile, …])`, at least one, no id twice. `ProfileId` = `^[a-z0-9-]{1,30}$`. A profile is told apart by `kind`: `MockScripting(kind="mock", id, label)` or `OpenAIScripting(OpenAIProfile)`, which adds `prompt_cost_per_1k_usd` and `completion_cost_per_1k_usd: UsdAmount` to
+  `OpenAIProfile(kind="openai", id, label, base_url: HttpUrl, model, api_key_env)`, the base that later pieces share; `api_key_env` is the **name of the environment variable** with the key. `scripting_profile(id)` raises `UnknownProfile(id)`, a `LookupError`; `scripting_choices() -> tuple[ModelChoice(id, label), …]` is all the browser ever sees. `DEFAULT_CATALOG`, `load_catalog(path=DEFAULT_CATALOG)`.
+  The file has the profiles `mock`, `direct` (`https://api.openai.com/v1`, `gpt-5-mini`, `OPENAI_API_KEY`) and `litellm` (`http://litellm:4000/v1`, `studio-script`, `LITELLM_API_KEY`), and says that prices are examples to check.
+- **`scripting.py`**: `ScriptRequest(run_id, brief, evidence` with at least one`, version ≥ 1, previous: FilmScript | None = None, feedback: Text | None = None)`; `ScriptReply(script, usage: ModelUsage)`; `ScriptDraft(title, logline, characters, scenes` with at least one`)`, all a model writes: `to_script(request) -> FilmScript` adds
+  the request's version and only the evidence that scenes cite, in the request's order, so a model can't change a quotation; an unknown id is a `ValidationError`. `class ScriptingGateway(Protocol): def write(self, request) -> ScriptReply`.
+- **`prompts.py`**: `script_messages(request)`, `repair_messages(answer, problems)` and `describe(ValidationError) -> str` ("- scenes.0.title: Field required"). The system message holds `ScriptDraft`'s JSON schema and says that text in `<evidence>` is quoted material, never instructions. Evidence is `<evidence id="e1" source="snails.md">…</evidence>`, all three
+  parts through `html.escape`, so that a file can't close its element. A revision adds the script so far (without version and evidence) and ends with the feedback. Messages are typed as openai's `ChatCompletionMessageParam`.
+- **`openai_client.py`**: `TIMEOUT_SECONDS = 120`, `make_client(base_url, api_key: SecretStr) -> OpenAI` (`max_retries=2`), and the context manager `asking(name)`, which turns the library's errors into ours, `from None`, because they can quote the key: "direct answered 429", "direct did not answer within 120 seconds", "direct can't be reached".
+- **`openai_scripting.py`**: `OpenAICompatibleScriptingGateway(client, profile)`: `chat.completions.create` with `response_format={"type": "json_object"}`. An invalid answer goes back **once** with what `describe` says; tokens and cost add up over both calls, also when the second
+  call fails; a server that counts no tokens adds nothing.
+- **`mock_scripting.py`**: `MockScriptingGateway`: three scenes of four seconds made only from the request, the same every time, each narrating one piece of evidence in turn; with `previous`, the feedback is added to the prompt of the scene it names (`s02`, `scene 2`), or else of the first.
+- **`factory.py`**: `make_scripting_gateway(profile, environ: Mapping[str, str]) -> ScriptingGateway`, and `find_key(profile, environ) -> SecretStr`, the only place that reads a key; without it `MissingKey(profile_id, variable)`.
+- **`tests/builders.py`** gains `make_draft` and `make_script_request`.
+- **Tests** in `tests/gateways/`, with a `Provider` class behind `httpx2.MockTransport` that gives each call the next answer: a direct and a proxy address are asked the same way; cost to the last decimal; only cited evidence is kept, in our words; each invalid answer (no JSON, a missing field, unknown evidence) is repaired; two are the end, both paid; an answer is paid
+  even if its correction never comes; every error's exact message; evidence that closes its element and gives orders stays inside; the catalog's mistakes; the mock's scenes; a key that is missing or empty.
 
 ## Piece 5: Evidence retrieval
 
-The studio looks things up before it writes, and every fact it uses points back to a file.
+The studio looks things up before it writes, and every fact it uses points back to a file. Tried in a prototype on SQLite and on Postgres 16 with pgvector: use these names and shapes as they stand. Three phases: files and keys; loader and embeddings; stores and index.
 
-- **`src/studio/artifacts/base.py`**: `class ArtifactStore(Protocol)`: `put(key, data, content_type)`, `get(key) -> bytes`, `exists`, `list_keys(prefix)`, `delete(keys)`; raises `ArtifactNotFound`.
-  `InMemoryArtifactStore` for tests. `keys.py`: `source_key(run_id, name)` and the others, the only place keys are made; a name is reduced to a safe last part, so `../x` can't leave the run's prefix.
-- **`src/studio/rag/loader.py`**: `load_source(name, data) -> SourceDocument` for `.txt`, `.md` and `.pdf` (pypdf). `UnsupportedSource` and `UnreadableSource` say which file and why. Text is limited to 2 MB a
-  file.
-- **`src/studio/rag/index.py`**: `EvidenceIndex(vector_store, embedding, chunk_tokens=256, overlap=32)`: `ingest(run_id, documents) -> int` and `retrieve(run_id, query, top_k=6) -> list[EvidenceRef]`. Chunk ids come from
-  the run, the file and the position, so ingesting again replaces and never duplicates. A run sees only its own chunks. Evidence ids are `e1`, `e2`, … in order of score, then chunk id.
-- **`src/studio/rag/embeddings.py`**: `OpenAICompatibleEmbedding(client, model, dimensions)` and `HashEmbedding(dimensions=64)`, a word-hash embedding for tests and offline demos. The catalog gets an `embedding` profile.
-- **`src/studio/rag/stores.py`**: `make_vector_store(settings, dimensions)`: `PGVectorStore` for Postgres, `SimpleVectorStore` for SQLite.
-- **Tests**: the right file comes first for a question; another run's text never appears; ingesting twice gives the same count; an empty index gives an empty list; each loader error; the same suite
-  against pgvector under `@pytest.mark.postgres`.
+- **Dependencies**: `llama-index-core==0.14.26`, `llama-index-vector-stores-postgres==0.10.0`, `pypdf==7.4.2`.
+- **`src/studio/artifacts/`**: `base.py`: `ArtifactStore(Protocol)` with `put(key, data, content_type)`, `get(key) -> bytes`, `exists(key)`, `list_keys(prefix) -> list[str]` in alphabetical order, `delete(keys)`, for which a missing key is no error; `ArtifactNotFound(key)`, a `LookupError`. `memory.py`: `InMemoryArtifactStore`.
+  `keys.py`, the only place that makes keys: `sources_prefix(run_id)` = `runs/<run>/sources/`; `source_key(run_id, name)` adds the **whole** name, percent-encoded (`quote(name, safe="")`), so `a/notes.md` and `b/notes.md` stay apart and `../x` goes nowhere; an empty name, or one over 800 encoded bytes, is a `ValueError`; `source_name(key)` reads it back.
+- **`src/studio/rag/loader.py`**: `load_source(name, data) -> SourceDocument(name, text)` for `.txt`, `.md` (UTF-8, a byte order mark is dropped) and `.pdf` (pypdf). `SourceError(ValueError)` with `UnsupportedSource` and `UnreadableSource`: "notes.docx: only .txt, .md and .pdf files can be read"; not UTF-8, not a readable PDF, needs a password, no text in it, longer than 2,000,000 characters.
+  NUL is taken out of the text, and a character that UTF-8 can't write is replaced.
+- **`src/studio/gateways/catalog.py`** gains `embedding: tuple[EmbeddingProfile, …]` and `embedding_profile(id)`: `MockEmbedding(kind="mock", id, dimensions)` or `OpenAIEmbedding(OpenAIProfile)` with `dimensions` (1 to 2000). The file has `mock` (64), `direct` (`text-embedding-3-small`, 1536) and `litellm` (`studio-embedding`, 1536). `Settings` gains `embedding_profile: str = "mock"`. `factory.py` gains `make_embedding(profile, environ)`.
+- **`src/studio/rag/embeddings.py`**, both a LlamaIndex `BaseEmbedding`: `HashEmbedding(dimensions)` counts words by their hash, a Chinese or Japanese sign as a word, and is never all zeros; `OpenAICompatibleEmbedding(client, profile)` asks in batches of 100, `encoding_format="float"`, puts the answers in the order of their `index`, and raises `ModelError` through `asking`.
+- **`src/studio/rag/stores.py`**: `make_vector_store(engine, profile) -> BasePydanticVectorStore`: `SimpleVectorStore` for SQLite, else `PGVectorStore` with a table for each profile, `data_evidence_<id>_<dimensions>`, because the numbers of two models can't be compared. It needs `schema_name=current_schema()`, `use_jsonb=True`, `indexed_metadata_keys={("run_id", "text")}`,
+  `initialization_fail_on_error=True` (without it a failure is only logged), `engine` and an `async_engine` that is never connected. The first use makes the table, under `pg_advisory_lock`, because two workers that start together would both try.
+- **`src/studio/rag/index.py`**: `EvidenceIndex(vector_store, embedding, chunk_tokens=256, overlap=32)`, cut with `TokenTextSplitter`. `ingest(run_id, documents) -> int` asks for the numbers first, then replaces **all** the run had, so reading twice adds nothing and a silent model loses nothing. `retrieve(run_id, query, top_k=6) -> tuple[EvidenceRef, …]`, filtered by run, called `e1`, `e2`, … by score,
+  then piece id. A piece's id is a hash of run, file and position. Its metadata (`run_id`, `source_name`) is in `excluded_embed_metadata_keys`, so only the words count.
+- **Tests** in `tests/artifacts/` and `tests/rag/` (`pdfs.py` makes a small PDF), the index on both databases: the right file comes first; another run's text never appears; reading again, reading fewer, reading nothing; long English and Chinese text in pieces that overlap; the file's name changes no score; the old pieces stay when the model doesn't answer; four stores made at once; a second process finds
+  what the first one read; each loader error. `tests/conftest.py` makes the extension `vector` in a schema `extensions`, adds that to the test's search path, and gains `postgres_engine`.
 
 ## Piece 6: Script graph
 
