@@ -16,3 +16,18 @@ Deviations:
 - A refusal has the shape of the API's other ones: `code` and `message`, without an `error` around them. Browsers send `cross-site` or `same-site` in `Sec-Fetch-Site`, never an address, so the tests do, too.
 - `Desk` has `review` already, and needs no `resume`. `RetryPolicy.delay` is changed by the test, as the design says.
 - `asked` and `ledger` hold what the plan's `Order` holds, in other words. The tests have other names than in the plan.
+
+## Phase 2: Pinned non-root images and the nginx template
+
+Status: done
+
+Files: the seven targets of the plan.
+
+Built: one Dockerfile for the API and the worker, one for the front end, and the template that Nginx fills in when it starts. All three images were built, and run with a read-only root file system.
+
+Verify: `python -m pytest tests/test_skeleton.py -v` → 4 passed in 0.02s
+
+Deviations:
+- uv comes from PyPI at its exact version, not from an image, so that every image comes from one registry.
+- FFmpeg is copied from a stage of its own, so the worker doesn't carry the Python package around it.
+- `tests/test_skeleton.py` checks that every group of dependencies is pinned. The images' rules are proved by building and using them in CI's job `stack` (phase 4), not by reading the Dockerfiles.

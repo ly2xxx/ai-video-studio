@@ -1,0 +1,16 @@
+# Only what the images are made of. Everything else stays outside, secrets first of all.
+*
+!alembic.ini
+!contracts/package.json
+!docker/studio.conf.template
+!frontend
+!migrations
+!package.json
+!package-lock.json
+!pyproject.toml
+!src
+!uv.lock
+**/__pycache__
+**/dist
+**/node_modules
+frontend/tests

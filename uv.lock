@@ -1981,6 +1981,9 @@ dev = [
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
+ffmpeg = [
+    { name = "imageio-ffmpeg" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -2017,6 +2020,7 @@ dev = [
     { name = "ruff", specifier = "==0.17.8" },
     { name = "types-pyyaml", specifier = "==6.0.12.20261226" },
 ]
+ffmpeg = [{ name = "imageio-ffmpeg", specifier = "==0.8.2" }]
 
 [[package]]
 name = "tenacity"
