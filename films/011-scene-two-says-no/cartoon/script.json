@@ -1,7 +1,7 @@
 {
   "film": "011-scene-two-says-no",
   "title": "Scene Two Says No",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -134,7 +134,7 @@
     {
       "panel": "2-p2",
       "who": "tomas",
-      "text": "No digging. I approve.",
+      "text": "Even I can read that.",
       "mood": "happy",
       "added": true,
       "id": "2-p2-2"
@@ -254,7 +254,7 @@
     {
       "panel": "3-p3",
       "who": "bo",
-      "text": "Pay first. Try later.",
+      "text": "Every try goes on my list.",
       "mood": "deadpan",
       "added": true,
       "id": "3-p3-2"
@@ -374,7 +374,7 @@
     {
       "panel": "4-p3",
       "who": "mara",
-      "text": "Better than a tantrum.",
+      "text": "It failed on Tuesday.",
       "mood": "happy",
       "added": true,
       "id": "4-p3-4"

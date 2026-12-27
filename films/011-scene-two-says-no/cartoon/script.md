@@ -32,7 +32,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **2-p2**
 
 - A stopped film is no secret here. A card on the wall says why it stopped, whether the film house was asked, and what somebody can do now.
-- **5. Tomas:** No digging. I approve.
+- **5. Tomas:** Even I can read that.
 - Nobody has to dig through old papers.
 - Bo: Three lines. It's all here.
 
@@ -59,7 +59,7 @@ Numbered lines are new. Everything else is the book, word for word.
 **3-p3**
 
 - Bo keeps count as well. Every try that was paid for is added up, also the ones nobody will see. So mending again and again can't sneak past the limit on the wall.
-- **9. Bo:** Pay first. Try later.
+- **9. Bo:** Every try goes on my list.
 - Bo: Mending costs, too.
 
 **4-p1**
@@ -83,6 +83,6 @@ Numbered lines are new. Everything else is the book, word for word.
 - Programmers call it human takeover: the machine stops, says what it needs, and goes on from the scene that failed.
 - **13. Bo:** So the machine raises a hand.
 - The clever part isn't that it never fails.
-- **14. Mara:** Better than a tantrum.
+- **14. Mara:** It failed on Tuesday.
 - It's that failing has a next step.
 - Mara: Next time, a dragon!
