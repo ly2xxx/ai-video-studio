@@ -5,8 +5,8 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 
 | Piece | Feature | Issue | Pull request | Status | Film |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1: Typed domain objects | `001-agentos-piece-1-typed-domain-objects` | #2 | | building | `001-ticket-with-boxes` |
-| 2: Run store and audit trail | | | | planned | |
+| 1: Typed domain objects | `001-agentos-piece-1-typed-domain-objects` | #2 | #19 | merged | `001-ticket-with-boxes`: book #5, cartoon #10 |
+| 2: Run store and audit trail | | | | planned | `002-book-by-the-door` |
 | 3: Policy engine | | | | planned | |
 | 4: Scripting gateway | | | | planned | |
 | 5: Evidence retrieval | | | | planned | |
@@ -40,9 +40,12 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build piece 1.
+Build piece 2, then piece 3. Both sections hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
 - **Piece 1**: the first plan was not built. The design had left out the fields of `RenderJob`, `RetryState` and `RenderResult`, the allowed status changes and the contract's models, and the plan
   filled the gaps with empty classes. The section now has the exact shapes, tried in a prototype, and the spec and plan were written again. From now on each piece is prototyped before its run starts.
+  - Two faults found by the code review were mended before the merge: the idempotency key changed when the same price was written another way, and a run could stop without a reason. Both rules are in the design now.
+  - `frontend/tsconfig.json` includes `package.json` until piece 13 brings more TypeScript.
+- **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.

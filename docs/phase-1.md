@@ -79,20 +79,20 @@ these names and shapes as they stand. Three phases: settings, engine and tables;
 
 ## Piece 3: Policy engine
 
-Whether a run may go on is decided by a file of rules that can be read, tested and replaced without touching the workflow.
+Whether a run may go on is decided by a file of rules that can be read, tested and replaced without touching the workflow. Tried in a prototype, also against a real OPA 1.23 server: use these names and shapes as they stand. Two phases: rules and text; engine, OPA shapes and documentation.
 
-- **`src/studio/policy/engine.py`**: `class PolicyEngine(Protocol): def evaluate(self, policy_input: PolicyInput) -> PolicyDecision`.
-- **`src/studio/policy/rules.yaml`**: `version`, `max_scenes: 12`, `max_render_cost_usd: 25`, `auto_approve_budget_usd: 5`, `disallowed_terms: […]`. `PolicyRules` checks it when it is
-  loaded: unknown keys, a negative number, or an auto-approve budget above the maximum are refused.
-- **`src/studio/policy/yaml_engine.py`**: `YamlPolicyEngine(rules)`, `from_file(path)`. One small pure function per rule, each returning violations, run in order; **all** violations are
-  reported, not the first. Rule names: `max_scenes`, `max_render_cost`, `auto_approve_budget`, `disallowed_term`.
-- `auto_approve_budget` applies only when `auto_approve_script` is true: such a run is denied, not sent to a person, so it stops before any render call.
-- Disallowed terms match whole words, ignoring case, accents and repeated spaces, in the title, logline, narration, prompts and character text. The message names the scene and
-  the term.
-- **OPA contract**, `src/studio/policy/opa.py`: `to_opa_input(policy_input) -> OpaInput` serialises as `{"input": {…}}`, and `from_opa_result(OpaResult) -> PolicyDecision` reads
-  `{"result": {"allow", "violations", "policy_version", "estimated_render_cost_usd"}}`. `docs/policy.md` shows both and the same rules in Rego, marked as not used in v1.
-- Setting `STUDIO_POLICY_FILE` names another rules file.
-- **Tests**: a table of cases on and either side of every limit; two violations together; the OPA JSON round trip against files in `tests/fixtures/opa/`.
+- **Dependencies**: `pyyaml==6.0.5`; dev `types-pyyaml==6.0.12.20261226`.
+- **`src/studio/policy/rules.yaml`**: `version: "1"`, `max_scenes: 12`, `max_render_cost_usd: 25`, `auto_approve_budget_usd: 5`, `disallowed_terms: [gore, graphic violence, deepfake]`, with a comment for each.
+- **`src/studio/policy/text.py`**: `plain(text) -> str`: NFKD, without the categories `Mn` and `Cf` (accents, invisible characters), `casefold`, every run of `[\W_]+` as one space, stripped. `has_term(text, term) -> bool`: `re.search` of `(?<!L)term(?!L)` in the plain text, both sides plain, the term escaped, where `L` = `[^\W\u3040-\u30ff\u3400-\u9fff]`: Chinese and Japanese have no spaces, so their characters don't end a word.
+- **`src/studio/policy/rules.py`**: `PolicyRules(version: Text, max_scenes: int ≥ 1, max_render_cost_usd, auto_approve_budget_usd: UsdAmount, disallowed_terms: tuple[str, …])`, a `DomainModel`, so unknown keys are refused. Also refused: a term that is empty once it is plain ("found everywhere"), and an auto-approve budget above the maximum. `DEFAULT_RULES: Path` is the `rules.yaml` beside it; `load_rules(path=DEFAULT_RULES) -> PolicyRules` uses `yaml.safe_load`.
+- **`src/studio/policy/engine.py`**: `class PolicyEngine(Protocol): def evaluate(self, policy_input: PolicyInput) -> PolicyDecision: ...`
+- **`src/studio/policy/yaml_engine.py`**: `YamlPolicyEngine(rules: PolicyRules)`. Four pure functions `(rules, asked) -> Iterator[PolicyViolation]` in a tuple `CHECKS`, all asked in this order, so a decision lists **all** problems. Each limit itself is still allowed:
+  `max_scenes` "13 scenes; the most is 12" · `max_render_cost` "rendering costs about $28.80; the most is $25" · `auto_approve_budget`, only when `auto_approve_script`: "rendering costs about $5.40; without an approval the most is $5" (such a run is denied, not sent to a person) ·
+  `disallowed_term` "scene s01 has the term 'gore'", for `the title`, `the logline`, `character <id>` (name and description) and `scene <id>` (title, prompt, narration). Quoted evidence isn't checked: a source may speak of anything. Amounts are written with `:f`.
+- **`src/studio/policy/opa.py`**: `OpaInput(input: PolicyInput)`, the body of `POST /v1/data/studio/policy/decision`; `OpaResult(result: PolicyDecision)`, which ignores a server's own extra keys and refuses `{}`: no answer is not a yes. **`__init__.py`** exports `DEFAULT_RULES`, `OpaInput`, `OpaResult`, `PolicyEngine`, `PolicyRules`, `YamlPolicyEngine`, `load_rules`.
+- **`docs/policy.md`**: the four rules, both JSON shapes, and the same rules in Rego (`package studio.policy`), marked as not used in v1.
+- **Tests**: `tests/policy/test_text.py` (case, accents, invisible and full-width letters, line breaks, hyphens, a Chinese term inside a sentence; `Gregore` and `gorey` are left alone; a term is no pattern); `test_rules.py` (the studio's file is valid, another file works, seven mistakes are refused); `test_yaml_engine.py` (each limit just below, at and above; each place a term can be; evidence; all four problems at once);
+  `test_opa.py` with `tests/fixtures/opa/input.json` and `result.json`: the question for `make_policy_input()` and OPA's real answer `{"allow": true, "violations": [], "policy_version": "1", "estimated_render_cost_usd": 0.4}` under `result`.
 
 ## Piece 4: Scripting gateway
 
@@ -150,7 +150,7 @@ The run becomes a flow chart with memory: it can stop for a person, for days, an
 
 Any copy of the API can answer any request, because it only checks, records and enqueues.
 
-- **`src/studio/api/app.py`**: `create_app(container) -> FastAPI`; `src/studio/container.py` builds every object once from `Settings` and closes them. `python -m studio.api` runs uvicorn.
+- **`src/studio/api/app.py`**: `create_app(container) -> FastAPI`; `src/studio/container.py` builds every object once from `Settings` and closes them. `Settings` gains `policy_file: Path | None` (`STUDIO_POLICY_FILE`), another rules file. `python -m studio.api` runs uvicorn.
 - **Routes** (all under `/api` answer with domain models or typed views): `GET /healthz`; `GET /readyz` (503 with the failing dependency's name); `GET /api/models`; `POST /api/runs` (multipart: `brief`, `auto_approve_script`,
   `script_profile`, `video_profile`, `files`) → 202; `GET /api/runs`; `GET /api/runs/{id}` → `RunView(run, script, policy, approval, jobs)`; `GET /api/runs/{id}/scripts/{version}`; `POST /api/runs/{id}/review` → 202;
   `GET /api/runs/{id}/audit`.
