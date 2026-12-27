@@ -1,0 +1,295 @@
+{
+  "film": "008-a-place-for-every-reel",
+  "title": "A Place for Every Reel",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "Every film leaves things behind: reels, sounds, slips from the library. Tomas kept them all under the workbench. It was close, it cost nothing, and only Tomas knew where anything was.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "I can find it.",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "Probably.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "On Friday the workshop was cleaned. On Monday the floor was shiny and forty reels were gone.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "The floor is too clean.",
+      "mood": "shock",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "The broom had done nothing wrong. Nobody had told it what was worth keeping.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "mara",
+      "text": "All forty of them?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "So the studio rented a store across the yard. It has one hatch and very long shelves. You hand something in, you say its name, and later you get it back by that name.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "quill",
+      "text": "Under what name?",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "tomas",
+      "text": "Write 'Tomas knows' on the box.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p1",
+      "who": "quill",
+      "text": "That is not a name.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-4"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "The name is the whole trick. First the number of the film, then the kind of thing, then the thing itself. Two films can both have a reel called snail, and the two never meet.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "quill",
+      "text": "The film's number first.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "There is a tiny store in the attic as well, with a single shelf. It has the same hatch and asks the same questions. Pip practised everything up there before the big one opened.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "pip",
+      "text": "Exactly the same!",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "pip",
+      "text": "I practised all night.",
+      "mood": "excited",
+      "added": true,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "One morning a crate was missing. The store looked and said that it wasn't there. That is a real answer: the shelf was fine, the place was empty, and the scene had to be filmed again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "tomas",
+      "text": "Then I film it again.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "tomas",
+      "text": "I hate take two.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Another morning the whole store was dark and the hatch stayed shut. That is no answer at all.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "mara",
+      "text": "So we knock louder?",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "The reels may be safe and sound, so nobody gives up a film. You wait a little and knock again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "bo",
+      "text": "Closed doesn't mean empty.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Mara wanted to show a film to a friend in town. The studio gave her a paper pass for one reel, good for one hour. The friend went to the store with it, and nobody carried anything.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "mara",
+      "text": "Only one hour?",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "friend",
+      "text": "I'll watch fast.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "Nobody carries a key to the store either. The door knows who works here, and what that work is. Pip may bring and fetch, and nothing more. A key that doesn't exist can't get lost.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "I have no key.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "pip",
+      "text": "The door likes me.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Cuttings and first tries go into the red basket by the door. It is emptied every night, and nobody has to think of it.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "bo",
+      "text": "I never look inside.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Whatever matters has its place on the shelves.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "bo",
+      "text": "The basket goes every night.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-4"
+    },
+    {
+      "panel": "4-p4",
+      "who": "narrator",
+      "text": "Programmers call this an object store. Tiny in the attic or huge in the city, it is asked in the same way. And the workshop can be swept every Friday now.",
+      "mood": "",
+      "added": false,
+      "id": "4-p4-1"
+    },
+    {
+      "panel": "4-p4",
+      "who": "tomas",
+      "text": "Sweep away!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p4-2"
+    },
+    {
+      "panel": "4-p4",
+      "who": "pip",
+      "text": "I'll guard my lunch.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p4-3"
+    }
+  ]
+}
