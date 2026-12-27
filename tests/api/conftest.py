@@ -7,10 +7,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from imageio_ffmpeg import get_ffmpeg_exe
 
 from studio.api.app import create_app
 from studio.container import Container, open_container
 from studio.settings import Settings
+from studio.worker import render_service
+from studio.worker.inline import InlineDispatcher
+from studio.worker.local import connected
 
 type OpenStudio = Callable[..., "Desk"]
 
@@ -18,8 +22,9 @@ type OpenStudio = Callable[..., "Desk"]
 class Desk:
     """One copy of the API, and the work it has queued."""
 
-    def __init__(self, container: Container) -> None:
+    def __init__(self, container: Container, dispatcher: InlineDispatcher) -> None:
         self.container = container
+        self.dispatcher = dispatcher
         self.client = TestClient(create_app(container), raise_server_exceptions=False)
 
     def start(self, files: Any = None, **fields: Any) -> Any:
@@ -31,7 +36,7 @@ class Desk:
     def waiting_run(self) -> str:
         """The id of a run whose script waits for a person."""
         run_id: str = self.start().json()["id"]
-        self.container.dispatcher.drain()
+        self.dispatcher.drain()
         return run_id
 
     def review(self, run_id: str, action: str, **fields: Any) -> Any:
@@ -40,13 +45,17 @@ class Desk:
 
 
 @pytest.fixture
-def open_studio(tmp_path: Path) -> Iterator[OpenStudio]:
+def open_studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[OpenStudio]:
     """Opens as many copies as a test needs, all over one database."""
+    monkeypatch.setattr(render_service, "POLL_SECONDS", 0)
     with ExitStack() as opened:
 
         def open_one(**settings: Any) -> Desk:
-            chosen = Settings(database_url=f"sqlite:///{tmp_path / 'studio.db'}", **settings)
-            return Desk(opened.enter_context(open_container(chosen, {})))
+            address, ffmpeg = f"sqlite:///{tmp_path / 'studio.db'}", get_ffmpeg_exe()
+            chosen, dispatcher = Settings(database_url=address, ffmpeg=ffmpeg, **settings), InlineDispatcher()
+            container = opened.enter_context(open_container(chosen, {}, dispatcher))
+            opened.enter_context(connected(container, dispatcher))
+            return Desk(container, dispatcher)
 
         yield open_one
 

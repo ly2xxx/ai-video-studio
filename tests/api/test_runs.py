@@ -23,7 +23,7 @@ def test_a_request_is_answered_before_the_work_is_done(desk: Desk) -> None:
     run_id = answer.json()["id"]
     view = desk.client.get(f"/api/runs/{run_id}").json()
     assert (view["run"]["status"], view["script"], view["jobs"]) == ("created", None, [])
-    desk.container.dispatcher.drain()
+    desk.dispatcher.drain()
     view = desk.client.get(f"/api/runs/{run_id}").json()
     assert (view["run"]["status"], view["policy"]["allow"]) == ("awaiting_approval", True)
     assert len(view["script"]["scenes"]) == 3
@@ -33,9 +33,9 @@ def test_a_script_is_edited_and_approved(desk: Desk) -> None:
     run_id = desk.waiting_run()
     scene = desk.client.get(f"/api/runs/{run_id}/scripts/1").json()["scenes"][0] | {"narration": "By hand."}
     assert desk.review(run_id, "edit", scenes=[scene]).status_code == 202
-    desk.container.dispatcher.drain()
+    desk.dispatcher.drain()
     assert desk.review(run_id, "approve", script_version=2).status_code == 202
-    desk.container.dispatcher.drain()
+    desk.dispatcher.drain()
     view = desk.client.get(f"/api/runs/{run_id}").json()
     assert (view["run"]["status"], view["approval"]["actor"]) == ("rendering", "mara")
     assert view["script"]["scenes"][0]["narration"] == "By hand."
@@ -48,7 +48,7 @@ def test_one_copy_goes_on_with_what_another_began(open_studio: OpenStudio) -> No
     assert second.client.get(f"/api/runs/{run_id}").json()["script"]["version"] == 1
     assert second.review(run_id, "reject", reason="too slow").status_code == 202
     first.container.dispatcher.advance_run(run_id)
-    first.container.dispatcher.drain()
+    first.dispatcher.drain()
     assert second.client.get(f"/api/runs/{run_id}").json()["run"]["stop_reason"] == "too slow"
 
 
