@@ -1,0 +1,323 @@
+{
+  "film": "010-the-night-shift",
+  "title": "The Night Shift",
+  "logline": "Films take all night, so Pip learns a way of working that can be switched off at any moment.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/1-p1.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/1-p1.svg",
+      "narration": "A film can take all night. In the old days Mara stood at the hatch until hers was ready. The hatch was busy, Mara was tired, and behind her nobody could order anything.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "好了吗？好了吗？",
+          "gloss": "Ready yet? Ready yet?"
+        }
+      ],
+      "shot": "The director stands at the hatch, sad, with a hand at the chin; behind her the film maker waits with a ticket.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/1-p2.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/1-p2.svg",
+      "narration": "Now there is a tray. Mara drops her ticket into it and goes home to bed. The night shift takes the tickets out, one after another. The hatch only says that the order is in.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "晚安！",
+          "gloss": "Good night!"
+        }
+      ],
+      "shot": "A tray full of tickets on a table; the director waves good night, the little runner takes a ticket out.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/2-p1.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/2-p1.svg",
+      "narration": "Pip never waits for a film. Pip does one step, writes it into the ledger, and sets a clock for the next look. So one small robot looks after ten scenes in one night.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "写下来，再下一个。",
+          "gloss": "Write it down. Next, please."
+        }
+      ],
+      "shot": "The little runner writes in the open ledger; three clocks stand on the shelf behind it, each with another red slice.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/2-p2.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/2-p2.svg",
+      "narration": "Sometimes the film house is too busy. Then Pip comes back with the same ticket: after ten seconds, after twenty, after forty. Shouting every second has never made a house less busy.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "我不急。",
+          "gloss": "I'm in no hurry."
+        }
+      ],
+      "shot": "The little runner sits out the wait beside a big clock, the ticket in its hand; three marks on the wall lie further and further apart.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2-p3",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/2-p3.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/2-p3.svg",
+      "narration": "After the fifth try, or a plain no, Pip stops and puts that ticket on the red hook. In the morning a person will look at it. All the other scenes go on.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "其他的照常。",
+          "gloss": "The others carry on."
+        }
+      ],
+      "shot": "A ticket with a red cross hangs on a red hook on the wall; the gatekeeper points at it, finished reels lie on the table.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/3-p1.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/3-p1.svg",
+      "narration": "When the bell rings, the shift is over. Pip takes no new ticket, finishes the step in hand, and puts the rest back into the tray. Then the lights go out.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "这一步，做完就走。",
+          "gloss": "Just this one step."
+        }
+      ],
+      "shot": "The big yellow bell rings under the ceiling; the little runner puts a ticket back into the tray.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/3-p2.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/3-p2.svg",
+      "narration": "Once there was no bell. The power went, and Pip stood still in the middle of a step. But the ledger was on the table, and Tomas read its last line and went on from there.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "第七场，已经交了。",
+          "gloss": "Scene seven is handed in already."
+        }
+      ],
+      "shot": "A dark hall; the little runner stands still with a sad face, the film maker reads the open ledger by the light of a lamp.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/3-p3.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/3-p3.svg",
+      "narration": "Another night the wind emptied the tray. That was no trouble either. Once a minute somebody reads the ledger, and for every line that isn't finished there is soon a ticket in the tray again.",
+      "dialogue": [
+        {
+          "speaker": "Quill",
+          "line": "账本什么都记得。",
+          "gloss": "The ledger remembers."
+        }
+      ],
+      "shot": "Tickets fly out of an open window; the librarian holds up a hand calmly beside the ledger.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/4-p1.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/4-p1.svg",
+      "narration": "Now and then two of them hold the same ticket. The ledger settles it: whoever writes first goes on, and the other one lets go. Nobody argues, and nothing is ordered twice.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "你先写的。",
+          "gloss": "You wrote first."
+        }
+      ],
+      "shot": "The little runner and the film maker stand on both sides of the ledger; the runner lifts an arm, the film maker spreads his hands.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/4-p2.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/4-p2.svg",
+      "narration": "By the door there is a small green lamp. It shines while the shift is awake. If it goes out, Bo doesn't ask questions. Bo sends the next one in.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "灯亮着，人醒着。",
+          "gloss": "Green means awake."
+        }
+      ],
+      "shot": "A door with a green lamp above it; the gatekeeper points at the lamp.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "4-p3",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/010-the-night-shift/book/pictures/4-p3.jpg",
+      "illustration": "films/010-the-night-shift/book/illustrations/4-p3.svg",
+      "narration": "Programmers call the tray a queue, and the night shift a worker. The worker may be switched off at any moment. That is why everybody in this studio sleeps so well.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "我的片子！",
+          "gloss": "My film!"
+        }
+      ],
+      "shot": "Morning in the hall; the little runner holds out a reel, the director lifts both arms in joy.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "quill",
+      "kit": "cards/kit/quill.svg"
+    },
+    {
+      "card": "hatch",
+      "kit": "cards/kit/hatch.svg"
+    },
+    {
+      "card": "ticket",
+      "kit": "cards/kit/ticket.svg"
+    },
+    {
+      "card": "tray",
+      "kit": "cards/kit/tray.svg"
+    },
+    {
+      "card": "ledger",
+      "kit": "cards/kit/ledger.svg"
+    },
+    {
+      "card": "clock",
+      "kit": "cards/kit/clock.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "bell",
+      "kit": "cards/kit/bell.svg"
+    }
+  ],
+  "pdf": "the-night-shift.pdf"
+}
