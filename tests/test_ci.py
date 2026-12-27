@@ -19,7 +19,8 @@ def test_ci_can_only_read_and_is_given_no_secret() -> None:
 
 
 def test_ci_runs_every_check() -> None:
-    checks = ("ruff check .", "ruff format --check .", "mypy", "python -m pytest -q", "npm run typecheck", "npm test")
+    python = ("ruff check .", "ruff format --check .", "mypy", "python -m pytest -q", "python -m studio.evals")
+    checks = (*python, "npm run typecheck", "npm test")
     assert [check for check in checks if not re.search(rf"- run: .*{re.escape(check)}$", CI, re.MULTILINE)] == []
 
 

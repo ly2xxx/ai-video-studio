@@ -46,3 +46,24 @@ Deviations:
 - The container's fields are `traces` (`RunSpans`) and `tracing` (the provider), so that a test can wait for the last spans.
 - `tests/api/test_access.py` counts every route of the studio already, and asks each for the token; the new route is in it with the others.
 - `tests/worker/test_process.py` needs Postgres and Redis; without their addresses it is skipped, and CI's job `postgres` runs it.
+
+## Phase 4: Evals
+
+Status: done
+
+Files: `src/studio/evals/{__init__,__main__,checks,runner}.py`, `src/studio/evals/cases.yaml`, `.github/workflows/ci.yml`, `tests/evals/{__init__,test_evals}.py`, `tests/test_ci.py`
+
+Built: `python -m studio.evals` takes each case through the real studio, offline, and checks four things: the script is a script, every scene cites words that are in the file, the run ends where it should, and nothing is rendered without a yes. One case is over its budget and approves itself. It ends with 1 when a check fails, and CI runs it.
+
+Verify: `python -m pytest tests/evals/test_evals.py tests/test_ci.py -v` → 13 passed in 2.30s; `python -m studio.evals` → 16 lines, exit code 0
+
+Deviations:
+- `studio.evals` exports nothing by itself, like `studio.telemetry`.
+- `Observed` holds the saved objects themselves (the case, the run, its evidence, …) and the checks look at those, instead of a second set of small objects made for them.
+- A render is counted when it is asked for; no clip is made by an eval.
+
+## Review fixes
+
+Found when the whole change was reviewed before it was handed in, and fixed in the phases above:
+- A clip that the provider refused was shown with a cost.
+- A call that was cut off, because the worker had to stop, was shown as one that worked.
