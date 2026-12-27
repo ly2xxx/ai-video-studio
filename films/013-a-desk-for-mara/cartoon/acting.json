@@ -24,7 +24,7 @@
         },
         {
           "line": "1-p1-2",
-          "at": "end",
+          "at": "start",
           "who": "mara",
           "do": "look",
           "to": "camera"
@@ -47,20 +47,13 @@
         {
           "line": "1-p2-2",
           "at": "start",
-          "who": "desk",
-          "do": "rise",
-          "to": ""
-        },
-        {
-          "line": "1-p2-2",
-          "at": "start",
           "who": "tomas",
           "do": "look",
           "to": "camera"
         },
         {
           "line": "1-p2-2",
-          "at": "end",
+          "at": "start",
           "who": "tomas",
           "do": "face",
           "to": "smile"
@@ -367,13 +360,6 @@
           "who": "mara",
           "do": "look",
           "to": "desk"
-        },
-        {
-          "line": "4-p2-1",
-          "at": "desk",
-          "who": "desk",
-          "do": "slide",
-          "to": "mara"
         },
         {
           "line": "4-p2-2",
