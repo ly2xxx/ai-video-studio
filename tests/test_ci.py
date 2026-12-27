@@ -21,7 +21,9 @@ def test_ci_can_only_read_and_is_given_no_secret() -> None:
 def test_ci_runs_every_check() -> None:
     python = ("ruff check .", "ruff format --check .", "mypy", "python -m pytest -q", "python -m studio.evals")
     types = "npm run types && git diff --exit-code -- frontend/src/api/schema.ts"  # written from the API's contract
-    checks = (*python, "npm run lint", "npm run typecheck", "npm test", "npm run build", types)
+    web = ("npm run lint", "npm run typecheck", "npm test", "npm run build", types)
+    terraform = ("terraform fmt -check -recursive", "terraform validate", "terraform test")
+    checks = (*python, *web, *terraform)
     assert [check for check in checks if not re.search(rf"- run: .*{re.escape(check)}$", CI, re.MULTILINE)] == []
 
 
