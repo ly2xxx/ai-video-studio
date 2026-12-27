@@ -77,6 +77,16 @@ def test_a_term_is_named_with_its_place(where: str, script: FilmScript) -> None:
     assert [violation.message for violation in decision.violations] == [f"{where} has the term 'gore'"]
 
 
+def test_every_term_is_told_for_every_place() -> None:
+    scene = make_scene(narration="Gore, and graphic violence.")
+    decision = ask(make_policy_input(script=make_script(title="Gore", scenes=(scene,))))
+    assert [violation.message for violation in decision.violations] == [
+        "the title has the term 'gore'",
+        "scene s01 has the term 'gore'",
+        "scene s01 has the term 'graphic violence'",
+    ]
+
+
 def test_two_texts_side_by_side_make_no_term() -> None:
     scene = make_scene(prompt="The snail looks graphic", narration="Violence is not its thing.")
     assert ask(make_policy_input(script=make_script(scenes=(scene,)))).allow
