@@ -25,31 +25,39 @@
       "name": "Mara",
       "speakers": [
         "Mara"
-      ]
+      ],
+      "voice": "bf_emma"
     },
     "tomas": {
       "name": "Tomas",
       "speakers": [
         "Tomas"
-      ]
+      ],
+      "voice": "bm_lewis"
     },
     "bo": {
       "name": "Bo",
       "speakers": [
         "Bo"
-      ]
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
     },
     "quill": {
       "name": "Quill",
       "speakers": [
         "Quill"
-      ]
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
     },
     "pip": {
       "name": "Pip",
       "speakers": [
         "Pip"
-      ]
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
     }
   },
   "panels": {
