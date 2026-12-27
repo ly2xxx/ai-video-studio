@@ -1,0 +1,218 @@
+from draw import (
+    cabinet,
+    circle,
+    ellipse,
+    flat,
+    ledger,
+    path,
+    person,
+    rect,
+    room,
+    scrap,
+    screen,
+    shelf,
+    slip,
+    snail,
+    table,
+    window,
+)
+
+OFFICE = room("#f6e0b5", "#b98a5a")
+LIBRARY = room("#cfe0d2", "#a97c52")
+GREEN, BLUE, RED = "#4c8a55", "#2f9bb3", "#c23b30"
+BOOK = rect(-46, -60, 92, 120, GREEN, 5, 4) + rect(-30, -40, 60, 24, "#fdf8ea", 3, 2)
+RUG = ellipse(400, 505, 385, 88, "#e8d3a4", 5) + path("M80 505 Q400 440 720 505", width=2, stroke="#c4a76c")
+
+
+STORY = {
+    "film": "005-where-does-it-say-so",
+    "title": "Where Does It Say So?",
+    "logline": "A script says that snails gallop, until the librarian asks one short question.",
+    "lesson": "Piece 5 of the AgentOS film studio: look things up before writing, and keep the source of every fact.",
+    "scenes": [
+        {
+            "title": "Everybody knows that",
+            "prop": "scrap",
+            "panels": [
+                {
+                    "narration": "Tomas had written the best scene of the year. In it, the snail gallops across a field. He had not looked it up. He simply felt that it was so.",
+                    "dialogue": [("tomas", "蜗牛会飞奔。", "Snails gallop.")],
+                    "shot": "The office; the film maker holds up his page, on the wall hangs a picture of a very fast snail.",
+                    "characters": ["tomas"],
+                    "props": ["scrap", "snail"],
+                    "draw": [
+                        OFFICE,
+                        rect(420, 80, 300, 190, "#a9dcea", 7, 4),
+                        path("M424 226 L716 226", width=5, stroke="#4c8a55"),
+                        snail(580, 200, 0.75),
+                        path("M440 150 L496 150 M432 176 L488 176 M444 202 L484 202", width=5, stroke="#ffffff"),
+                        person("tomas", 230, 535, "open", "hip", "reach", 1.6),
+                        scrap(374, 338, 6, 1.1),
+                    ],
+                },
+                {
+                    "narration": "The studio's library is at the end of the corridor. Quill, who looks after it, read the page twice, very slowly, and then asked only one question.",
+                    "dialogue": [("quill", "哪里写着？", "Where does it say so?")],
+                    "shot": "The library with full shelves; the old librarian holds the page and looks at the film maker, who scratches his chin.",
+                    "characters": ["quill", "tomas"],
+                    "props": ["scrap"],
+                    "draw": [
+                        LIBRARY,
+                        shelf(40, 60, 330, 3),
+                        person("quill", 300, 535, "flat", "hip", "hold", 1.55),
+                        scrap(334, 350, 5, 0.95),
+                        person("tomas", 600, 535, "worry", "chin", "hip", 1.5),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "Slips",
+            "prop": "slip",
+            "panels": [
+                {
+                    "narration": "Nobody can search a whole book in one look. So Quill copies each book onto small slips, a few lines on each. The last line of one slip is also the first line of the next.",
+                    "dialogue": [("quill", "这样什么都不会丢。", "So nothing falls into the gap.")],
+                    "shot": "A long table in the library; the librarian copies a big open book onto slips that lie in a row.",
+                    "characters": ["quill"],
+                    "props": ["ledger", "slip"],
+                    "draw": [
+                        LIBRARY,
+                        window(60, 70),
+                        table(230, 405, 540),
+                        person("quill", 160, 540, "smile", "hip", "reach", 1.55),
+                        ledger(360, 366, 0.95),
+                        slip(520, 372, -3, 0.95),
+                        slip(606, 370, 3, 0.95, label="second-slip"),
+                        slip(692, 373, -2, 0.95, label="third-slip"),
+                    ],
+                },
+                {
+                    "narration": "Every slip says which book it comes from. Every film has a drawer of its own, and a slip never moves to another film's drawer.",
+                    "dialogue": [("pip", "这个是蜗牛的。", "This one is the snail's.")],
+                    "shot": "The brown cabinet with six drawers; the little runner holds a slip up to it.",
+                    "characters": ["pip"],
+                    "props": ["cabinet", "slip"],
+                    "draw": [
+                        LIBRARY,
+                        shelf(40, 60, 230, 2),
+                        cabinet(585, 500, 1.35),
+                        person("pip", 300, 540, "smile", "down", "reach", 1.6),
+                        slip(440, 338, -6, 1),
+                    ],
+                },
+                {
+                    "narration": "And when a book comes a second time, Quill first writes the new slips, and only then throws out the old ones. Nothing is in the drawer twice, and the drawer is never empty.",
+                    "dialogue": [("quill", "旧的走，新的来。", "Old ones out, new ones in.")],
+                    "shot": "The librarian stands between the cabinet and a paper basket, with a new slip in one hand and an old one in the other.",
+                    "characters": ["quill"],
+                    "props": ["cabinet", "slip"],
+                    "draw": [
+                        LIBRARY,
+                        cabinet(620, 500, 1.2),
+                        path("M112 430 L130 540 L230 540 L248 430 Z", "#8397a6", 5)
+                        + path("M120 468 L240 468 M126 504 L234 504", width=3),
+                        person("quill", 385, 540, "smile", "reach", "reach", 1.6),
+                        slip(246, 338, 14, 0.9, "#8a8577", "old-slip"),
+                        slip(516, 340, -5, 0.95),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "The nearest ones",
+            "prop": "slip",
+            "panels": [
+                {
+                    "narration": "To find something, Quill lays the slips out on the big rug. Slips about the same thing lie close together: weather under the window, food at the far end, snails in the middle.",
+                    "dialogue": [("mara", "那是一张地图！", "That's a map!")],
+                    "shot": "The library from above the rug; groups of slips lie on it, the librarian and the director stand behind it.",
+                    "characters": ["quill", "mara"],
+                    "props": ["slip"],
+                    "draw": [
+                        LIBRARY,
+                        window(50, 70),
+                        shelf(300, 50, 440, 2),
+                        person("quill", 250, 440, "smile", "hip", "down", 1.4),
+                        person("mara", 560, 440, "open", "down", "point", 1.4),
+                        RUG,
+                        slip(140, 500, -8, 0.75, BLUE, "weather-slip"),
+                        slip(190, 535, 6, 0.75, BLUE, "rain-slip"),
+                        slip(360, 490, 4, 0.8),
+                        slip(425, 520, -6, 0.8, label="second-slip"),
+                        slip(640, 500, 7, 0.75, "#e0a526", "food-slip"),
+                    ],
+                },
+                {
+                    "narration": "Then the question itself goes on the rug, where it belongs. Pip picks up the slips that lie nearest. The words need not be the same; the meaning is near enough.",
+                    "dialogue": [("pip", "这两张最近。", "These two are nearest.")],
+                    "shot": "Close to the rug; the little runner points at a red slip; a red line runs around it and the two green slips beside it.",
+                    "characters": ["pip"],
+                    "props": ["slip"],
+                    "draw": [
+                        LIBRARY,
+                        RUG,
+                        ellipse(500, 503, 156, 82, "none", 4, RED),
+                        person("pip", 215, 545, "smile", "down", "reach", 1.6),
+                        slip(440, 496, 0, 1, RED, "question-slip"),
+                        slip(540, 470, 8, 0.95),
+                        slip(546, 540, -7, 0.95, label="second-slip"),
+                        slip(700, 480, 12, 0.7, "#e0a526", "food-slip"),
+                    ],
+                },
+            ],
+        },
+        {
+            "title": "It says so here",
+            "prop": "slip",
+            "panels": [
+                {
+                    "narration": "The slip came from a green book about gardens. It said, word for word, that a snail needs about an hour for fifty metres. That is no gallop.",
+                    "dialogue": [("tomas", "一小时？", "An hour?")],
+                    "shot": "The film maker stares at the slip in his hand; beside him the librarian holds a green book.",
+                    "characters": ["tomas", "quill"],
+                    "props": ["slip"],
+                    "draw": [
+                        LIBRARY,
+                        shelf(40, 60, 230, 2),
+                        person("tomas", 250, 540, "worry", "chin", "reach", 1.6),
+                        slip(392, 342, 4, 1.1),
+                        person("quill", 590, 540, "smile", "hold", "hip", 1.55),
+                        f'<g id="prop:book" transform="translate(556 352) rotate(-6) scale(0.8 0.8)">{BOOK}</g>',
+                    ],
+                },
+                {
+                    "narration": "So Tomas wrote the scene again, slower. Beside it he pinned the slip, with its number and the name of the book. Now anybody who doubts the snail can go and look.",
+                    "dialogue": [("mara", "慢，但是真的。", "Slow, but true.")],
+                    "shot": "The office; the new page hangs on the wall with a slip pinned beside it, the director points at it and the film maker smiles.",
+                    "characters": ["mara", "tomas"],
+                    "props": ["scrap", "slip"],
+                    "draw": [
+                        OFFICE,
+                        rect(270, 90, 280, 190, "#d9b27c", 7, 4),
+                        scrap(360, 185, -3, 1.6),
+                        slip(485, 185, 4, 1),
+                        circle(485, 158, 6, RED, 3),
+                        person("mara", 190, 535, "smile", "hip", "point", 1.5),
+                        person("tomas", 640, 535, "smile", "hip", "down", 1.5),
+                    ],
+                },
+                {
+                    "narration": "Programmers call this retrieval. First look it up, then write, and keep the slip. A story may be invented. What it calls a fact must stand somewhere.",
+                    "dialogue": [("quill", "嘘，它到了。", "Hush. It has arrived.")],
+                    "shot": "The cinema; the snail is on the screen, below it the librarian and the little runner watch.",
+                    "characters": ["quill", "pip"],
+                    "props": ["snail"],
+                    "draw": [
+                        flat(0, 0, 800, 600, "#4d3f63"),
+                        screen(265, 60, 300, 190),
+                        path("M272 214 L558 214", width=5, stroke="#8a8577"),
+                        snail(415, 190, 0.85),
+                        person("quill", 170, 555, "smile", "down", "hip", 1.4),
+                        person("pip", 640, 555, "smile", "hip", "down", 1.4),
+                    ],
+                },
+            ],
+        },
+    ],
+}

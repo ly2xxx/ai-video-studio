@@ -1,0 +1,270 @@
+{
+  "film": "005-where-does-it-say-so",
+  "title": "Where Does It Say So?",
+  "logline": "A script says that snails gallop, until the librarian asks one short question.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "Everybody knows that",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "Tomas had written the best scene of the year. In it, the snail gallops across a field. He had not looked it up. He simply felt that it was so.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "蜗牛会飞奔。",
+              "gloss": "Snails gallop."
+            }
+          ],
+          "shot": "The office; the film maker holds up his page, on the wall hangs a picture of a very fast snail.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "The studio's library is at the end of the corridor. Quill, who looks after it, read the page twice, very slowly, and then asked only one question.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "哪里写着？",
+              "gloss": "Where does it say so?"
+            }
+          ],
+          "shot": "The library with full shelves; the old librarian holds the page and looks at the film maker, who scratches his chin.",
+          "characters": [
+            "quill",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "Slips",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "Nobody can search a whole book in one look. So Quill copies each book onto small slips, a few lines on each. The last line of one slip is also the first line of the next.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "这样什么都不会丢。",
+              "gloss": "So nothing falls into the gap."
+            }
+          ],
+          "shot": "A long table in the library; the librarian copies a big open book onto slips that lie in a row.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "Every slip says which book it comes from. Every film has a drawer of its own, and a slip never moves to another film's drawer.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "这个是蜗牛的。",
+              "gloss": "This one is the snail's."
+            }
+          ],
+          "shot": "The brown cabinet with six drawers; the little runner holds a slip up to it.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "cabinet",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p3",
+          "narration": "And when a book comes a second time, Quill first writes the new slips, and only then throws out the old ones. Nothing is in the drawer twice, and the drawer is never empty.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "旧的走，新的来。",
+              "gloss": "Old ones out, new ones in."
+            }
+          ],
+          "shot": "The librarian stands between the cabinet and a paper basket, with a new slip in one hand and an old one in the other.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "cabinet",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "The nearest ones",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "To find something, Quill lays the slips out on the big rug. Slips about the same thing lie close together: weather under the window, food at the far end, snails in the middle.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "那是一张地图！",
+              "gloss": "That's a map!"
+            }
+          ],
+          "shot": "The library from above the rug; groups of slips lie on it, the librarian and the director stand behind it.",
+          "characters": [
+            "quill",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "Then the question itself goes on the rug, where it belongs. Pip picks up the slips that lie nearest. The words need not be the same; the meaning is near enough.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "这两张最近。",
+              "gloss": "These two are nearest."
+            }
+          ],
+          "shot": "Close to the rug; the little runner points at a red slip; a red line runs around it and the two green slips beside it.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "It says so here",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "The slip came from a green book about gardens. It said, word for word, that a snail needs about an hour for fifty metres. That is no gallop.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "一小时？",
+              "gloss": "An hour?"
+            }
+          ],
+          "shot": "The film maker stares at the slip in his hand; beside him the librarian holds a green book.",
+          "characters": [
+            "tomas",
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "So Tomas wrote the scene again, slower. Beside it he pinned the slip, with its number and the name of the book. Now anybody who doubts the snail can go and look.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "慢，但是真的。",
+              "gloss": "Slow, but true."
+            }
+          ],
+          "shot": "The office; the new page hangs on the wall with a slip pinned beside it, the director points at it and the film maker smiles.",
+          "characters": [
+            "mara",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "Programmers call this retrieval. First look it up, then write, and keep the slip. A story may be invented. What it calls a fact must stand somewhere.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "嘘，它到了。",
+              "gloss": "Hush. It has arrived."
+            }
+          ],
+          "shot": "The cinema; the snail is on the screen, below it the librarian and the little runner watch.",
+          "characters": [
+            "quill",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
