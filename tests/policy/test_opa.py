@@ -22,6 +22,11 @@ def test_opas_answer_is_the_same_decision() -> None:
     assert answer == YamlPolicyEngine(load_rules()).evaluate(make_policy_input())
 
 
+def test_a_server_may_add_keys_of_its_own() -> None:
+    answer = json.loads((FILES / "result.json").read_text(encoding="utf-8"))
+    assert OpaResult.model_validate(answer | {"decision_id": "d1"}) == OpaResult.model_validate(answer)
+
+
 @pytest.mark.parametrize("answer", ["{}", '{"result": {"allow": true}}'])
 def test_no_answer_is_not_a_yes(answer: str) -> None:
     with pytest.raises(ValidationError):

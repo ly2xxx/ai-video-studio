@@ -7,8 +7,8 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | 1: Typed domain objects | `001-agentos-piece-1-typed-domain-objects` | #2 | #19 | merged | `001-ticket-with-boxes`: book #5, cartoon #10 |
 | 2: Run store and audit trail | `002-agentos-piece-2-run-store-and` | #23 | #35 | merged | `002-book-by-the-door`: book #22, cartoon #25 |
-| 3: Policy engine | | | | planned | `003-four-rules-on-the-wall`: book #34 |
-| 4: Scripting gateway | | | | planned | |
+| 3: Policy engine | `003-agentos-piece-3-policy-engine` | #38 | #47 | merged | `003-four-rules-on-the-wall`: book #34, cartoon #39 |
+| 4: Scripting gateway | | | | planned | `004-one-hatch-for-every-writer` |
 | 5: Evidence retrieval | | | | planned | |
 | 6: Script graph | | | | planned | |
 | 7: Studio API | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build pieces 3, 4 and 5, in this order. Their sections hold exact shapes that were tried in a prototype.
+Build pieces 4, 5, 6 and 7, in this order. Their sections hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -52,4 +52,7 @@ Build pieces 3, 4 and 5, in this order. Their sections hold exact shapes that we
   - The code review found two faults, both mended before the merge: two writers of one run overwrote each other on SQLite, and text with a NUL character crashed the save on Postgres.
   - The pipeline's own review said "does not meet the spec", because of the tuples, the newest approval being found by its version, and tests that were missing. The first two are meant so. The tests are there now.
   - The run that waited for the build didn't see that it was finished, and a second run (`start: build`) took over.
+- **Piece 3**: every field of a script is checked by itself, so two texts side by side can't make a term that nobody wrote.
+  - The code review found two faults, both mended before the merge: a Japanese word was taken for another one, and terms in Korean and Thai weren't found inside a sentence.
+  - The pipeline's own review said "meets the spec with concerns": two behaviours had no test of their own. They have one now.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.

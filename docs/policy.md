@@ -117,7 +117,8 @@ texts contains {"where": sprintf("character %s", [c.id]), "text": concat("\n", [
 
 texts contains {"where": sprintf("scene %s", [s.id]), "text": concat("\n", [s.title, s.prompt, s.narration])} if some s in input.script.scenes
 
-# Case and spaces only. Rego has no function that takes accents away, so a sidecar should be sent plain text.
+# Case and spaces only: accents, and terms inside a Chinese, Japanese, Korean or Thai sentence, are missed here.
+# A sidecar should be sent text that Python has made plain.
 plain(text) := trim_space(regex.replace(lower(text), `[^\pL\pN]+`, " "))
 
 violations contains {"rule": "disallowed_term", "message": sprintf("%s has the term '%s'", [found.where, term])} if {
