@@ -57,6 +57,10 @@ PROPS = {
     "tray": ("The tray", "a grey tin tray in which tickets wait"),
     "fish": ("The fish", "a small blue fish with a round eye"),
     "sack": ("The sack", "a sand-coloured sack so long that nobody has seen its end"),
+    "crate": ("The crate", "an open wooden crate with a coloured label and white dots that count the films"),
+    "pass": ("The pass", "a paper pass with a blue edge and a small clock"),
+    "basket": ("The basket", "a red basket by the door, full of film cuttings"),
+    "broom": ("The broom", "a yellow broom that sweeps whatever it finds"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -107,6 +111,10 @@ def cards(root: Path) -> None:
         "tray": draw.tray(200, 280, 3, 2.4),
         "fish": draw.fish(200, 250, 2.4),
         "sack": draw.sack(whole=True),
+        "crate": draw.crate(200, 320, 2, 2, [draw.reel(0, -66, 0.9)]),
+        "pass": draw.visitor_pass(200, 250, 2.4),
+        "basket": draw.basket(200, 380, 2.6),
+        "broom": draw.broom(200, 440, 1.5),
     }
     for name, (shown, look) in PROPS.items():
         write(

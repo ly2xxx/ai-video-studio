@@ -350,6 +350,74 @@ def sack(x: float = 0, y: float = 0, scale: float = 1, *, whole: bool = False) -
     return group("prop:sack", x, y, [path(d, "#d9b98a", 6), path(folds, width=4)], scale)
 
 
+STRIPES = ("#d8662f", "#2f9bb3", "#e0a526", "#8d5a97", "#4c8a55")
+
+
+def crate(x: float, y: float, dots: int = 1, scale: float = 1, parts: Sequence[str] = (), label: str = "crate") -> str:
+    """A crate of the store, open at the top. Its coloured label has one dot for the first film, two for the second."""
+    front = [
+        rect(-70, -64, 140, 64, "#c08a5a", 5, 4),
+        path("M-70 -44 L70 -44 M-70 -20 L70 -20", width=3, stroke="#8a5a34"),
+        rect(-34, -54, 68, 34, STRIPES[(dots - 1) % len(STRIPES)], 4, 4),
+        *(circle(-9 * (dots - 1) + 18 * dot, -37, 6, "#fdf8ea", 2) for dot in range(dots)),
+    ]
+    return group(f"prop:{label}", x, y, [*parts, *front], scale)
+
+
+def racks(x: float, y: float, columns: int, rows: int, empty: tuple[int, ...] = (), scale: float = 1) -> str:
+    """The long shelves of the store; their feet are on the floor. `empty` counts the places from the top left."""
+    out = ""
+    for row in range(rows):
+        base = y + (row + 1) * 96 * scale
+        for column in range(columns):
+            if row * columns + column not in empty:
+                spot = x + (84 + column * 156) * scale
+                out += crate(spot, base, 1 + (row * columns + column) % 4, 0.92 * scale, label=f"crate-{row}{column}")
+        out += rect(x, base, (156 * columns + 12) * scale, 12 * scale, "#69708c", 4)
+    sides = "".join(
+        rect(at, y, 12 * scale, 480 - y, "#69708c", 4) for at in (x - 6 * scale, x + (156 * columns + 6) * scale)
+    )
+    return out + sides
+
+
+def visitor_pass(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    """A paper pass for one reel, with a clock that says how long it is good."""
+    return group(
+        "prop:pass",
+        x,
+        y,
+        [
+            rect(-62, -38, 124, 76, "#fdf8ea", 5, 8),
+            rect(-62, -38, 26, 76, "#2f9bb3", 4, 6),
+            circle(14, 0, 25, "#ffffff", 4),
+            path("M14 -14 L14 0 L25 7", width=4, stroke="#c23b30"),
+        ],
+        scale,
+        turn,
+    )
+
+
+def basket(x: float, y: float, scale: float = 1, *, full: bool = True) -> str:
+    """The red basket for cuttings. It stands on `y`."""
+    cuttings = path(
+        "M-30 -78 q-16 -34 8 -32 q18 4 6 26 M0 -78 q4 -46 22 -30 q12 14 -4 28 M22 -78 q24 -26 26 -4", width=8
+    ) + path(
+        "M-30 -78 q-16 -34 8 -32 q18 4 6 26 M0 -78 q4 -46 22 -30 q12 14 -4 28 M22 -78 q24 -26 26 -4",
+        width=3,
+        stroke="#8397a6",
+    )
+    weave = path("M-40 -52 L40 -52 M-37 -28 L37 -28 M-16 -78 L-12 0 M16 -78 L12 0", width=3, stroke="#7a2f2f")
+    body = [path("M-46 -78 L46 -78 L36 0 L-36 0 Z", "#c23b30", 5), weave]
+    return group("prop:basket", x, y, [cuttings, *body] if full else body, scale)
+
+
+def broom(x: float, y: float, scale: float = 1, turn: float = 0) -> str:
+    """It stands on its bristles at `y`."""
+    stick = path("M0 -60 L0 -250", width=13) + path("M0 -60 L0 -248", width=6, stroke="#c08a5a")
+    hair = path("M-14 -66 L14 -66 L38 0 L-38 0 Z", "#e0a526", 5) + path("M-12 -4 L-6 -56 M12 -4 L6 -56", width=3)
+    return group("prop:broom", x, y, [stick, hair], scale, turn)
+
+
 def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
     return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
 
