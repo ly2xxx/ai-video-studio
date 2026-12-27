@@ -1,0 +1,238 @@
+{
+  "film": "002-book-by-the-door",
+  "title": "The Book by the Door",
+  "logline": "A film stops and nobody knows why, until the gatekeeper puts a book by the door that only ever grows.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "Nobody stopped it",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "One Monday, the snail film was standing still. Nobody had stopped it. Everybody was quite sure about that.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "它为什么停了？",
+              "gloss": "Why did it stop?"
+            }
+          ],
+          "shot": "The workshop; the film maker frowns at a reel that has stopped turning, the runner beside it.",
+          "characters": [
+            "tomas",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "Mara blamed Friday. Tomas blamed the snail. Pip looked under the table, where reasons sometimes fall.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "我不记得了。",
+              "gloss": "I do not remember."
+            }
+          ],
+          "shot": "The office; the director shrugs, the film maker points away, and a snail minds its own business.",
+          "characters": [
+            "mara",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "A line for every change",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "So Bo the gatekeeper put a big book by the door. Whoever changed a film had to write one line: who, where, and what was different now.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "先写，再走。",
+              "gloss": "Write first, then go."
+            }
+          ],
+          "shot": "By the studio door; the gatekeeper stands behind a table with a big open book.",
+          "characters": [
+            "bo",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "One day Tomas moved a film forward, and only then looked for the pen. It was empty. So Bo moved the film back to where it had been.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "没有这一行，就没有改动。",
+              "gloss": "No line, no change."
+            }
+          ],
+          "shot": "By the door; the gatekeeper holds the reel back while the film maker holds an empty pen.",
+          "characters": [
+            "tomas",
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "reel",
+              "form": "usual"
+            },
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "The rubber",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "On Friday Mara made a silly choice. That night she came back with a rubber, and rubbed until her arm hurt. The page did not give up a single letter.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "它擦不掉！",
+              "gloss": "It will not rub out!"
+            }
+          ],
+          "shot": "Night by the door; the director leans over the big book with a pink rubber in her hand.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "Bo showed her the next empty line. A mistake is never taken out of the book. The better choice goes underneath it, and both are true.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "写在下面。",
+              "gloss": "Write it underneath."
+            }
+          ],
+          "shot": "The gatekeeper points at the open book; the director listens with a hand on her chin.",
+          "characters": [
+            "bo",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "Then Mara and Tomas arrived together, both with news, and both wanted the pen. Bo let them write one after the other, so every line had its own number.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "一个一个来。",
+              "gloss": "One at a time."
+            }
+          ],
+          "shot": "By the door; the director and the film maker reach from both sides, the gatekeeper stands between them.",
+          "characters": [
+            "mara",
+            "bo",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "The page that answers",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "The next Monday, another film was standing still. This time nobody looked under the table. Pip opened the book and read the last line out loud.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "太贵了。星期五。玛拉。",
+              "gloss": "Too expensive. Friday. Mara."
+            }
+          ],
+          "shot": "By the door; the runner reads from the big book and the director looks at the ceiling.",
+          "characters": [
+            "pip",
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "Programmers call the book an audit trail, and keep it in Postgres. A change and its line are one transaction: both are saved, or neither is.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "至少名字写对了。",
+              "gloss": "At least it spelled my name right."
+            }
+          ],
+          "shot": "The cinema; everyone watches the snail film run again.",
+          "characters": [
+            "mara",
+            "bo",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
