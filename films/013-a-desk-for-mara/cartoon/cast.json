@@ -1,0 +1,171 @@
+{
+  "people": {
+    "mara": {
+      "name": "Mara"
+    },
+    "tomas": {
+      "name": "Tomas"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "pip": {
+      "name": "Pip"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "hatch",
+        "ticket"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "desk"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "board",
+        "desk"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "page",
+        "typewriter"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "desk",
+        "slip"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "mara",
+        "bo"
+      ],
+      "props": [
+        "page"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "lamps",
+        "strip"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "desk",
+        "camera"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "desk"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "desk"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "ledger",
+        "desk"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "reel",
+        "desk"
+      ]
+    }
+  }
+}
