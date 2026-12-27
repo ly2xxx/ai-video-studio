@@ -33,8 +33,8 @@ class SceneSpec(DomainModel):
     prompt: Text
     narration: Text
     duration_seconds: Annotated[int, Field(ge=1, le=12)]
-    character_ids: tuple[str, ...]
-    evidence_ids: Annotated[tuple[str, ...], Field(min_length=1)]
+    character_ids: tuple[Text, ...]
+    evidence_ids: Annotated[tuple[Text, ...], Field(min_length=1)]
 
 
 class FilmScript(DomainModel):
