@@ -1,0 +1,174 @@
+{
+  "people": {
+    "quill": {
+      "name": "Quill"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "bo": {
+      "name": "Bo"
+    },
+    "tomas": {
+      "name": "Tomas"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ]
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "piece-1",
+        "piece-2",
+        "piece-3",
+        "piece-4"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "strip"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "reel",
+        "broom",
+        "scrap-1",
+        "scrap-2"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "strip"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "bo",
+        "tomas"
+      ],
+      "props": [
+        "ticket"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "camera",
+        "ticket"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "hatch",
+        "ticket",
+        "piece-1",
+        "piece-3",
+        "piece-4"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "ledger",
+        "new-piece",
+        "old-piece"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "board",
+        "slip-1",
+        "slip-2",
+        "slip-3"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "reel",
+        "slip",
+        "broom"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "tomas",
+        "pip"
+      ],
+      "props": [
+        "snail"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "mara",
+        "bo"
+      ],
+      "props": [
+        "reel"
+      ]
+    }
+  }
+}
