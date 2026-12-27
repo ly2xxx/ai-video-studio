@@ -1,0 +1,279 @@
+{
+  "film": "010-the-night-shift",
+  "title": "The Night Shift",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "A film can take all night. In the old days Mara stood at the hatch until hers was ready. The hatch was busy, Mara was tired, and behind her nobody could order anything.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "tomas",
+      "text": "I'll order after sunrise.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "mara",
+      "text": "Ready yet? Ready yet?",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Now there is a tray. Mara drops her ticket into it and goes home to bed.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "mara",
+      "text": "Good night!",
+      "mood": "excited",
+      "added": false,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "The night shift takes the tickets out, one after another.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "pip",
+      "text": "I like the quiet.",
+      "mood": "happy",
+      "added": true,
+      "id": "1-p2-4"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "The hatch only says that the order is in.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-5"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Pip never waits for a film. Pip does one step, writes it into the ledger, and sets a clock for the next look. So one small robot looks after ten scenes in one night.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "pip",
+      "text": "Write it down. Next, please.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "Sometimes the film house is too busy. Then Pip comes back with the same ticket: after ten seconds, after twenty, after forty. Shouting every second has never made a house less busy.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "I'll wait for the next look.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "pip",
+      "text": "I'm in no hurry.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "After the fifth try, or a plain no, Pip stops and puts that ticket on the red hook. In the morning a person will look at it.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p3",
+      "who": "bo",
+      "text": "I'll check the red hook at dawn.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p3-2"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "All the other scenes go on.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "bo",
+      "text": "The others carry on.",
+      "mood": "excited",
+      "added": false,
+      "id": "2-p3-4"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "When the bell rings, the shift is over. Pip takes no new ticket, finishes the step in hand, and puts the rest back into the tray. Then the lights go out.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "pip",
+      "text": "Just this one step.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "Once there was no bell. The power went, and Pip stood still in the middle of a step. But the ledger was on the table, and Tomas read its last line and went on from there.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "tomas",
+      "text": "Scene seven is handed in already.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "Another night the wind emptied the tray.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "quill",
+      "text": "Paper beats wind.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "That was no trouble either. Once a minute somebody reads the ledger, and for every line that isn't finished there is soon a ticket in the tray again.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "quill",
+      "text": "The ledger remembers.",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Now and then two of them hold the same ticket. The ledger settles it: whoever writes first goes on, and the other one lets go. Nobody argues, and nothing is ordered twice.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "tomas",
+      "text": "You wrote first.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "pip",
+      "text": "No hard feelings.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "By the door there is a small green lamp. It shines while the shift is awake. If it goes out, Bo doesn't ask questions. Bo sends the next one in.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "Green means awake.",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "bo",
+      "text": "Red means ask tomorrow.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "Programmers call the tray a queue, and the night shift a worker. The worker may be switched off at any moment. That is why everybody in this studio sleeps so well.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "pip",
+      "text": "It's ready.",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "mara",
+      "text": "My film!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    }
+  ]
+}
