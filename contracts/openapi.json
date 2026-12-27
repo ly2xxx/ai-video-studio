@@ -1,0 +1,1576 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Video Studio",
+    "version": "1"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Is Alive",
+        "operationId": "is_alive_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Is Ready",
+        "operationId": "is_ready_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "summary": "List Models",
+        "operationId": "list_models_api_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelChoices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "summary": "Start Run",
+        "operationId": "start_run_api_runs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-studio-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Your name, percent-encoded.",
+              "default": "operator",
+              "title": "X-Studio-Actor"
+            },
+            "description": "Your name, percent-encoded."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_start_run_api_runs_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmRun"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      },
+      "get": {
+        "summary": "List Runs",
+        "operationId": "list_runs_api_runs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}": {
+      "get": {
+        "summary": "Show Run",
+        "operationId": "show_run_api_runs__run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/scripts/{version}": {
+      "get": {
+        "summary": "Show Script",
+        "operationId": "show_script_api_runs__run_id__scripts__version__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmScript"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/review": {
+      "post": {
+        "summary": "Review Script",
+        "operationId": "review_script_api_runs__run_id__review_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "x-studio-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Your name, percent-encoded.",
+              "default": "operator",
+              "title": "X-Studio-Actor"
+            },
+            "description": "Your name, percent-encoded."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ApproveScript"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RejectScript"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReviseScript"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditScript"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "action",
+                  "mapping": {
+                    "approve": "#/components/schemas/ApproveScript",
+                    "reject": "#/components/schemas/RejectScript",
+                    "revise": "#/components/schemas/ReviseScript",
+                    "edit": "#/components/schemas/EditScript"
+                  }
+                },
+                "title": "Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/audit": {
+      "get": {
+        "summary": "Show Audit",
+        "operationId": "show_audit_api_runs__run_id__audit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditTrail"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Message"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "field"
+        ],
+        "title": "ApiError"
+      },
+      "ApprovalDecision": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "rejected",
+          "auto_approved"
+        ],
+        "title": "ApprovalDecision"
+      },
+      "ApprovalGrant": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Run Id"
+          },
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ApprovalDecision"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Actor"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "script_version",
+          "decision",
+          "actor",
+          "reason",
+          "decided_at"
+        ],
+        "title": "ApprovalGrant",
+        "description": "Who decided on one version of a script. A rejection says why."
+      },
+      "ApproveScript": {
+        "properties": {
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "action": {
+            "type": "string",
+            "const": "approve",
+            "title": "Action",
+            "default": "approve"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "script_version"
+        ],
+        "title": "ApproveScript"
+      },
+      "AuditEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Run Id"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Actor"
+          },
+          "node": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Node"
+          },
+          "event": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Event"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/StateChange"
+            },
+            "type": "array",
+            "title": "Changes",
+            "default": []
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "sequence",
+          "at",
+          "actor",
+          "node",
+          "event",
+          "changes",
+          "trace_id",
+          "usage"
+        ],
+        "title": "AuditEvent"
+      },
+      "AuditTrail": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "title": "AuditTrail"
+      },
+      "Body_start_run_api_runs_post": {
+        "properties": {
+          "brief": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Brief"
+          },
+          "script_profile": {
+            "type": "string",
+            "title": "Script Profile"
+          },
+          "video_profile": {
+            "type": "string",
+            "title": "Video Profile"
+          },
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "auto_approve_script": {
+            "type": "boolean",
+            "title": "Auto Approve Script",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "brief",
+          "script_profile",
+          "video_profile",
+          "files"
+        ],
+        "title": "Body_start_run_api_runs_post"
+      },
+      "CharacterSpec": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "CharacterSpec"
+      },
+      "EditScript": {
+        "properties": {
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "action": {
+            "type": "string",
+            "const": "edit",
+            "title": "Action",
+            "default": "edit"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/SceneSpec"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Scenes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "script_version",
+          "scenes"
+        ],
+        "title": "EditScript",
+        "description": "Change scenes by hand. The scenes that aren't named stay as they are."
+      },
+      "EvidenceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "source_name": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Source Name"
+          },
+          "chunk_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Chunk Id"
+          },
+          "quote": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Quote"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "source_name",
+          "chunk_id",
+          "quote",
+          "score"
+        ],
+        "title": "EvidenceRef",
+        "description": "A passage of an uploaded document, quoted as it stands there."
+      },
+      "FilmRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "brief": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Brief"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus",
+            "default": "created"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomePath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          },
+          "auto_approve_script": {
+            "type": "boolean",
+            "title": "Auto Approve Script",
+            "default": false
+          },
+          "script_model": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Script Model"
+          },
+          "video_model": {
+            "$ref": "#/components/schemas/VideoModelConfig"
+          },
+          "script_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Script Version"
+          },
+          "film_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Film Key"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "brief",
+          "status",
+          "outcome",
+          "stop_reason",
+          "auto_approve_script",
+          "script_model",
+          "video_model",
+          "script_version",
+          "film_key",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FilmRun"
+      },
+      "FilmScript": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Title"
+          },
+          "logline": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Logline"
+          },
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterSpec"
+            },
+            "type": "array",
+            "title": "Characters"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/SceneSpec"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Scenes"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRef"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "title",
+          "logline",
+          "characters",
+          "scenes",
+          "evidence"
+        ],
+        "title": "FilmScript"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "submitted",
+          "retry_scheduled",
+          "human_takeover",
+          "succeeded",
+          "cancelled"
+        ],
+        "title": "JobStatus"
+      },
+      "JsonValue": {},
+      "ModelChoice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ModelChoice",
+        "description": "What the browser is told about a profile."
+      },
+      "ModelChoices": {
+        "properties": {
+          "scripting": {
+            "items": {
+              "$ref": "#/components/schemas/ModelChoice"
+            },
+            "type": "array",
+            "title": "Scripting"
+          },
+          "video": {
+            "items": {
+              "$ref": "#/components/schemas/ModelChoice"
+            },
+            "type": "array",
+            "title": "Video"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scripting",
+          "video"
+        ],
+        "title": "ModelChoices"
+      },
+      "ModelUsage": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Model"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completion Tokens"
+          },
+          "estimated_cost_usd": {
+            "type": "string",
+            "title": "Estimated Cost Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "prompt_tokens",
+          "completion_tokens",
+          "estimated_cost_usd"
+        ],
+        "title": "ModelUsage"
+      },
+      "OutcomePath": {
+        "type": "string",
+        "enum": [
+          "success",
+          "stop_without_render",
+          "retry_with_same_idempotency_key",
+          "human_takeover"
+        ],
+        "title": "OutcomePath",
+        "description": "The four ways a run can go once a decision or an error has been met."
+      },
+      "PolicyDecision": {
+        "properties": {
+          "allow": {
+            "type": "boolean",
+            "title": "Allow"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyViolation"
+            },
+            "type": "array",
+            "title": "Violations"
+          },
+          "policy_version": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Policy Version"
+          },
+          "estimated_render_cost_usd": {
+            "type": "string",
+            "title": "Estimated Render Cost Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "allow",
+          "violations",
+          "policy_version",
+          "estimated_render_cost_usd"
+        ],
+        "title": "PolicyDecision"
+      },
+      "PolicyViolation": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Rule"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule",
+          "message"
+        ],
+        "title": "PolicyViolation"
+      },
+      "RejectScript": {
+        "properties": {
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "action": {
+            "type": "string",
+            "const": "reject",
+            "title": "Action",
+            "default": "reject"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "script_version",
+          "reason"
+        ],
+        "title": "RejectScript"
+      },
+      "RenderErrorKind": {
+        "type": "string",
+        "enum": [
+          "timeout",
+          "rate_limited",
+          "server_error",
+          "content_moderation",
+          "conflict",
+          "provider_rejected"
+        ],
+        "title": "RenderErrorKind"
+      },
+      "RenderJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Id"
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Run Id"
+          },
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "scene_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{2}$",
+            "title": "Scene Id"
+          },
+          "video_model": {
+            "$ref": "#/components/schemas/VideoModelConfig"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Idempotency Key"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus",
+            "default": "pending"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Attempt",
+            "default": 1
+          },
+          "provider_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Job Id"
+          },
+          "retry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetryState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision",
+            "default": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "script_version",
+          "scene_id",
+          "video_model",
+          "idempotency_key",
+          "status",
+          "attempt",
+          "provider_job_id",
+          "retry",
+          "revision",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RenderJob"
+      },
+      "RetryState": {
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Idempotency Key"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Attempt"
+          },
+          "max_attempts": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Attempts"
+          },
+          "last_error_kind": {
+            "$ref": "#/components/schemas/RenderErrorKind"
+          },
+          "last_error": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Last Error"
+          },
+          "next_attempt_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Attempt At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "attempt",
+          "max_attempts",
+          "last_error_kind",
+          "last_error",
+          "next_attempt_at"
+        ],
+        "title": "RetryState",
+        "description": "Why a job waits, and when it tries again under the same key."
+      },
+      "ReviseScript": {
+        "properties": {
+          "script_version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Script Version"
+          },
+          "action": {
+            "type": "string",
+            "const": "revise",
+            "title": "Action",
+            "default": "revise"
+          },
+          "feedback": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Feedback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "script_version",
+          "feedback"
+        ],
+        "title": "ReviseScript",
+        "description": "Ask the model for another version."
+      },
+      "RunPage": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/FilmRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "title": "RunPage",
+        "description": "Runs, newest first. Ask for the next page with `before` = the last run's id."
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "created",
+          "drafting",
+          "awaiting_approval",
+          "rendering",
+          "human_takeover",
+          "assembling",
+          "completed",
+          "stopped_without_render",
+          "cancelled",
+          "failed"
+        ],
+        "title": "RunStatus"
+      },
+      "RunView": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/FilmRun"
+          },
+          "script": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilmScript"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalGrant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/RenderJob"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run",
+          "script",
+          "policy",
+          "approval",
+          "jobs"
+        ],
+        "title": "RunView",
+        "description": "A run and the newest of everything that belongs to it."
+      },
+      "SceneSpec": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^s[0-9]{2}$",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Title"
+          },
+          "prompt": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Prompt"
+          },
+          "narration": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Narration"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Duration Seconds"
+          },
+          "character_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "title": "Character Ids"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidence Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "prompt",
+          "narration",
+          "duration_seconds",
+          "character_ids",
+          "evidence_ids"
+        ],
+        "title": "SceneSpec"
+      },
+      "StateChange": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Field"
+          },
+          "before": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "after": {
+            "$ref": "#/components/schemas/JsonValue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "before",
+          "after"
+        ],
+        "title": "StateChange",
+        "description": "One field before and after, as JSON values."
+      },
+      "VideoModelConfig": {
+        "properties": {
+          "profile": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Profile"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Model"
+          },
+          "resolution": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Resolution"
+          },
+          "cost_per_second_usd": {
+            "type": "string",
+            "title": "Cost Per Second Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile",
+          "provider",
+          "model",
+          "resolution",
+          "cost_per_second_usd"
+        ],
+        "title": "VideoModelConfig",
+        "description": "The video model a run renders with. It is part of every scene's idempotency key."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Needed when the studio has STUDIO_API_TOKEN.",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
