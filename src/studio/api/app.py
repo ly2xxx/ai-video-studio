@@ -15,6 +15,7 @@ from studio.container import Container
 from studio.domain import FilmRun, FilmScript, ReviewCommand, ScriptVersion, Text, newest_jobs, next_step, utc_now
 from studio.gateways.catalog import ModelChoices
 from studio.graph.service import NewRun, SceneChange
+from studio.telemetry.run_spans import RunTrace
 
 LINK_LASTS = timedelta(hours=1)
 
@@ -127,6 +128,12 @@ def _studio_routes(container: Container) -> APIRouter:
     def show_audit(run_id: Text) -> AuditTrail:
         store.get_run(run_id)
         return AuditTrail(events=store.list_events(run_id))
+
+    @router.get("/runs/{run_id}/trace")
+    def show_trace(run_id: Text) -> RunTrace:
+        """What the agent did so far. The last second may be missing."""
+        store.get_run(run_id)
+        return container.traces.trace(run_id)
 
     return router
 

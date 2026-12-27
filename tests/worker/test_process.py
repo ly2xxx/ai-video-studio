@@ -6,6 +6,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
 from threading import Event
@@ -123,6 +124,15 @@ def test_a_run_goes_from_the_api_to_its_film(plant: Plant) -> None:
     assert len(jobs) == 3
     assert all(store.exists(clip_key(run_id, job.idempotency_key)) for job in jobs)
     assert b"moov" in store.get(film_key(run_id, 1))
+
+
+def test_what_two_workers_did_is_one_trace(plant: Plant) -> None:
+    run_id = plant.start()
+    plant.work_until(lambda: JobStatus.SUBMITTED in plant.statuses(run_id))
+    plant.work_until(lambda: plant.is_complete(run_id))
+    plant.container.tracing.force_flush()
+    names = Counter(span.name for span in plant.container.traces.trace(run_id).spans)
+    assert (names["script.write"], names["video.submit"], names["assemble_film"]) == (1, 3, 1)
 
 
 def test_what_a_cancelled_run_left_is_tidied_up(plant: Plant) -> None:

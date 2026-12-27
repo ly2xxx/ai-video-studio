@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+from opentelemetry.sdk.trace import TracerProvider
 from sqlalchemy import Engine, text
 
 from studio.artifacts import ArtifactStore
@@ -26,6 +27,9 @@ from studio.settings import Settings
 from studio.store import Base, make_engine, make_session_factory
 from studio.store.run_lock import make_run_lock
 from studio.store.run_store import RunStore
+from studio.telemetry.run_spans import RunSpans
+from studio.telemetry.setup import make_exporters, open_tracing
+from studio.telemetry.traced import TracedEvidence, TracedPolicy, TracedScripting, traced_nodes
 from studio.worker.compensation import Compensator
 
 
@@ -40,6 +44,8 @@ class Container:
     runner: WorkflowRunner
     compensator: Compensator
     dispatcher: RenderDispatcher
+    tracing: TracerProvider
+    traces: RunSpans
     checks: Mapping[str, Callable[[], None]]
     """What has to answer before the studio can work, by name. A check raises when it doesn't."""
 
@@ -52,26 +58,33 @@ def open_container(settings: Settings, environ: Mapping[str, str], dispatcher: R
     try:
         if engine.dialect.name == "sqlite":
             Base.metadata.create_all(engine)  # Postgres has migrations
-        with open_checkpointer(settings) as checkpointer:
-            store = RunStore(make_session_factory(engine))
+        sessions = make_session_factory(engine)
+        traces = RunSpans(sessions)
+        with (
+            open_checkpointer(settings) as checkpointer,
+            open_tracing([traces, *make_exporters(settings)]) as tracing,
+        ):
+            tracer = tracing.get_tracer("studio")
+            store = RunStore(sessions)
             artifacts = make_artifact_store(settings)
             embedding = catalog.embedding_profile(settings.embedding_profile)
 
             def scripting(profile_id: str) -> ScriptingGateway:
-                return make_scripting_gateway(catalog.scripting_profile(profile_id), environ)
+                return TracedScripting(make_scripting_gateway(catalog.scripting_profile(profile_id), environ), tracer)
 
-            policy = YamlPolicyEngine(load_rules(settings.policy_file))
+            policy = TracedPolicy(YamlPolicyEngine(load_rules(settings.policy_file)), tracer)
+            index = EvidenceIndex(make_vector_store(engine, embedding), make_embedding(embedding, environ))
             lock = make_run_lock(engine)
             nodes = StudioNodes(
                 store=store,
                 artifacts=artifacts,
-                index=EvidenceIndex(make_vector_store(engine, embedding), make_embedding(embedding, environ)),
+                index=TracedEvidence(index, tracer),
                 scripting=scripting,
                 policy=policy,
                 dispatcher=dispatcher,
                 assembler=FilmAssembler(artifacts, FfmpegJoiner(Ffmpeg(settings.ffmpeg))),
             )
-            runner = WorkflowRunner(store, lock, build_graph(nodes, checkpointer))
+            runner = WorkflowRunner(store, lock, build_graph(nodes, checkpointer, wrap=traced_nodes(tracer)))
             yield Container(
                 settings=settings,
                 environ=environ,
@@ -82,6 +95,8 @@ def open_container(settings: Settings, environ: Mapping[str, str], dispatcher: R
                 runner=runner,
                 compensator=Compensator(store, artifacts, lock),
                 dispatcher=dispatcher,
+                tracing=tracing,
+                traces=traces,
                 checks={"database": lambda: _ask(engine), "artifact store": artifacts.check},
             )
     finally:

@@ -31,3 +31,18 @@ Deviations:
 - `build_graph(…, wrap=…)` wraps each step's function, not the `StudioNodes` object, as `docs/phase-2.md` has it (`Node` is that function's type).
 - `src/studio/telemetry/__init__.py` is unchanged; see phase 1.
 - What the plan proves here with stand-ins for the graph, the evidence and the renderer is proven in phase 3 with the real ones, over HTTP.
+
+## Phase 3: The studio with traces
+
+Status: done
+
+Files: `src/studio/container.py`, `src/studio/worker/rendering.py`, `src/studio/api/app.py`, `contracts/openapi.json`, `tests/api/test_trace.py`, `tests/api/test_access.py`, `tests/worker/test_process.py`
+
+Built: the container puts the wrappers around the studio's parts, for the API and for the worker. `GET /api/runs/{id}/trace` gives a run's trace, with the same token and the same 404 as the run itself. Two workers that share a run write one trace.
+
+Verify: `python -m studio.api.contract`, `git diff --exit-code -- contracts/openapi.json` (compared with the phase's commit) and `python -m pytest tests/api/test_trace.py tests/api/test_access.py tests/worker/test_process.py -v` → 13 passed, 10 skipped in 3.07s
+
+Deviations:
+- The container's fields are `traces` (`RunSpans`) and `tracing` (the provider), so that a test can wait for the last spans.
+- `tests/api/test_access.py` counts every route of the studio already, and asks each for the token; the new route is in it with the others.
+- `tests/worker/test_process.py` needs Postgres and Redis; without their addresses it is skipped, and CI's job `postgres` runs it.
