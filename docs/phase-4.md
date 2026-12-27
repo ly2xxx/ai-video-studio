@@ -24,7 +24,7 @@ The least AWS that can run the studio, with nothing left behind after `terraform
 - `required_version >= 1.10` (the state's lock file came with it), provider `hashicorp/aws ~> 5.70`. The conventions above hold for the rest.
 - Variables, each described: `app_name` (`ai-video-studio`), `aws_region` (`eu-west-1`), `vpc_cidr` (a /16), `kubernetes_version` (`1.37`), `public_access_cidrs` (**no default**, so that nobody opens the Kubernetes API to the world by accident), `node_instance_type` (`t3.large`: FFmpeg and Postgres need its 8 GB), `node_count`, `node_min_count`, `node_max_count` (1, 1, 3, in this order), `node_disk_gb` (40), `app_namespace`, `app_service_account`, `force_destroy_artifacts` (false).
 - **Network**: a VPC, two public subnets with the load balancer's tags, an internet gateway, one route table, S3's gateway endpoint (free), **no NAT gateway**. No security group of its own: EKS makes one that lets in only the cluster. Three zones where AWS can't put a control plane are left out by their ids.
-- **ECR**: `api`, `worker`, `frontend`, scanned on push, the newest 10 images kept, `force_delete`.
+- **ECR**: `api`, `worker`, `frontend`, scanned on push, tags that can't be moved, the newest 10 images kept, `force_delete`.
 - **S3**: private, encrypted, TLS only, no versions; `tmp/` expires after 1 day and unfinished uploads after 1.
 - `terraform destroy` takes a bucket's settings away before it finds out that the bucket isn't empty. So `terraform_data.artifacts_guard` is destroyed first, and its `bucket-guard.sh` stops there while the bucket has files and `force_destroy_artifacts` wasn't applied. The test runs the script with an `aws` of its own.
 
@@ -42,12 +42,28 @@ The least AWS that can run the studio, with nothing left behind after `terraform
 
 ## Piece 16: Helm, CI and the runbook
 
-The app ships by itself, with its own chart, and one page takes a person from nothing to a film on EKS and back to nothing.
+The app ships by itself, with its own chart, and one page takes a person from nothing to a film on EKS and back to nothing. **Three phases, with exactly these files.**
+The pipeline's machines have `helm`, but no `kubeconform`, no `terraform` and no cluster. A phase's Verify command is only its `python -m pytest`, with that phase's test files.
 
-- **`deploy/helm/ai-video-studio/`**: Deployments and Services for `api` and `frontend`, a `worker` Deployment (CPU and memory requests and limits, `emptyDir` scratch with a size limit, `terminationGracePeriodSeconds` 90 over the worker's 60 s grace), an Ingress, a ServiceAccount for Pod Identity, a migration Job before
-  install and upgrade, and `litellmProxy.enabled`.
-- **In the cluster by default**: `inClusterPostgres.enabled` (pgvector, a StatefulSet with a volume) and `inClusterRedis.enabled`. `externalDatabase` and `externalRedis` replace them; both on, or neither, stops the template with a clear message.
-- **Secrets** only by `existingSecret`; the chart never makes one from values. `values.schema.json` refuses unknown keys. An enabled Ingress needs the API token's secret.
-- **Pods**: not root, read-only root file system, no added capabilities, `seccompProfile: RuntimeDefault`, probes, a PodDisruptionBudget when there is more than one replica, NetworkPolicies so only the app reaches Postgres and Redis.
-- **`ci.yml`**: `helm lint --strict`; `helm template` with the defaults and with `ci/external-values.yaml` (external database and Redis, LiteLLM on), both checked by `kubeconform` and by pytest on the rendered objects.
-- **`docs/deploy-eks.md`**: `terraform apply` → build and push to ECR → secrets → `helm upgrade --install` → smoke test → what it costs per hour → `helm uninstall` and `terraform destroy`, with a check that nothing is left. `Makefile` targets for each step. Nothing here deploys by itself.
+**Phase 1, what Kubernetes needs from the studio**: `src/studio/migrate.py`, `src/studio/graph/checkpointer.py`, `src/studio/artifacts/s3.py`, `tests/graph/test_checkpointer.py`, `tests/artifacts/test_factory.py`.
+
+- `python -m studio.migrate --wait` changes nothing and ends when the tables are up to date: Alembic's heads **and** LangGraph's `checkpoint_migrations`, which counts its own changes (`has_checkpoint_tables`). It waits for a database that doesn't answer yet, and logs what it waits for.
+- `python -m studio.migrate` makes the tables as before. S3's links name the region in `us-east-1`, too (`us_east_1_regional_endpoint: regional`), because the page allows films from that address only.
+
+**Phase 2, the chart**: everything in `deploy/helm/ai-video-studio/`: `Chart.yaml`, `.helmignore`, `values.yaml`, `values.schema.json`, `ci/default-values.yaml`, `ci/external-values.yaml`, `files/litellm.yaml` (moved from `deploy/litellm/config.yaml`, which goes away; Compose mounts it from here),
+`templates/_helpers.tpl`, `templates/checks.yaml`, `templates/serviceaccount.yaml`, `templates/migrate.yaml`, `templates/api.yaml`, `templates/api-policy.yaml`, `templates/worker.yaml`, `templates/frontend.yaml`, `templates/postgres.yaml`, `templates/redis.yaml`, `templates/litellm.yaml`, `templates/disruption.yaml`, `templates/storageclass.yaml`, `templates/NOTES.txt`.
+Also `docker-compose.yml`, `.env.example`, `tests/test_compose.py`, `tests/deploy/__init__.py`, `tests/deploy/conftest.py`, `tests/deploy/test_chart.py`, `pyproject.toml`, `.github/workflows/ci.yml`, `tests/test_ci.py`.
+
+- **Values**: `images.tag`, `images.<api|worker|frontend>.repository`, `serviceAccount.name`, `storage`, `auth.existingSecret` (key `api-token`), `models`, `api`, `worker`, `frontend`, `ingress`, `inClusterPostgres` (`existingSecret` with the key `password`), `externalDatabase` and `externalRedis` (`existingSecret` with the key `url`), `inClusterRedis`, `litellmProxy`. The schema refuses unknown keys. Exactly one database and one Redis, or the template stops with a clear message.
+- **Secrets** only by `existingSecret`; the chart never makes one from values. A way in from outside (an Ingress, or a Service that isn't `ClusterIP`) needs the token's secret.
+- **The migration** is a Job for each revision, not a hook: a hook runs before the database in the same chart exists. The API and the worker wait for it with `--wait`. The pods of an old version that find newer tables don't start.
+- **Updates**: a new API pod is ready before an old one goes. An old worker goes first (`maxSurge: 0`), for a small node has no room for one more; it has 90 seconds, over the worker's 60 s grace, and its jobs wait in the queue. The scratch disk is an `emptyDir` with a limit.
+- **Pods**: not root, read-only root file system, no capabilities, `seccompProfile: RuntimeDefault`, probes, requests and limits, no Kubernetes token, a PodDisruptionBudget with more than one replica, and NetworkPolicies: only the app reaches Postgres and Redis, only the frontend reaches the API.
+- One release for each namespace, and the proxy's Service is called `litellm`: the models' profiles name it so.
+- CI's job `chart` runs `helm lint --strict`, `helm template` with both files of values through `kubeconform`, and `pytest -m helm` on the rendered objects.
+
+**Phase 3, to EKS and back**: `scripts/eks.sh`, `deploy/helm/eks.yaml`, `Makefile`, `.gitignore`, `tests/deploy/test_eks.py`, `docs/deploy-eks.md`, `README.md`.
+
+- `scripts/eks.sh connect | push | deploy | undeploy`, each with a `make` target. It uses `deploy/kubeconfig` and nothing else, so that it never meets another cluster. The images' tag is the commit; `push` refuses changes that are in no commit, new files too, and leaves a tag alone that is there. `undeploy` waits until the disks are gone.
+- `deploy/helm/eks.yaml` has what is true for each EKS cluster of piece 15: a storage class for encrypted gp3 disks, and the names of the secrets. `deploy/helm/values-mine.yaml` (git-ignored) is for the owner.
+- The runbook: `terraform apply`, the way to the cluster, images, secrets, `make deploy`, a smoke test, what it costs per hour, letting others in, later changes, and the way back in the right order, with a check that nothing is left. Nothing here deploys by itself.
