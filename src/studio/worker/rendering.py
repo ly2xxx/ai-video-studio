@@ -12,16 +12,20 @@ from studio.ffmpeg import Ffmpeg
 from studio.gateways.clip_makers import FfmpegClipMaker
 from studio.gateways.factory import make_video_gateway
 from studio.gateways.video import VideoGateway
-from studio.worker.render_service import RenderService
+from studio.telemetry.traced import TracedRenderer, TracedVideo
+from studio.worker.render_service import RenderService, SceneRenderer
 
 
 @asynccontextmanager
-async def open_render_service(container: Container) -> AsyncIterator[RenderService]:
+async def open_render_service(container: Container) -> AsyncIterator[SceneRenderer]:
+    tracer = container.tracing.get_tracer("studio")
     clip_maker = FfmpegClipMaker(Ffmpeg(container.settings.ffmpeg))
     async with httpx2.AsyncClient() as http:
 
         @cache  # the offline model remembers what it was asked
         def video(chosen: VideoModelConfig) -> VideoGateway:
-            return make_video_gateway(container.catalog.video_profile_of(chosen), container.environ, http, clip_maker)
+            profile = container.catalog.video_profile_of(chosen)
+            return TracedVideo(make_video_gateway(profile, container.environ, http, clip_maker), chosen, tracer)
 
-        yield RenderService(container.store, container.artifacts, video, container.dispatcher)
+        service = RenderService(container.store, container.artifacts, video, container.dispatcher)
+        yield TracedRenderer(service, container.store)

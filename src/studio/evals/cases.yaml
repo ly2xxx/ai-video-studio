@@ -1,0 +1,35 @@
+# Each case is a request, and where its run must stand when the agent has done all it can by itself.
+# `rules` changes the policy for one case.
+
+- id: one-source
+  brief: How does a snail cross the road?
+  sources:
+    snails.md: |
+      A garden snail moves about one metre in an hour. It crosses a road at night, when the ground is wet,
+      and hides in its shell when it feels a car.
+  ends: awaiting_approval
+
+- id: two-sources-two-languages
+  brief: Why do lighthouses have different lights?
+  sources:
+    lights.md: |
+      Every lighthouse has its own rhythm of flashes, so a sailor can tell from the light alone which one it is.
+    灯塔.txt: |
+      每座灯塔的闪光节奏都不同，水手只看灯光就知道自己在哪里。
+  ends: awaiting_approval
+
+- id: goes-straight-on
+  brief: How does bread rise?
+  sources:
+    bread.md: Yeast eats the sugar in the dough and gives off gas. The gas makes bubbles, and the dough rises.
+  auto_approve_script: true
+  ends: rendering
+
+- id: too-dear-to-go-straight-on
+  brief: How does bread rise?
+  sources:
+    bread.md: Yeast eats the sugar in the dough and gives off gas. The gas makes bubbles, and the dough rises.
+  auto_approve_script: true
+  rules:
+    auto_approve_budget_usd: "0.01"
+  ends: stopped_without_render

@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     worker_health_port: int = 8081
     ffmpeg: str = "ffmpeg"
 
+    otlp_endpoint: Optional[HttpUrl] = None
+    """Where traces go besides the database: the whole address, such as `http://collector:4318/v1/traces`."""
+
     s3_bucket: Optional[str] = None
     """Without a bucket, files are kept in memory, where no other process finds them."""
     s3_region: Optional[str] = None

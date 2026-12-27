@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 
 from sqlalchemy.exc import DBAPIError
 
@@ -59,6 +60,12 @@ class RetryPolicy:
         return min(doubled, self.longest_delay_seconds) * (1 + int(key[:2], 16) / 510)
 
 
+class SceneRenderer(Protocol):
+    async def render_scene(self, job_id: str, attempt: int) -> float | None:
+        """Do the next step, and say in how many seconds to ask again. None: there is nothing left to do."""
+        ...
+
+
 class RenderService:
     def __init__(
         self,
@@ -77,7 +84,6 @@ class RenderService:
         self._clock = clock
 
     async def render_scene(self, job_id: str, attempt: int) -> float | None:
-        """Do the next step, and say in how many seconds to ask again. None: there is nothing left to do."""
         try:
             return await self._step(job_id, attempt)
         except StaleJob:
