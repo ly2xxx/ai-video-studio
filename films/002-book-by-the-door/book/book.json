@@ -1,0 +1,255 @@
+{
+  "film": "002-book-by-the-door",
+  "title": "The Book by the Door",
+  "logline": "A film stops and nobody knows why, until the gatekeeper puts a book by the door that only ever grows.",
+  "pages": [
+    {
+      "page": 4,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/1-p1.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/1-p1.svg",
+      "narration": "One Monday, the snail film was standing still. Nobody had stopped it. Everybody was quite sure about that.",
+      "dialogue": [
+        {
+          "speaker": "Tomas",
+          "line": "它为什么停了？",
+          "gloss": "Why did it stop?"
+        }
+      ],
+      "shot": "The workshop; the film maker frowns at a reel that has stopped turning, the runner beside it.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/1-p2.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/1-p2.svg",
+      "narration": "Mara blamed Friday. Tomas blamed the snail. Pip looked under the table, where reasons sometimes fall.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "我不记得了。",
+          "gloss": "I do not remember."
+        }
+      ],
+      "shot": "The office; the director shrugs, the film maker points away, and a snail minds its own business.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2-p1",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/2-p1.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/2-p1.svg",
+      "narration": "So Bo the gatekeeper put a big book by the door. Whoever changed a film had to write one line: who, where, and what was different now.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "先写，再走。",
+          "gloss": "Write first, then go."
+        }
+      ],
+      "shot": "By the studio door; the gatekeeper stands behind a table with a big open book.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2-p2",
+      "scene": "2",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/2-p2.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/2-p2.svg",
+      "narration": "One day Tomas moved a film forward, and only then looked for the pen. It was empty. So Bo moved the film back to where it had been.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "没有这一行，就没有改动。",
+          "gloss": "No line, no change."
+        }
+      ],
+      "shot": "By the door; the gatekeeper holds the reel back while the film maker holds an empty pen.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/3-p1.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/3-p1.svg",
+      "narration": "On Friday Mara made a silly choice. That night she came back with a rubber, and rubbed until her arm hurt. The page did not give up a single letter.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "它擦不掉！",
+          "gloss": "It will not rub out!"
+        }
+      ],
+      "shot": "Night by the door; the director leans over the big book with a pink rubber in her hand.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/3-p2.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/3-p2.svg",
+      "narration": "Bo showed her the next empty line. A mistake is never taken out of the book. The better choice goes underneath it, and both are true.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "写在下面。",
+          "gloss": "Write it underneath."
+        }
+      ],
+      "shot": "The gatekeeper points at the open book; the director listens with a hand on her chin.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/3-p3.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/3-p3.svg",
+      "narration": "Then Mara and Tomas arrived together, both with news, and both wanted the pen. Bo let them write one after the other, so every line had its own number.",
+      "dialogue": [
+        {
+          "speaker": "Bo",
+          "line": "一个一个来。",
+          "gloss": "One at a time."
+        }
+      ],
+      "shot": "By the door; the director and the film maker reach from both sides, the gatekeeper stands between them.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/4-p1.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/4-p1.svg",
+      "narration": "The next Monday, another film was standing still. This time nobody looked under the table. Pip opened the book and read the last line out loud.",
+      "dialogue": [
+        {
+          "speaker": "Pip",
+          "line": "太贵了。星期五。玛拉。",
+          "gloss": "Too expensive. Friday. Mara."
+        }
+      ],
+      "shot": "By the door; the runner reads from the big book and the director looks at the ceiling.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/002-book-by-the-door/book/pictures/4-p2.jpg",
+      "illustration": "films/002-book-by-the-door/book/illustrations/4-p2.svg",
+      "narration": "Programmers call the book an audit trail, and keep it in Postgres. A change and its line are one transaction: both are saved, or neither is.",
+      "dialogue": [
+        {
+          "speaker": "Mara",
+          "line": "至少名字写对了。",
+          "gloss": "At least it spelled my name right."
+        }
+      ],
+      "shot": "The cinema; everyone watches the snail film run again.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch",
+  "cast": [
+    {
+      "card": "tomas",
+      "kit": "cards/kit/tomas.svg"
+    },
+    {
+      "card": "pip",
+      "kit": "cards/kit/pip.svg"
+    },
+    {
+      "card": "mara",
+      "kit": "cards/kit/mara.svg"
+    },
+    {
+      "card": "bo",
+      "kit": "cards/kit/bo.svg"
+    },
+    {
+      "card": "reel",
+      "kit": "cards/kit/reel.svg"
+    },
+    {
+      "card": "snail",
+      "kit": "cards/kit/snail.svg"
+    },
+    {
+      "card": "ledger",
+      "kit": "cards/kit/ledger.svg"
+    }
+  ],
+  "pdf": "the-book-by-the-door.pdf"
+}
