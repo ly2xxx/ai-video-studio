@@ -98,8 +98,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
   (needs redis 5.3.1), opentelemetry-sdk and opentelemetry-exporter-otlp-proto-http 1.46.2. Dev: pytest 9.2.0,
   `moto[s3]` 5.2.7, ruff 0.17.8, mypy 2.5.0, imageio-ffmpeg 0.8.2. npm: typescript 7.1.2, vite 8.4.6, vitest 5.1.2, react 19.3.1.
 - **openai 3.x uses `httpx2`, not `httpx`**: tests pass `OpenAI(..., http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))`
-  and `max_retries=0`. `AsyncOpenAI` takes `httpx2.AsyncClient`. `client.videos` has `create`, `retrieve` and
-  `download_content(video_id)`; `Video.status` is `queued`, `in_progress`, `completed` or `failed`; every call takes `extra_headers`.
+  and `max_retries=0`. `client.videos` is deprecated and Sora's API is gone:
+  piece 9 asks LiteLLM's routes over plain HTTP. A server that isn't an OpenAI API gives a `str` or an answer without its parts, and no error: check with `expect`.
 - **LlamaIndex**: `SentenceSplitter` fails under uv's hard-linked installs (nltk refuses linked files). Use
   `TokenTextSplitter`, which works offline. `VectorStoreIndex(nodes, storage_context=..., embed_model=...)` and
   `VectorStoreIndex.from_vector_store(store, embed_model=...)`; filter with `MetadataFilters([MetadataFilter(key=, value=)])`.
@@ -126,6 +126,8 @@ Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is 
 - **Piece 2** (`src/studio/settings.py`, `src/studio/store/`): `Settings.database_url`; `make_engine`, `make_session_factory` and `Base` from `studio.store`; `RunStore`, `Step` and the refusals `RunNotFound`, `RecordNotFound`, `AlreadyRecorded`, `StaleJob` from `studio.store.run_store`. Lists are given as
   tuples. The database itself refuses to change or empty `audit_events`. `migrations/` has `0001`; `script.py.mako` is still missing. `tests/conftest.py` has the fixtures `postgres_url`, `database_url` and `engine`; `tests/builders.py` gained `make_decision`, `make_grant` and `make_compensation`. CI has the job `postgres`.
 - **Piece 3** (`src/studio/policy/`): `PolicyEngine`, `YamlPolicyEngine(rules)`, `PolicyRules`, `load_rules(path=DEFAULT_RULES)`, `OpaInput` and `OpaResult`, exported from `studio.policy`; `plain` and `has_term` in `studio.policy.text`. `tests/builders.py` has `make_policy_input` and `make_video_model`.
+- **Piece 4** (`src/studio/gateways/`): `load_catalog`, `ModelCatalog` with `scripting_profile(id)` and `scripting_choices()`, `ModelChoice`, `UnknownProfile`, `OpenAIProfile`; `ScriptingGateway`, `ScriptRequest`, `ScriptReply`, `ScriptDraft`; `ModelError(message, usage=None)` with `ModelUnavailable`, `ModelRefused`, `ScriptRejected`;
+  `make_client`, `asking(name)` and `expect(kind, answer, name)`, which refuses an answer that isn't of that kind; `make_scripting_gateway`, `find_key` and `MissingKey`. `catalog.yaml` has `mock`, `direct` and `litellm`. Tests have `tests/gateways/provider.py`, a model server in memory, and the builders `make_draft` and `make_script_request`.
 
 ## Extension points
 

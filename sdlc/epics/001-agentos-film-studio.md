@@ -8,8 +8,8 @@ Design: [`docs/design.md`](../../docs/design.md), with the pieces in [phase 1](.
 | 1: Typed domain objects | `001-agentos-piece-1-typed-domain-objects` | #2 | #19 | merged | `001-ticket-with-boxes`: book #5, cartoon #10 |
 | 2: Run store and audit trail | `002-agentos-piece-2-run-store-and` | #23 | #35 | merged | `002-book-by-the-door`: book #22, cartoon #25 |
 | 3: Policy engine | `003-agentos-piece-3-policy-engine` | #38 | #47 | merged | `003-four-rules-on-the-wall`: book #34, cartoon #39 |
-| 4: Scripting gateway | | | | planned | `004-one-hatch-for-every-writer` |
-| 5: Evidence retrieval | | | | planned | |
+| 4: Scripting gateway | `004-agentos-piece-4-scripting-gateway` | #49 | #60 | merged | `004-one-hatch-for-every-writer`: book #50, cartoon #52 |
+| 5: Evidence retrieval | | | | planned | `005-where-does-it-say-so` |
 | 6: Script graph | | | | planned | |
 | 7: Studio API | | | | planned | |
 | 8: Artifact store | | | | planned | |
@@ -40,7 +40,7 @@ Status is one of: `planned`, `building` (the run has started), `in review` (the 
 
 ## Next
 
-Build pieces 4, 5, 6 and 7, in this order. Their sections hold exact shapes that were tried in a prototype.
+Build pieces 5, 6 and 7, in this order. Their sections, and those of pieces 8 and 9, hold exact shapes that were tried in a prototype.
 
 ## Deviations and follow-ups
 
@@ -55,4 +55,8 @@ Build pieces 4, 5, 6 and 7, in this order. Their sections hold exact shapes that
 - **Piece 3**: every field of a script is checked by itself, so two texts side by side can't make a term that nobody wrote.
   - The code review found two faults, both mended before the merge: a Japanese word was taken for another one, and terms in Korean and Thai weren't found inside a sentence.
   - The pipeline's own review said "meets the spec with concerns": two behaviours had no test of their own. They have one now.
+- **Piece 4**: a draft whose scenes cite nothing can't exist, because piece 1 refuses such a scene; the test says so. The offline writer takes no profile. A server that answers 200 with a web page is told apart from one that refuses.
+  - The code review found two faults, both mended before the merge: a key that ends in a newline was reported as "can't be reached", and a key written into the catalog by mistake was repeated in the error.
+  - The pipeline's own review said "meets the spec with concerns": the two deviations above, and small gaps in tests.
+- **Piece 9** was planned for OpenAI's video client. That client is deprecated, so the piece speaks LiteLLM's own routes.
 - **Pull requests that the pipeline opens** don't start the CI workflow (GitHub starts none for its own token). The pipeline runs the tests itself; Claude runs CI's other commands on the exact commit before a merge, and CI runs on `main` after it.

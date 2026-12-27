@@ -5,32 +5,36 @@ Read [`design.md`](design.md) first. These sections are checked against the merg
 
 ## Piece 8: Artifact store
 
-Files live behind one S3 interface, so the same code runs on a laptop with MinIO and on AWS with no keys at all.
+Files live behind one S3 interface, so the same code runs on a laptop with MinIO and on AWS with no keys at all. Tried in a prototype with moto: use these names and shapes as they stand. Two phases: the protocol and both stores; settings, factory, bucket and readiness.
 
-- **`src/studio/artifacts/s3.py`**: `S3ArtifactStore(client, bucket, presign_client=None)` implements `ArtifactStore`, which gains `put_file(key, path, content_type)`, `download_to(key, path)` and
-  `presign_get(key, expires_seconds) -> str`; the in-memory store gains them too. Large files stream; nothing reads a whole film into memory.
-- **Settings**: `STUDIO_S3_BUCKET`, `STUDIO_S3_REGION`, `STUDIO_S3_ENDPOINT_URL` (MinIO only), `STUDIO_S3_PUBLIC_ENDPOINT_URL` (the address a browser can reach; used only to sign links). There is **no** setting for AWS keys: boto3's own
-  chain finds them, which is EKS Pod Identity in the cluster.
-- **Keys**: `runs/<run>/sources/…`, `runs/<run>/clips/<idempotency key>.mp4`, `runs/<run>/film/<version>.mp4`, and `tmp/<run>/…` for anything a lifecycle rule may expire.
-- `python -m studio.artifacts.ensure_bucket` makes the bucket when it is missing and can run twice; for Compose and tests, not AWS.
-- A missing key is `ArtifactNotFound`; other S3 errors are `ArtifactStoreUnavailable`, with the key and no credentials. `/readyz` checks the bucket.
-- **Tests**: one contract suite runs against the in-memory store and moto; paging over more than 1,000 keys; deleting more than 1,000; the signed link uses the public address.
+- **Dependencies**: `boto3==1.45.8`; for development `boto3-stubs[s3]==1.45.8` and `moto[s3]==5.2.7`.
+- **`src/studio/artifacts/base.py`**: `ArtifactStore` gains `put_file(key, path, content_type)`, `download_to(key, path)`, which leaves no half of a file when it fails, `presign_get(key, expires_seconds) -> str` and `check()`; `ArtifactStoreUnavailable(Exception)`. `InMemoryArtifactStore` gains them too; its links start with `memory://`.
+- **`keys.py`** gains `clip_key(run_id, idempotency_key)` = `runs/<run>/clips/<key>.mp4`, `film_key(run_id, script_version)` = `runs/<run>/film/<version>.mp4` and `temporary_prefix(run_id)` = `tmp/<run>/`, which a lifecycle rule may expire.
+- **`s3.py`**: `S3ArtifactStore(client, bucket, presign_client=None)`, where `presign_client` knows the address that a browser can reach. One context manager turns the library's errors into ours: `404` and `NoSuchKey` are `ArtifactNotFound`; any other `ClientError`, `Boto3Error` or `BotoCoreError` is `ArtifactStoreUnavailable("can't store 'x': AccessDenied")` with the error's **code** only, because S3 quotes key ids.
+  `delete` asks for 1,000 keys at a time and reads `Errors` in the answer, since S3 answers 200 even when it kept some. Lists are paged. `check()` asks for the bucket's head.
+- **`factory.py`**: `make_artifact_store(settings) -> ArtifactStore`, in memory with a warning when there is no bucket; `make_s3_client(region, endpoint)` with signature `s3v4`, timeouts of 5 and 60 seconds, 3 attempts, and `addressing_style` `path` with an endpoint, else `virtual`: with boto3's own choice a signed link to a regional bucket is redirected, which breaks its signature.
+- **Settings**: `s3_bucket`, `s3_region`, `s3_endpoint_url` (MinIO only) and `s3_public_endpoint_url` (used only to sign links). There is **no** setting for AWS keys: boto3's own chain finds them, which is EKS Pod Identity in the cluster.
+- **`ensure_bucket.py`**: `ensure_bucket(client, bucket) -> bool`, true when it was made now; `python -m studio.artifacts.ensure_bucket` needs a bucket and an endpoint, for MinIO. On AWS, Terraform makes the bucket.
+- **API**: `/readyz` gains the check `artifact store`. `ArtifactStoreUnavailable` in a request is 503 `storage_unavailable`, "the artifact store doesn't answer; try again later". `container.py` makes the store from the settings.
+- **Tests** in `tests/artifacts/`: `conftest.py` has a fixture for moto, `test_store.py` runs every rule of the protocol on both stores and takes the place of `test_memory.py`; `test_s3.py`: more than 1,000 keys listed and deleted, a key that S3 kept, errors without credentials, a missing bucket, a link with the public address and one with the region's, making the bucket twice; `test_keys.py`; an upload while the store is out.
 
 ## Piece 9: Video gateway
 
-Rendering is slow and paid, so it is submit, poll, fetch, and the same request can never be billed twice.
+Rendering is slow and paid, so it is submit, poll, fetch, always under the same key for the same work. Tried in a prototype against LiteLLM 1.115's routes: use these names and shapes as they stand. Three phases: lengths and catalog; mock, FFmpeg and errors; the HTTP adapters and the factory.
 
-- **`src/studio/gateways/video.py`**: `class VideoGateway(Protocol)` with `async submit(VideoRequest) -> ProviderJob`, `async poll(provider_job_id) -> ProviderJob`, `async fetch(provider_job_id, destination: Path) -> None`.
-  `VideoRequest(idempotency_key, prompt, duration_seconds, resolution, model)`; `ProviderJob(id, state` queued, running, succeeded or failed`, error: VideoError | None)`.
-  `VideoGatewayError(kind: RenderErrorKind, message)`.
-- **`error_map.py`**: one pure function from HTTP status and provider code to `RenderErrorKind`: timeouts and lost connections → timeout; 429 → rate_limited; 5xx → server_error; a moderation code → content_moderation; 409 → conflict;
-  any other 4xx → provider_rejected.
-- **`litellm_video.py`**: `LiteLLMVideoAdapter(client: AsyncOpenAI, profile)`, over `client.videos`, sending the key as `Idempotency-Key`. SDK retries are off: the worker owns retries.
-- **`direct_video.py`**: `DirectVideoAdapter(http, profile, dialect)`. A `VideoDialect` protocol turns a request into the vendor's HTTP call and its answers into `ProviderJob`; `GenericJsonDialect` is the example. A new vendor is a new dialect.
-- **`mock_video.py`**: `MockVideoAdapter(script_of_failures, clip_maker)`. It keeps a ledger of `billed` keys: submitting a known key returns the same job and bills nothing. `FfmpegClipMaker` makes a real, repeatable MP4 (a colour from the key, the
-  scene's length); `BytesClipMaker` makes a few fixed bytes for fast tests. Failures are set per scene and attempt.
-- **Catalog**: `VideoProfile`, a union told apart by `kind`, gains the profiles for LiteLLM (`openai`) and for a vendor (`direct`), with `base_url` and `api_key_env` beside what `MockVideo` has.
-- **Tests**: a table for the error map; both HTTP adapters send the key and the same key again on a second submit; moderation arriving through `poll`; the ledger; the same key makes the same clip.
+- **Dependencies**: `httpx2==2.18.2`, the client that `openai` brings; for development `imageio-ffmpeg==0.8.2`, which carries an FFmpeg. OpenAI's own `client.videos` is not used: it is deprecated, and Sora's API ended in September 2026.
+- **Lengths**: vendors make only certain lengths. `VideoModelConfig` gains `clip_seconds: tuple[int ≥ 1, …] = ()`, empty for any, and `paid_seconds(wanted)`: the shortest that is long enough, else the longest there is. `PolicyInput.estimated_render_cost_usd` counts these. `contracts/`, `tests/fixtures/opa/input.json`, the example and the Rego in `docs/policy.md` and the pinned key in `tests/domain/test_render.py` change with it.
+- **`gateways/video.py`**: `VideoRequest(idempotency_key, prompt, duration_seconds, resolution)`; `VideoFailure(kind: RenderErrorKind, message)`; `ProviderJob(id, state: running | succeeded | failed, failure=None)`, with a failure exactly when it failed; `VideoGatewayError(failure)` for a call that didn't work;
+  `VideoGateway(Protocol)`: `async submit(request) -> ProviderJob`, `async poll(provider_job_id) -> ProviderJob`, `async fetch(provider_job_id, destination: Path)`, which leaves no half of a clip.
+- **`video_errors.py`**, two pure functions. `refusal_kind(status, words)`: 408 → timeout, 429 → rate_limited, 5xx → server_error, words like `moderation`, `content_policy`, `SAFETY` → content_moderation, 409 → conflict, anything else → provider_rejected. `failure_kind(words)` for a job that failed later: moderation, server_error, or else provider_rejected.
+- **`http_video.py`**: `HttpVideoAdapter(http: httpx2.AsyncClient, profile, key, dialect)`, all that vendors share. It sends `Idempotency-Key` on submit and never tries again by itself: the worker does. A `VideoDialect` has `submit_path`, `body(model, request)`, `job_path(job_id)` and `read(answer: bytes) -> VendorJob(id, state, code, message, clip_url)`.
+  Messages have the status and the vendor's code, never its sentences, which can quote the key: "litellm answered 400 (invalid_request_error)", "did not answer in time", "can't be reached", "did not answer with a job", "could not make the clip (SAFETY.INPUT.TEXT)". `fetch` asks for the job once more and streams into `<name>.part` first. The key goes only to the profile's own address; another one must be `https`.
+- **`litellm_video.py`**: `LiteLLMVideoAdapter(http, profile, key)`: `POST videos` with `model`, `prompt`, `seconds` as text and `size`; `GET videos/<id>`; the clip at `videos/<id>/content`. LiteLLM hands the key on to no vendor, so what keeps a job from being made twice is that the worker saves the job's id at once. The docstring says so.
+- **`direct_video.py`**: `DirectVideoAdapter(http, profile, key)` takes its dialect from `DIALECTS[profile.dialect]`; `GenericJsonDialect` is the example.
+- **`mock_video.py`**: `MockVideoAdapter(clip_maker, failures=DEMO_FAILURES)`, with the ledger `billed` and the counter `submitted`. A job's id says length, size and key, so it outlives the process. `MockFailure(kind, when: submit | answer | poll)`: no job; a job whose answer gets lost; a job that fails later. They are found by a word in the prompt: `[busy]`, `[lost]`, `[blocked]`.
+- **`studio/ffmpeg.py`**: `Ffmpeg(path="ffmpeg", timeout_seconds=300).run(*arguments)`, never through a shell; `FfmpegFailed` with its last words; the process is killed when it is too slow or its work is cancelled. **`clip_makers.py`**: `BytesClipMaker` and `FfmpegClipMaker(ffmpeg)`, whose clip is the same, byte for byte, for the same key.
+- **Catalog**: `VideoProfile`, told apart by `kind`: `MockVideo`, `LiteLLMVideo` (`litellm`) and `DirectVideo` (`direct`, with `dialect`), the last two with `base_url` and `api_key_env`; all have `clip_seconds`. The file gains `litellm` (`studio-video`, lengths 4, 6 and 8). `factory.py` gains `make_video_gateway(profile, environ, http, clip_maker)`.
+- **Tests**: both error tables; both adapters behind `httpx2.MockTransport`: what is sent, the same key after a lost answer, every refusal without the key, moderation through `poll`, a clip from our address and from another, no half of a file; the ledger and each failure; the same key makes the same clip; FFmpeg too slow and cancelled; the Python engine and the example's cost agree.
 
 ## Piece 10: Render worker
 
@@ -58,7 +62,7 @@ A stopped run tells you what it needs, and goes on from the scene that failed.
 - **Take over**: `POST /api/runs/{id}/scenes/{scene}/resume` with `ResumeScene(prompt=None, video_profile=None)`, at least one. The policy looks at the changed script first: a denial is 422 with its violations, and the run stays where it is. Otherwise a new script version and one
   new `RenderJob` (so a new key) are saved, and only that scene renders. Finished clips are used as they are.
 - **Cancel**: `POST /api/runs/{id}/cancel`, from any state that isn't final. Unsent jobs are cancelled; `CompensationTask`s say which clips are kept for reuse and which temporary objects to delete, and the worker carries them out, safely twice.
-- **Watch**: `GET /api/runs/{id}/film` → `FilmLinks(video_url, captions_url, expires_at)`.
+- **Watch**: `GET /api/runs/{id}/film` → `FilmLinks(video_url, expires_at)`; `GET /api/runs/{id}/captions` answers the WebVTT itself, because a browser refuses a `<track>` from another address.
 - `RunView` gains `next_step: NextStep(path, headline, detail, provider_called, actions)`, worked out by one pure function from stored state: why it stopped, whether the provider was called, and what can be done now.
 - **Tests**: a real two-clip film whose length is checked; scratch space is empty after success and after failure; take over with a new prompt and with a new model, billing only the new scene; a denied edit; cancel in each state; compensation run twice; `next_step` for every status.
 
