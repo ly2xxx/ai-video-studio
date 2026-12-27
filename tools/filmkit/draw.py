@@ -1,0 +1,311 @@
+"""Draw the studio's people, things and rooms as plain SVG shapes the book and the cartoon engine both accept.
+
+A person is the engine's template (head at 0,-188), so the cartoon can move the arms, eyes and mouth.
+"""
+
+from collections.abc import Sequence
+
+INK = "#1f1f24"
+Point = tuple[float, float]
+
+
+def path(d: str, fill: str = "none", width: float = 4, stroke: str = INK) -> str:
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def rect(x: float, y: float, w: float, h: float, fill: str, width: float = 4, rx: float = 0, stroke: str = INK) -> str:
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"/>'
+
+
+def circle(x: float, y: float, r: float, fill: str, width: float = 4, stroke: str = INK) -> str:
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"/>'
+
+
+def ellipse(x: float, y: float, rx: float, ry: float, fill: str, width: float = 4, stroke: str = INK) -> str:
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"/>'
+
+
+def flat(x: float, y: float, w: float, h: float, fill: str) -> str:
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
+
+
+def group(label: str, x: float, y: float, parts: Sequence[str], scale: float = 1, turn: float = 0) -> str:
+    return (
+        f'<g id="{label}" transform="translate({x} {y}) rotate({turn}) scale({scale} {scale})">'
+        + "".join(parts)
+        + "</g>"
+    )
+
+
+# ---------------------------------------------------------------- people
+
+PEOPLE = {
+    "pip": {"shirt": "#2f9bb3", "skin": "#c3d0da", "hair": "#8397a6", "legs": "#5c6f7d", "style": "robot"},
+    "mara": {"shirt": "#e0a526", "skin": "#c98f66", "hair": "#2b1d1a", "legs": "#3d4660", "style": "bob"},
+    "tomas": {"shirt": "#4c8a55", "skin": "#e6bd98", "hair": "#7a4a28", "legs": "#39443c", "style": "cap"},
+    "bo": {"shirt": "#8d5a97", "skin": "#e9c7a4", "hair": "#b9b6bd", "legs": "#4a3a52", "style": "bun"},
+    "quill": {"shirt": "#a8573f", "skin": "#8d5f42", "hair": "#e9e6de", "legs": "#4b3a33", "style": "scholar"},
+}
+MOUTHS = {
+    "smile": path("M-8 -177 Q0 -168 8 -177", width=3),
+    "flat": path("M-7 -175 L7 -175", width=3),
+    "sad": path("M-7 -171 Q0 -178 7 -171", width=3),
+    "open": path("M-7 -178 Q0 -162 7 -178 Z", fill="#7a2f2f", width=3),
+    "worry": path("M-8 -173 Q-4 -177 0 -173 Q4 -169 8 -173", width=3),
+}
+ARMS: dict[str, tuple[Point, Point]] = {  # elbow and hand, for the right side; the left side is its mirror image
+    "down": ((38, -120), (34, -88)),
+    "up": ((50, -176), (46, -214)),
+    "point": ((54, -146), (84, -156)),
+    "hold": ((42, -122), (16, -120)),
+    "hip": ((52, -124), (28, -98)),
+    "chin": ((44, -124), (12, -158)),
+    "wide": ((56, -138), (80, -122)),
+    "reach": ((52, -132), (82, -118)),
+}
+
+
+def _hair(style: str, colour: str) -> str:
+    if style == "robot":
+        return (
+            path("M-24 -196 Q-22 -214 0 -214 Q22 -214 24 -196 Q0 -205 -24 -196 Z", colour)
+            + path("M-20 -209 L0 -213 L0 -230")
+            + circle(0, -234, 6, "#f2c230")
+        )
+    if style == "bob":
+        return path(
+            "M-26 -192 Q-26 -218 0 -218 Q26 -218 26 -192 L24 -176 Q22 -200 6 -204 Q-14 -204 -22 -194 L-25 -176 Z",
+            colour,
+        )
+    if style == "cap":
+        return path("M-25 -196 Q-24 -218 0 -218 Q24 -218 25 -196 L40 -192 Q20 -200 -25 -196 Z", "#d8662f")
+    if style == "bun":
+        return circle(0, -219, 11, colour) + path(
+            "M-24 -192 Q-22 -214 0 -214 Q24 -214 24 -192 Q12 -204 -24 -192 Z", colour
+        )
+    return path("M-25 -192 Q-34 -212 -14 -214 Q0 -224 14 -214 Q34 -212 25 -192 Q14 -204 -25 -192 Z", colour)
+
+
+def _arm(side: int, pose: str, sleeve: str, skin: str) -> str:
+    (ex, ey), (hx, hy) = ARMS[pose]
+    d = f"M{28 * side} -152 L{ex * side} {ey} L{hx * side} {hy}"
+    return path(d, width=20) + path(d, width=13, stroke=sleeve) + circle(hx * side, hy, 8, skin)
+
+
+def person(
+    name: str,
+    x: float,
+    y: float,
+    face: str = "smile",
+    left: str = "down",
+    right: str = "down",
+    scale: float = 1.45,
+    turn: float = 0,
+    legs: bool = True,
+) -> str:
+    look = PEOPLE[name]
+    skin, shirt, trousers = look["skin"], look["shirt"], look["legs"]
+    parts = []
+    if legs:
+        for foot in (-14, 14):
+            d = f"M{foot * 0.8} -88 L{foot} -6"
+            parts += [path(d, width=23), path(d, width=16, stroke=trousers), ellipse(foot * 1.4, -2, 14, 6, INK, 2)]
+    parts.append(path("M-30 -160 Q0 -170 30 -160 L26 -86 L-26 -86 Z", shirt, 5))
+    if look["style"] == "robot":
+        parts += [
+            rect(-12, -140, 24, 18, "#eaf4f7", 3, 4),
+            circle(-4, -131, 2.5, "#d8662f", 1),
+            circle(5, -131, 2.5, "#4c8a55", 1),
+        ]
+    else:
+        parts.append(path("M-8 -160 L0 -148 L8 -160", width=3))
+    parts += [
+        _arm(-1, left, shirt, skin),
+        _arm(1, right, shirt, skin),
+        circle(0, -188, 24, skin, 5),
+        _hair(look["style"], look["hair"]),
+    ]
+    parts += [circle(-8, -190, 2.5, INK, 1), circle(8, -190, 2.5, INK, 1)]
+    if look["style"] in ("scholar", "bun"):
+        parts.append(
+            path(
+                "M-14 -190 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M2 -190 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M-2 -190 L2 -190",
+                width=2,
+            )
+        )
+    if look["style"] == "cap":
+        parts.append(path("M-12 -184 Q-6 -177 0 -181 Q6 -177 12 -184 Q0 -186 -12 -184 Z", look["hair"], 2))
+    parts.append(MOUTHS[face])
+    return group(f"who:{name}", x, y, parts, scale, turn)
+
+
+# ---------------------------------------------------------------- things
+
+
+def ticket(
+    x: float,
+    y: float,
+    ticks: Sequence[bool | None] = (True, True, True),
+    scale: float = 1,
+    turn: float = 0,
+    label: str = "ticket",
+    paper: str = "#fff6dc",
+) -> str:
+    """The run's ticket: a row for each field, with a tick, a cross, or nothing yet."""
+    parts = [
+        rect(-46, -62, 92, 124, paper, 5, 8),
+        rect(-46, -62, 92, 22, "#d8662f", 4, 6),
+        circle(0, -51, 5, "#fff6dc", 3),
+    ]
+    for row, state in enumerate(ticks):
+        y0 = -28 + row * 27
+        parts += [rect(-34, y0, 18, 18, "#ffffff", 3, 3), path(f"M-6 {y0 + 9} L32 {y0 + 9}", width=4, stroke="#8a8577")]
+        if state is True:
+            parts.append(path(f"M-31 {y0 + 9} L-26 {y0 + 15} L-16 {y0 + 1}", width=4, stroke="#2f8f5b"))
+        elif state is False:
+            parts.append(path(f"M-31 {y0 + 3} L-19 {y0 + 15} M-19 {y0 + 3} L-31 {y0 + 15}", width=4, stroke="#c23b30"))
+    return group(f"prop:{label}", x, y, parts, scale, turn)
+
+
+def ledger(x: float, y: float, scale: float = 1, turn: float = 0, open_: bool = True) -> str:
+    if not open_:
+        return group(
+            "prop:ledger",
+            x,
+            y,
+            [
+                rect(-52, -66, 104, 132, "#7b3f35", 5, 6),
+                rect(-38, -50, 76, 30, "#e9d9a8", 3, 3),
+                path("M-40 -66 L-40 66", width=4),
+            ],
+            scale,
+            turn,
+        )
+    lines = "".join(
+        path(f"M{a} {-30 + 15 * i} L{a + 56} {-32 + 15 * i}", width=3, stroke="#8a8577")
+        for a in (-70, 14)
+        for i in range(5)
+    )
+    return group(
+        "prop:ledger",
+        x,
+        y,
+        [
+            path("M-84 -52 Q-42 -64 0 -48 Q42 -64 84 -52 L84 48 Q42 36 0 52 Q-42 36 -84 48 Z", "#fff6dc", 5),
+            path("M0 -48 L0 52", width=4),
+            lines,
+        ],
+        scale,
+        turn,
+    )
+
+
+def scrap(x: float, y: float, turn: float = 0, scale: float = 1, label: str = "scrap") -> str:
+    return group(
+        f"prop:{label}",
+        x,
+        y,
+        [
+            path("M-34 -24 L30 -28 L36 18 L10 26 L-30 22 Z", "#f7f3e8", 4),
+            path("M-20 -10 Q-8 -18 2 -8 T22 -10 M-18 6 Q-4 -2 8 8 T20 6", width=3, stroke="#8a8577"),
+        ],
+        scale,
+        turn,
+    )
+
+
+def reel(x: float, y: float, scale: float = 1, turn: float = 0, label: str = "reel") -> str:
+    holes = "".join(circle(a, b, 11, "#f2ead6", 3) for a, b in ((0, -26), (25, -8), (15, 21), (-15, 21), (-25, -8)))
+    return group(f"prop:{label}", x, y, [circle(0, 0, 50, "#8397a6", 6), holes, circle(0, 0, 7, INK, 2)], scale, turn)
+
+
+def snail(x: float, y: float, scale: float = 1, label: str = "snail") -> str:
+    """The studio's film star."""
+    return group(
+        f"prop:{label}",
+        x,
+        y,
+        [
+            path("M-70 30 Q-40 16 0 18 Q40 18 52 -10 Q58 -34 74 -30 Q90 -24 82 0 Q76 32 40 36 Z", "#e8c987", 5),
+            circle(-6, -8, 34, "#d8662f", 5),
+            path("M-6 -8 q10 -10 14 2 q2 16 -14 16 q-20 -2 -18 -20 q4 -20 26 -18", width=4),
+            path("M72 -30 L68 -54 M82 -26 L92 -48", width=4),
+            circle(68, -57, 4, INK, 1),
+            circle(93, -51, 4, INK, 1),
+            path("M70 -8 Q76 -4 82 -10", width=3),
+        ],
+        scale,
+    )
+
+
+def box(x: float, y: float, w: float, h: float, fill: str, label: str, parts: Sequence[str] = ()) -> str:
+    return group(f"prop:{label}", x, y, [rect(-w / 2, -h, w, h, fill, 5, 6), *parts])
+
+
+# ---------------------------------------------------------------- rooms
+
+
+def room(wall: str = "#f3dfb8", floor: str = "#b98a5a", line: float = 455) -> str:
+    boards = "".join(
+        path(f"M{x} {line} L{x - 60 + x * 0.15} 600", width=2, stroke="#8f6841") for x in range(40, 800, 110)
+    )
+    return (
+        flat(0, 0, 800, 600, wall)
+        + flat(0, line, 800, 600 - line, floor)
+        + boards
+        + path(f"M0 {line} L800 {line}", width=5)
+    )
+
+
+def window(x: float, y: float, w: float = 130, h: float = 130, night: bool = False) -> str:
+    sky = "#26365e" if night else "#a9dcea"
+    extra = (
+        circle(x + w * 0.7, y + h * 0.3, 12, "#f6e7a8", 2)
+        if night
+        else path(f"M{x + 20} {y + h * 0.4} q-10 -18 12 -18 q8 -18 26 -6 q22 -4 14 24 z", "#ffffff", 2)
+    )
+    return (
+        rect(x, y, w, h, sky, 6)
+        + extra
+        + path(f"M{x + w / 2} {y} L{x + w / 2} {y + h} M{x} {y + h / 2} L{x + w} {y + h / 2}", width=4)
+    )
+
+
+def table(x: float, y: float, w: float, h: float = 90, top: str = "#8a5a34") -> str:
+    return rect(x + 18, y + 16, 16, h, top, 4) + rect(x + w - 34, y + 16, 16, h, top, 4) + rect(x, y, w, 20, top, 5, 4)
+
+
+def shelf(x: float, y: float, w: float, rows: int = 2) -> str:
+    colours = ["#d8662f", "#2f9bb3", "#e0a526", "#4c8a55", "#8d5a97", "#f2ead6"]
+    out = ""
+    for row in range(rows):
+        base = y + 72 * (row + 1)
+        out += rect(x, base, w, 10, "#7a5030", 4)
+        place, index = x + 10, row
+        while place < x + w - 24:
+            height = 40 + (index * 13) % 22
+            out += rect(place, base - height, 17, height, colours[index % len(colours)], 3)
+            place, index = place + 20, index + 1
+    return out
+
+
+def lamp(x: float, y: float) -> str:
+    return (
+        path(f"M{x} 0 L{x} {y}", width=4)
+        + path(f"M{x - 34} {y + 28} Q{x} {y - 24} {x + 34} {y + 28} Z", "#d8662f", 5)
+        + ellipse(x, y + 30, 14, 7, "#f6e7a8", 3)
+    )
+
+
+def screen(x: float, y: float, w: float = 230, h: float = 150, fill: str = "#fdf8ea") -> str:
+    return path(
+        f"M{x + 20} {y + h} L{x - 10} {y + h + 110} M{x + w - 20} {y + h} L{x + w + 10} {y + h + 110}", width=7
+    ) + rect(x, y, w, h, fill, 7, 4)
+
+
+def svg(*parts: str, width: int = 800, height: int = 600) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
+        + "".join(parts)
+        + "</svg>\n"
+    )

@@ -1,0 +1,241 @@
+{
+  "film": "001-ticket-with-boxes",
+  "title": "The Ticket with Boxes",
+  "logline": "A robot runner learns why soft words make the wrong film, and draws a ticket that checks every box.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "Wishes on scraps",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "At the Lantern Street film studio, every new film began as a wish on a scrap of paper. Mara the director wished out loud, and Pip the robot carried the scraps downstairs.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "我要一部蜗牛电影！不要太长。",
+              "gloss": "I want a snail film! Not too long."
+            }
+          ],
+          "shot": "Wide view of a sunny office; the director holds up a scrap of paper and the runner reaches for it.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "Downstairs, Tomas turned the scrap one way, and then the other. How long was not too long? And which snail?",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "“不太长”是几秒？",
+              "gloss": "How many seconds is not too long?"
+            }
+          ],
+          "shot": "The workshop; the film maker studies the scrap while the runner waits beside a table.",
+          "characters": [
+            "tomas",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "The one-hour snail",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "So Tomas guessed. He guessed one hour. By the middle of the film, even the snail was asleep.",
+          "dialogue": [],
+          "shot": "A dark cinema; a very long road on the screen and the film maker proud beside it.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "Nobody had lied, and nobody had been lazy. The words were just too soft to build on.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "这不是我要的。",
+              "gloss": "This is not what I meant."
+            },
+            {
+              "speaker": "Pip",
+              "line": "这些话没有形状。",
+              "gloss": "These words have no shape."
+            }
+          ],
+          "shot": "The office; the director and the runner stand among scraps of paper on the floor.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "scrap",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "Pip draws a ticket",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "That night Pip drew a ticket with boxes. One for the film's name. One for the seconds, and it took only a number. One for everybody in the scene.",
+          "dialogue": [],
+          "shot": "Night; the runner works under a lamp at a table with a large ticket.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "In the morning, Mara wrote long-ish in the box for the seconds. The ticket shook its corner, and would not take it.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "它不收！",
+              "gloss": "It will not take it!"
+            },
+            {
+              "speaker": "Pip",
+              "line": "它要一个数字。",
+              "gloss": "It wants a number."
+            }
+          ],
+          "shot": "The office; a big ticket with a red cross stands between the director and the runner.",
+          "characters": [
+            "mara",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "Mara thought about it properly, perhaps for the first time. Then she wrote eight, and the ticket rang like a small bell.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "八秒。",
+              "gloss": "Eight seconds."
+            }
+          ],
+          "shot": "Close on the director beside the ticket, all its boxes ticked.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Eight seconds, one snail",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "Downstairs, Tomas read the ticket once. Eight seconds, one snail, one road. This time there was nothing to wonder about.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "现在我知道该做什么了。",
+              "gloss": "Now I know what to make."
+            }
+          ],
+          "shot": "The workshop; the film maker holds the ticket and the runner points at a reel.",
+          "characters": [
+            "tomas",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "Programmers call such a ticket a typed object, and Pydantic is the clerk that checks its boxes. It says no early, while a mistake is still only ink.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "早一点说“不”，大家都省力。",
+              "gloss": "An early no saves everybody work."
+            }
+          ],
+          "shot": "The cinema; everyone watches a wide-awake snail on the screen.",
+          "characters": [
+            "mara",
+            "pip",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
