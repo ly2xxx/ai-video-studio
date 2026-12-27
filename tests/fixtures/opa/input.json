@@ -1,0 +1,49 @@
+{
+  "input": {
+    "run_id": "0123456789abcdef0123456789abcdef",
+    "script": {
+      "version": 1,
+      "title": "The Slow Road",
+      "logline": "A snail crosses a road.",
+      "characters": [
+        {
+          "id": "snail",
+          "name": "Sam",
+          "description": "A snail with an orange shell."
+        }
+      ],
+      "scenes": [
+        {
+          "id": "s01",
+          "title": "The road",
+          "prompt": "A snail crosses a road at dawn.",
+          "narration": "Sam sets off early.",
+          "duration_seconds": 8,
+          "character_ids": [
+            "snail"
+          ],
+          "evidence_ids": [
+            "e1"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "source_name": "snails.md",
+          "chunk_id": "c1",
+          "quote": "Snails are slow.",
+          "score": 0.9
+        }
+      ]
+    },
+    "video_model": {
+      "profile": "mock",
+      "provider": "mock",
+      "model": "mock-video",
+      "resolution": "1280x720",
+      "cost_per_second_usd": "0.05"
+    },
+    "auto_approve_script": false
+  }
+}
