@@ -16,7 +16,7 @@ def test_files_with_one_name_in_two_folders_are_two_files(desk: Desk) -> None:
     run_id = desk.start([file("a/notes.md", b"Snails cross roads."), file("b/notes.md", b"Roads are wide.")]).json()[
         "id"
     ]
-    desk.container.dispatcher.drain()
+    desk.dispatcher.drain()
     evidence = desk.client.get(f"/api/runs/{run_id}").json()["script"]["evidence"]
     assert {item["source_name"] for item in evidence} == {"a/notes.md", "b/notes.md"}
 
@@ -61,8 +61,10 @@ def test_a_storage_that_is_down_is_told_and_nothing_is_started(
         raise ArtifactStoreUnavailable("can't store 'runs/1/sources/snails.md': SlowDown")
 
     monkeypatch.setattr(InMemoryArtifactStore, "put", down)
+    monkeypatch.setattr(InMemoryArtifactStore, "check", down)
     desk = open_studio()
     answer = desk.start()
     assert (answer.status_code, answer.json()["code"]) == (503, "storage_unavailable")
     assert "SlowDown" not in answer.text
     assert desk.client.get("/api/runs").json() == {"runs": []}
+    assert desk.client.get("/readyz").json()["message"] == "the artifact store doesn't answer"

@@ -1,9 +1,9 @@
 """Every setting, read from the environment once. Nothing else in the studio reads environment variables."""
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import AfterValidator, BeforeValidator, HttpUrl, SecretStr
+from pydantic import AfterValidator, BeforeValidator, HttpUrl, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from studio.gateways.catalog import DEFAULT_CATALOG
@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     embedding_profile: str = "mock"
     """Which of the catalog's embedding profiles finds evidence."""
 
+    redis_url: Optional[RedisDsn] = None
+    """Where the work for `python -m studio.worker` waits. Without it, the API does the work itself, and must be
+    the only one: two of them would do the same work."""
+    worker_grace_seconds: int = 60
+    """How long a worker that has to stop may finish what it does."""
+    worker_health_port: int = 8081
+    ffmpeg: str = "ffmpeg"
+
     s3_bucket: Optional[str] = None
     """Without a bucket, files are kept in memory, where no other process finds them."""
     s3_region: Optional[str] = None
@@ -50,3 +58,11 @@ class Settings(BaseSettings):
     s3_public_endpoint_url: Optional[HttpUrl] = None
     """The same storage as a browser reaches it. Used for nothing but links."""
     # There is no setting for AWS keys: boto3 finds them itself, and in the cluster the pod's own role gives them.
+
+    @model_validator(mode="after")
+    def _a_worker_finds_everything(self) -> Self:
+        if self.redis_url is None:
+            return self
+        if self.database_url.get_secret_value().startswith("sqlite") or self.s3_bucket is None:
+            raise ValueError("with a queue, another process does the work: it needs Postgres and an S3 bucket")
+        return self

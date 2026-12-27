@@ -11,6 +11,8 @@ from studio.gateways.catalog import DEFAULT_CATALOG
 from studio.graph.service import NewRun, SourceFile
 from studio.policy.rules import DEFAULT_RULES
 from studio.settings import Settings
+from studio.worker.inline import InlineDispatcher
+from studio.worker.local import connected
 
 
 def start(container: Container) -> FilmRun:
@@ -21,15 +23,16 @@ def start(container: Container) -> FilmRun:
 
 
 def test_a_studio_works_with_nothing_but_a_database_file(tmp_path: Path) -> None:
+    dispatcher = InlineDispatcher()
     settings = Settings(database_url=f"sqlite:///{tmp_path / 'studio.db'}")
-    with open_container(settings, {}) as container:
+    with open_container(settings, {}, dispatcher) as container, connected(container, dispatcher):
         for check in container.checks.values():
             check()
         run = start(container)
         assert run.status is RunStatus.CREATED
-        container.dispatcher.drain()
+        dispatcher.drain()
         assert container.store.get_run(run.id).status is RunStatus.AWAITING_APPROVAL
-    with open_container(settings, {}) as container:
+    with open_container(settings, {}, dispatcher) as container, connected(container, dispatcher):
         assert container.store.get_run(run.id).status is RunStatus.AWAITING_APPROVAL
 
 
@@ -39,11 +42,12 @@ def test_a_studio_can_have_its_own_models_and_rules(tmp_path: Path) -> None:
         DEFAULT_CATALOG.read_text("utf-8").replace("cost_per_second_usd: 0.05", "cost_per_second_usd: 9")
     )
     rules.write_text(DEFAULT_RULES.read_text("utf-8").replace("max_scenes: 12", "max_scenes: 1"))
+    dispatcher = InlineDispatcher()
     settings = Settings(database_url="sqlite://", model_catalog=catalog, policy_file=rules)
-    with open_container(settings, {}) as container:
+    with open_container(settings, {}, dispatcher) as container, connected(container, dispatcher):
         assert container.catalog.video_profile("mock").config().cost_per_second_usd == 9
         run = start(container)
-        container.dispatcher.drain()
+        dispatcher.drain()
         policy = container.store.latest_policy(run.id)
         assert policy is not None
         assert {violation.rule for violation in policy.violations} == {"max_scenes", "max_render_cost"}

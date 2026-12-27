@@ -9,6 +9,8 @@ description = "AI Video Studio: an AgentOS that writes a film script from eviden
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",
+    "anyio==4.16.0",
+    "arq==0.28.0",
     "boto3==1.45.8",
     "fastapi==0.168.5",
     "httpx2==2.18.2",
@@ -44,8 +46,14 @@ packages = ["src/studio"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config"]
-filterwarnings = ["error"]
-markers = ["postgres: needs a real Postgres at STUDIO_TEST_POSTGRES_URL"]
+filterwarnings = [
+    "error",
+    "ignore:Call to deprecated close:DeprecationWarning",  # Arq closes Redis the old way
+]
+markers = [
+    "postgres: needs a real Postgres at STUDIO_TEST_POSTGRES_URL",
+    "redis: needs a real Redis at STUDIO_TEST_REDIS_URL",
+]
 
 [tool.ruff]
 line-length = 120
