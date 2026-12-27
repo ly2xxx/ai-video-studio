@@ -17,3 +17,5 @@ jobs:
     with:
       # The same test suite as sdlc.yml.
       test-command: python -m pytest -q && npm test
+      # The same install as sdlc.yml: exactly what the lockfiles pin. Node.js has a lockfile once piece 1 adds it.
+      install-command: uv sync --locked && if [ -f package-lock.json ]; then npm ci; fi

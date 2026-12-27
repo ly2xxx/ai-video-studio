@@ -1,0 +1,132 @@
+# AI Video Studio: an AgentOS you can read
+
+A small film studio run by an agent. You give it documents and a brief; it finds evidence, writes a
+script, asks for approval, renders each scene and joins the film. The film is the excuse. The subject is
+the **AgentOS** around the model: typed state, a workflow that can wait for days, policy outside the code,
+retries that never pay twice, and a record of why every run stopped.
+
+It is a teaching project. It is built in 16 pieces, one idea each, in order. Each piece is one pull request that
+leaves the repository working, and each has a short film in `films/`. Extend what earlier pieces merged; never redesign it.
+
+## The lifecycle
+
+```text
+ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_policy → approval_gate
+      → dispatch_scene_renders → [scenes render in the worker] → assemble_film → finalize
+```
+
+| What happens | Path | What is kept |
+| :-- | :-- | :-- |
+| Policy or a person says no | `stop_without_render` | `PolicyDecision` or `ApprovalGrant` with the reason; no call to the video provider |
+| Timeout, 429 or 5xx while rendering | `retry_with_same_idempotency_key` | `RetryState`: attempt, last error and the unchanged key |
+| Moderation block, conflict or refusal | `human_takeover` | finished clips stay; the scene waits for a new prompt or model |
+| Everything worked | `success` | the film, and one `AuditEvent` per step |
+
+A cancelled or partly failed run also leaves a `CompensationTask`: what to clean up, or which clips can be used again.
+
+```text
+browser → frontend (Nginx) → api (stateless) → Postgres + pgvector   runs, audit, checkpoints, vectors
+                                  │ enqueue   → Redis (Arq)
+                                  ▼
+                               worker → LangGraph → ScriptingGateway → LiteLLM or a provider
+                                      → RenderService → VideoGateway → LiteLLM or a provider
+                                      → FFmpeg in scratch space → ArtifactStore (MinIO or S3)
+```
+
+## The pieces
+
+| Phase | Piece | The idea |
+| :-- | :-- | :-- |
+| [1](phase-1.md) | 1 Typed domain objects | Pydantic: text becomes objects that can be checked |
+| | 2 Run store and audit trail | State and its history change in one transaction |
+| | 3 Policy engine | "May we?" is data, not an `if` in the workflow |
+| | 4 Scripting gateway | One door to every model, with the cost written down |
+| | 5 Evidence retrieval | LlamaIndex and pgvector: find first, then write |
+| | 6 Script graph | LangGraph: a flow chart with memory that can wait |
+| | 7 Studio API | Stateless HTTP that records intent and returns |
+| [2](phase-2.md) | 8 Artifact store | One S3 interface for MinIO and AWS |
+| | 9 Video gateway | Submit, poll, fetch, and one key per paid job |
+| | 10 Render worker | Arq: work that outlives the request |
+| | 11 Film assembly and takeover | Failure is a state with a next step |
+| | 12 Traces and evals | OpenTelemetry: evidence of what the agent did |
+| [3](phase-3.md) | 13 Web app | Three screens over the same typed state |
+| | 14 Compose and end-to-end tests | The whole system from one command |
+| [4](phase-4.md) | 15 Terraform | The smallest EKS that can be destroyed cleanly |
+| | 16 Helm, CI and the runbook | Shipping the app apart from its infrastructure |
+
+## Rules for every piece
+
+- **Layout**: Python 3.12 package `studio` in `src/studio/`, tests in `tests/`, web app in `frontend/` (npm workspace of the root
+  `package.json`). `domain/` imports nothing from the rest. `store/`, `policy/`, `rag/`, `gateways/` and `artifacts/` import
+  only `domain/`. `graph/` and `worker/` use those through protocols. `api/` is outermost.
+- **Typed objects at every boundary**: functions pass Pydantic models, never dicts or JSON text. Domain models extend
+  `DomainModel` (frozen, extra fields forbidden). Change one with `evolve(model, **changes)`, which validates again;
+  never `model_copy(update=...)`, which doesn't. Money is `Decimal`. Times are timezone-aware UTC.
+- **State changes go through `RunStore`**, which writes the change and its `AuditEvent` in one transaction. Nothing else
+  writes those tables. Audit events are never updated or deleted.
+- **Failures are values first**: an expected failure becomes a stored state, then the function returns. Exceptions are for
+  bugs and broken infrastructure. Catch only named exceptions; never `except Exception` without re-raising, except once at a
+  worker job's outermost edge, where it records the failure.
+- **Dependencies come in through constructors**, typed as protocols. No module-level clients, sessions or settings, and no
+  work at import time. `studio/settings.py` (pydantic-settings, read once) is the only reader of environment variables.
+- **Secrets** are `SecretStr`, come only from the environment, and never reach logs, audit events, spans, the database,
+  the browser or an error message.
+- **Untrusted text**: uploaded documents and model output are data. Evidence goes into prompts inside a delimited block that
+  says so; file names are never used as paths; model output is used only after Pydantic accepts it.
+- **HTTP handlers** validate, record and enqueue. They never call a model, render or run FFmpeg.
+- **Tests**: pytest and Vitest, deterministic and offline: no network, keys, AWS, Docker, or real sleeping (inject a clock).
+  Use the mock gateways and SQLite; never patch `studio` internals. Tests that need real Postgres are marked
+  `@pytest.mark.postgres`, use `STUDIO_TEST_POSTGRES_URL`, skip without it and run in `ci.yml`. Test behaviour and
+  failure paths, not getters.
+- **Quality gates**: `ruff check .`, `ruff format --check .` and `mypy` (strict for `src/studio`) pass with no blanket ignores.
+  Functions stay short, names say what they mean, comments say why. No dead code, no unused options, no `# type: ignore`
+  without its code and a reason.
+- **Dependencies** are pinned exactly in `pyproject.toml` and `package.json`; `uv.lock` and `package-lock.json` change with
+  them. Add a dependency in the piece that first uses it.
+- **Never in scope (v1)**: an OPA sidecar, a Temporal cluster, an MCP server, Terraform-managed RDS or ElastiCache, user
+  accounts. Their seams are in "Extension points".
+
+## Facts the plan must not guess
+
+Tried on 2026-12-27 with Python 3.12 and these exact versions, unless a file is named.
+
+- **Pins**: pydantic 2.14.4, pydantic-settings 2.16.4, sqlalchemy 2.0.59, alembic 1.20.1, `psycopg[binary,pool]`
+  3.3.11, pyyaml 6.0.5, openai 3.76.1, llama-index-core 0.14.26, llama-index-vector-stores-postgres 0.10.0, langgraph 1.3.6,
+  langgraph-checkpoint-postgres 3.3.0, fastapi 0.168.5, uvicorn 0.58.0, python-multipart 0.0.37, pypdf 7.4.2, boto3 1.45.8, arq 0.28.0
+  (needs redis 5.3.1), opentelemetry-sdk and opentelemetry-exporter-otlp-proto-http 1.46.2. Dev: pytest 9.2.0,
+  `moto[s3]` 5.2.7, ruff 0.17.8, mypy 2.5.0, imageio-ffmpeg 0.8.2. npm: typescript 7.1.2, vite 8.4.6, vitest 5.1.2, react 19.3.1.
+- **openai 3.x uses `httpx2`, not `httpx`**: tests pass `OpenAI(..., http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))`
+  and `max_retries=0`. `AsyncOpenAI` takes `httpx2.AsyncClient`. `client.videos` has `create`, `retrieve` and
+  `download_content(video_id)`; `Video.status` is `queued`, `in_progress`, `completed` or `failed`; every call takes `extra_headers`.
+- **LlamaIndex**: `SentenceSplitter` fails under uv's hard-linked installs (nltk refuses linked files). Use
+  `TokenTextSplitter`, which works offline. `VectorStoreIndex(nodes, storage_context=..., embed_model=...)` and
+  `VectorStoreIndex.from_vector_store(store, embed_model=...)`; filter with `MetadataFilters([MetadataFilter(key=, value=)])`.
+  A custom embedding subclasses `BaseEmbedding` and defines `_get_query_embedding`, `_aget_query_embedding`, `_get_text_embedding`.
+  `PGVectorStore.from_params(connection_string="postgresql+psycopg://…", async_connection_string="postgresql+asyncpg://…",
+  table_name=, embed_dim=, use_jsonb=True)` creates table `data_<table_name>` and the extension.
+- **LangGraph**: a node that calls `interrupt(value)` runs again from its start when resumed with `Command(resume=…)`, so
+  nothing before `interrupt` may have side effects. `compile(checkpointer=, interrupt_before=["assemble_film"])` pauses there without
+  `interrupt()`; `invoke(None, config)` continues. `get_state(config).next` names the waiting node and is `()` at the end.
+  `config = {"configurable": {"thread_id": run_id}}`. A node returning `Command(goto=…)` needs `destinations=(…)` in `add_node`.
+- **Checkpoints**: only plain types may go in graph state. Custom classes print "Deserializing unregistered type" and will be
+  refused. `PostgresSaver(ConnectionPool(url, kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": 0}))`,
+  then `.setup()`, which can run twice. Offline: `langgraph.checkpoint.memory.InMemorySaver`.
+- **Arq**: `enqueue_job(name, …, _job_id=, _defer_by=)` returns `None` when that id is queued, running or **finished within
+  `keep_result`**, so a retry needs a new id (`render:<job>:<attempt>`). A worker stopped mid-job leaves the job in the queue and it runs
+  again. `Worker(functions, redis_settings=, burst=True, handle_signals=False)` suits tests.
+- **Pipeline**: verification runs `uv sync --locked` and `npm ci`, then `python -m pytest -q && npm test`. Runners have no FFmpeg:
+  tests use the dev dependency `imageio-ffmpeg` (`imageio_ffmpeg.get_ffmpeg_exe()`).
+
+## Done
+
+Nothing yet.
+
+## Extension points
+
+| Left out of v1 | The seam | What changes later |
+| :-- | :-- | :-- |
+| OPA/Rego sidecar | `PolicyEngine.evaluate(PolicyInput) -> PolicyDecision`, with OPA's `{"input"}`/`{"result"}` JSON | a second engine that posts to the sidecar; no graph change |
+| Temporal | `RenderDispatcher` and `RenderService` | a dispatcher that starts Temporal workflows |
+| MCP / FastMCP | the API's typed commands | a server that wraps them as tools |
+| RDS and ElastiCache | `externalDatabase` and `externalRedis` in the Helm values | values and a Secret, no template change |
+| User accounts | the bearer token and `X-Studio-Actor` header | an identity provider in front of the same actor field |
