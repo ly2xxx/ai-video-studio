@@ -33,3 +33,22 @@ Deviations:
 - The nodes may pull images, not read the registries (`AmazonEC2ContainerRegistryPullOnly`).
 - CI has Terraform 1.17.3. Actions are pinned to a commit, as in the other jobs.
 - Names of resources and tests are others than in the plan. Every output of the design is there.
+
+## Phase 3: Helm values from Terraform outputs
+
+Status: done
+
+Files: the five targets of the plan.
+
+Built: `make helm-values`, which writes what only Terraform knows into the chart's values, and names what is missing instead of a file with gaps.
+
+Verify: `python -m pytest tests/infra/test_helm_values.py -v` → 6 passed in 1.34s
+
+Deviations:
+- The outputs are checked by Pydantic models. The functions have other names than in the plan.
+- The tests write into a temporary folder, not into the repository.
+- The README has a line for the piece in its table. How to use it all is in the runbook of piece 16.
+
+## Review fixes
+
+The code was reviewed before this build, with `code-review`, and all faults that it found are fixed here. The worst: a node could join before pods could get an address; new versions of Kubernetes left the nodes behind; a database's volume could end up in a zone without a node; and a destroy that stopped at a full bucket had already taken the bucket's protection away.

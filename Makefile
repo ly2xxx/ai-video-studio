@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help install check format evals up down logs smoke
+.PHONY: help install check format evals up down logs smoke helm-values
 
 help: ## Show this list
-	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 install: ## Install what the lockfiles name
 	uv sync --locked
@@ -36,3 +36,6 @@ logs: ## Follow what the studio says
 
 smoke: ## Make one offline film in the running studio, and fetch it
 	scripts/smoke.sh
+
+helm-values: ## Write what Terraform made into the chart's values for EKS
+	terraform -chdir=infra/terraform output -json | uv run --no-sync python scripts/helm_values.py deploy/helm/values-eks.yaml

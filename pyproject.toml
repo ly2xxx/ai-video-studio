@@ -76,7 +76,7 @@ exclude = ["*.md"]
 
 [tool.mypy]
 strict = true
-files = ["migrations", "src", "tests"]
+files = ["migrations", "scripts", "src", "tests"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
