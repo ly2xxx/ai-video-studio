@@ -65,6 +65,7 @@ PROPS = {
     "token": ("The number", "a round yellow token with a number on it"),
     "clock": ("The clock", "a small alarm clock with two yellow bells; its red slice is the time still to wait"),
     "bell": ("The bell", "a big yellow bell under the ceiling that rings when the shift is over"),
+    "strip": ("The strip", "a strip of film with one small picture for each scene"),
     "snail": ("The snail", "a yellow snail with an orange shell, the star of the studio's films"),
 }
 STYLE = "2p5d-ink"
@@ -123,6 +124,7 @@ def cards(root: Path) -> None:
         "token": draw.token(200, 250, 5),
         "clock": draw.clock(200, 250, 3.4),
         "bell": draw.bell(200, 260, 3),
+        "strip": draw.strip(200, 250, ("#e0a526", "#8fc1d6", "#a8cfae"), 1.05),
     }
     for name, (shown, look) in PROPS.items():
         write(

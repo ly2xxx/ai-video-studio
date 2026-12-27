@@ -1,0 +1,326 @@
+{
+  "film": "011-scene-two-says-no",
+  "title": "Scene Two Says No",
+  "logline": "One scene of four can't be filmed, and the studio finds out how to mend a film without paying for all of it again.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "The glue table",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "Four scenes come home from the film house. One is tall, one is short, one has no sound. Glued together like this, the snail would jump from size to size.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "大小都不一样。",
+              "gloss": "No two are the same size."
+            }
+          ],
+          "shot": "Four pieces of film of different sizes lie on a long table; the librarian looks at them, unhappy.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "strip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p2",
+          "narration": "So Quill cuts every piece to one size and one length, and gives the silent one a silent track. Only then are they glued, in the order of the story. Nothing is painted twice.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "先剪齐，再粘。",
+              "gloss": "Trim first. Then glue."
+            }
+          ],
+          "shot": "One long, even strip of film with four pictures on the table; the librarian holds its end with a smile.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "strip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "1-p3",
+          "narration": "The finished reel goes to the shelf for good. The scraps on the floor go out, every evening, whether the glue held or not. Tomorrow's film starts at a clean table.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "桌子空了！",
+              "gloss": "The table is empty!"
+            }
+          ],
+          "shot": "The little runner sweeps scraps of film with a broom beside an empty table; a reel stands on the shelf.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "broom",
+              "form": "usual"
+            },
+            {
+              "id": "scrap",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "The plain no",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "One morning the film house sends three scenes and a red cross. Scene two is refused: a snail with a sword is too wild for them. Asking again wouldn't change a word of it.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "只是一把小剑……",
+              "gloss": "It was a very small sword."
+            }
+          ],
+          "shot": "A strip of film with four places, the second one empty with a red cross; the director looks at it sadly.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "strip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "A stopped film is no secret here. A card on the wall says why it stopped, whether the film house was asked, and what somebody can do now. Nobody has to dig through old papers.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "三句话，都在这儿。",
+              "gloss": "Three lines. It's all here."
+            }
+          ],
+          "shot": "A big card with three rows hangs on the wall; the gatekeeper points at it, the film maker reads.",
+          "characters": [
+            "bo",
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "2-p3",
+          "narration": "Mara may give scene two new words, or another camera. She may not send the same ticket again: the same ticket would bring the same no. Something has to change.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "不要剑，要雨伞。",
+              "gloss": "No sword. An umbrella."
+            }
+          ],
+          "shot": "The director writes on a ticket at the table; a camera stands beside her.",
+          "characters": [
+            "mara"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "camera",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "Only the second one",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "Pip takes one ticket to the film house, not four. Scenes one, three and four wait on the shelf. They are paid for, and they are good.",
+          "dialogue": [
+            {
+              "speaker": "Pip",
+              "line": "只要一场！",
+              "gloss": "Just the one, please!"
+            }
+          ],
+          "shot": "The little runner holds one ticket up at the hatch; three pieces of film rest on a shelf.",
+          "characters": [
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "ticket",
+              "form": "usual"
+            },
+            {
+              "id": "strip",
+              "form": "usual"
+            },
+            {
+              "id": "hatch",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p2",
+          "narration": "In the box there is an older scene two, from before the story was changed. It looks fine. But the ledger knows which ticket is the newest, and only that one goes into the film.",
+          "dialogue": [
+            {
+              "speaker": "Quill",
+              "line": "旧的，不要。",
+              "gloss": "That is the old one."
+            }
+          ],
+          "shot": "The librarian holds an old piece of film away and looks into the open ledger; the new piece lies beside it.",
+          "characters": [
+            "quill"
+          ],
+          "props": [
+            {
+              "id": "ledger",
+              "form": "usual"
+            },
+            {
+              "id": "strip",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "3-p3",
+          "narration": "Bo keeps count as well. Every try that was paid for is added up, also the ones nobody will see. So mending again and again can't sneak past the limit on the wall.",
+          "dialogue": [
+            {
+              "speaker": "Bo",
+              "line": "修，也算钱。",
+              "gloss": "Mending costs, too."
+            }
+          ],
+          "shot": "The board with the four rules on the wall; the gatekeeper stands in front of it with a hand on the hip.",
+          "characters": [
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "board",
+              "form": "usual"
+            },
+            {
+              "id": "slip",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Lights, please",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "Sometimes a film is called off half-way. Then somebody writes a slip: this scene may be used again, that half-made reel goes out. Even stopping is written down.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "停，也要停干净。",
+              "gloss": "If we stop, we stop clean."
+            }
+          ],
+          "shot": "The film maker holds up a hand to stop; a slip, a broom and a half-made reel stand beside him.",
+          "characters": [
+            "tomas"
+          ],
+          "props": [
+            {
+              "id": "slip",
+              "form": "usual"
+            },
+            {
+              "id": "broom",
+              "form": "usual"
+            },
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p2",
+          "narration": "And then all four are there. The snail crosses the road under an umbrella, and nobody can see which scene was mended. The reel was glued once, and paid for piece by piece.",
+          "dialogue": [
+            {
+              "speaker": "Tomas",
+              "line": "雨伞更好！",
+              "gloss": "The umbrella is better!"
+            }
+          ],
+          "shot": "A white screen shows a snail under an umbrella on a road; the film maker and the little runner watch from both sides.",
+          "characters": [
+            "tomas",
+            "pip"
+          ],
+          "props": [
+            {
+              "id": "snail",
+              "form": "usual"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "Programmers call it human takeover: the machine stops, says what it needs, and goes on from the scene that failed. The clever part isn't that it never fails. It's that failing has a next step.",
+          "dialogue": [
+            {
+              "speaker": "Mara",
+              "line": "下一部，加龙！",
+              "gloss": "Next time, a dragon!"
+            }
+          ],
+          "shot": "The director lifts both arms beside the finished reel; the gatekeeper looks at her, doubtful.",
+          "characters": [
+            "mara",
+            "bo"
+          ],
+          "props": [
+            {
+              "id": "reel",
+              "form": "usual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
