@@ -1,247 +1,266 @@
-<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/design.md#rules-for-every-piece,docs/design.md#facts-the-plan-must-not-guess,docs/phase-1.md#piece-1@f5d2d1f -->
+<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/design.md#rules-for-every-piece,docs/design.md#facts-the-plan-must-not-guess,docs/phase-1.md#piece-1@49c2d18 -->
 ## Approach
-
-Scaffold the Python package and npm workspace exactly as the approved project layout names them, then add `src/studio/domain/` one module group at a time — base/enums, then script/policy, then render/run/audit — each with the validators that refuse the invalid cases the spec lists, and finally generate the browser contract from the enum value lists, mirror it as `as const` lists in TypeScript with a Vitest equality test, and add the read-only CI workflow that runs every gate.
+Build the vocabulary in four reviewable phases: first the Python/npm skeleton plus `base`/`enums`; then `script`/`policy`; then `render`/`run`/`audit`; finally the generated contract, TypeScript lists, and CI. Each phase adds deterministic offline tests and ends with a runnable Verify block that proves the phase without needing services, secrets, or network.
 
 ## Coverage
 
 | Done when (intent.md) | Spec behaviours | Phase |
 | :-- | :-- | :-- |
-| The Piece 1 project skeleton is in place: the `studio` Python package with locked dependencies and strict pytest, ruff, and mypy settings; the root and `frontend/` npm workspace with strict TypeScript, lockfiles, and `.nvmrc` set to 22. | 1, 2 (config), Interfaces "Project and configuration files" | 1 (Python: `pyproject.toml`, `uv.lock`, strict pytest/ruff/mypy), 4 (`package.json`, `package-lock.json`, `.nvmrc`, `frontend/package.json`, `frontend/tsconfig.json`) |
-| `src/studio/domain/` exports every public name for `base`, `enums`, `script`, `policy`, `render`, `run`, and `audit`, using frozen extra-forbidden domain models, `evolve`, `new_id()`, and timezone-aware UTC times. | 5, 6, 7, 8, 9, 10, 41 | 1 (base, enums), 2 (script, policy), 3 (render, run, audit, full `__init__`) |
-| Tests demonstrate the approved invariants: invalid scripts are refused, approval `allow` matches the absence of violations, rejections require a reason, idempotency keys are stable and change with any of their four parts, and every status pair matches `ALLOWED_TRANSITIONS`. | 11–35 | 1 (11–15), 2 (16–28), 3 (29–35) |
-| `python -m studio.domain.contract` writes `contracts/domain.schema.json`, a pytest fails when it is stale, and a Vitest test compares `frontend/src/domain.ts` value lists with the contract. | 36, 37, 38, 39, 40 | 4 |
-| CI runs on pull requests and pushes to `main` with read-only permissions and passes ruff, mypy, pytest, `npm run typecheck`, and `npm test`. | 3 (plus 1, 2 as the gates it runs) | 4 |
-| The existing tests still pass. | 4, 42 | 1–4 (each phase's Verify re-runs that phase's file set on the finished branch; final verification runs `python -m pytest -q && npm test`) |
+| The Piece 1 project skeleton is in place: the `studio` Python package with locked dependencies and strict pytest, ruff, and mypy settings; the root and `frontend/` npm workspace with strict TypeScript, lockfiles, and `.nvmrc` set to 22. | 1, 2 | 1 |
+| `src/studio/domain/` exports every public name for `base`, `enums`, `script`, `policy`, `render`, `run`, and `audit`, using frozen extra-forbidden domain models, `evolve`, `new_id()`, and timezone-aware UTC times. | 3; Interfaces for `base`, `enums`, `script`, `policy`, `render`, `run`, `audit` | 1–3 |
+| Tests demonstrate the approved invariants: invalid scripts are refused, approval `allow` matches the absence of violations, rejections require a reason, idempotency keys are stable and change with any of their four parts, and every status pair matches `ALLOWED_TRANSITIONS`. | 4–31 | 1–3 |
+| `python -m studio.domain.contract` writes `contracts/domain.schema.json`, a pytest fails when it is stale, and a Vitest test compares `frontend/src/domain.ts` value lists with the contract. | 32–35 | 4 |
+| CI runs on pull requests and pushes to `main` with read-only permissions and passes ruff, mypy, pytest, `npm run typecheck`, and `npm test`. | 36 | 4 |
+| The existing tests still pass. | 37 | 1–4 (final full suite) |
 
-## Phase 1: Python skeleton with domain base and enums
+## Phase 1: Skeleton, base, and enums
 <!-- phase: 1 -->
-<!-- targets: .gitignore, pyproject.toml, uv.lock, src/studio/__init__.py, src/studio/domain/__init__.py, src/studio/domain/base.py, src/studio/domain/enums.py, tests/test_base.py, tests/test_enums.py -->
-<!-- frozen: docs/design.md, docs/phase-1.md, sdlc/features/001-agentos-piece-1-typed-domain-objects/intent.md, sdlc/features/001-agentos-piece-1-typed-domain-objects/spec.md -->
+<!-- targets: pyproject.toml, uv.lock, .gitignore, package.json, package-lock.json, .nvmrc, frontend/package.json, frontend/tsconfig.json, src/studio/__init__.py, src/studio/py.typed, src/studio/domain/__init__.py, src/studio/domain/base.py, src/studio/domain/enums.py, tests/__init__.py, tests/domain/__init__.py, tests/builders.py, tests/test_skeleton.py, tests/domain/test_base.py, tests/domain/test_enums.py, tests/domain/test_exports.py -->
+<!-- frozen: none -->
 
-**Goal:** `pytest tests/test_base.py tests/test_enums.py -v` passes and proves frozen/extra-forbidden construction, revalidating `evolve`, `new_id()`, aware-UTC `utc_now()`, and the four enum value lists.
+**Goal:** A fresh checkout has the locked Python/npm skeleton and `studio.domain` exposes the checked `base` and `enums` names.
 
 **Changes:**
-- `pyproject.toml` (new), exactly:
-  - `[build-system]` `requires = ["hatchling==1.27.0"]`, `build-backend = "hatchling.build"`.
-  - `[project]`: `name = "studio"`, `version = "0.0.0"`, `description = "AgentOS film studio domain vocabulary."`, `requires-python = ">=3.12,<3.13"`, `dependencies = ["pydantic==2.14.4"]`.
-  - `[dependency-groups]`: `dev = ["pytest==9.2.0", "ruff==0.17.8", "mypy==2.5.0"]`.
-  - `[tool.hatch.build.targets.wheel]`: `packages = ["src/studio"]`.
-  - `[tool.pytest.ini_options]`: `testpaths = ["tests"]`, `addopts = "--strict-markers --strict-config"`, `filterwarnings = ["error"]`.
-  - `[tool.ruff]`: `line-length = 100`, `target-version = "py312"`, `src = ["src", "tests"]`, `extend-exclude = ["frontend"]`.
-  - `[tool.ruff.lint]`: `select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "ANN"]` and no `ignore` table anywhere.
-  - `[tool.mypy]`: `python_version = "3.12"`, `strict = true`, `files = ["src/studio"]`.
-- `uv.lock`: create by running `uv lock` once from the repository root (network needed at build time only), then commit it. Do not hand-edit it.
-- `.gitignore`: append, only if not already present, the lines `.venv/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `.mypy_cache/`, `node_modules/`; keep every existing line.
-- `src/studio/__init__.py` (new): module docstring `"""AgentOS film studio package."""` and `__all__: list[str] = []`.
-- `src/studio/domain/base.py` (new), with `from __future__ import annotations`, imports `uuid`, `datetime.UTC`, `datetime.datetime`, `typing.Any`, `typing.TypeVar`, `pydantic.BaseModel`, `pydantic.ConfigDict`, and `__all__ = ["DomainModel", "evolve", "new_id", "utc_now"]`:
-  - `class DomainModel(BaseModel)` with docstring and `model_config = ConfigDict(frozen=True, extra="forbid")`.
-  - `ModelT = TypeVar("ModelT", bound=DomainModel)` (module-private name `_ModelT` is also acceptable, but keep it out of `__all__`).
-  - `def evolve(model: ModelT, **changes: object) -> ModelT:` body: `data: dict[str, object] = {**model.model_dump(), **changes}` then `return type(model).model_validate(data)`.
-  - `def new_id() -> str:` returns `str(uuid.uuid4())`.
-  - `def utc_now() -> datetime:` returns `datetime.now(UTC)`.
-- `src/studio/domain/enums.py` (new), `from enum import StrEnum`, `__all__ = ["JobStatus", "OutcomePath", "RenderErrorKind", "RunStatus"]`, all classes with docstrings and explicit string values in this exact declaration order:
-  - `RunStatus`: `created`, `drafting`, `awaiting_approval`, `rendering`, `human_takeover`, `assembling`, `completed`, `stopped_without_render`, `cancelled`, `failed`.
-  - `OutcomePath`: `success`, `stop_without_render`, `retry_with_same_idempotency_key`, `human_takeover`.
-  - `JobStatus`: `pending`, `submitted`, `retry_scheduled`, `human_takeover`, `succeeded`, `cancelled`.
-  - `RenderErrorKind`: `timeout`, `rate_limited`, `server_error`, `content_moderation`, `conflict`, `provider_rejected`; property `def is_transient(self) -> bool:` returning `self in {RenderErrorKind.timeout, RenderErrorKind.rate_limited, RenderErrorKind.server_error}` (inline frozenset literal, no class attribute).
-- `src/studio/domain/__init__.py` (new): import `DomainModel, evolve, new_id, utc_now` from `.base` and `JobStatus, OutcomePath, RenderErrorKind, RunStatus` from `.enums`; `__all__` is the alphabetically sorted list `["DomainModel", "JobStatus", "OutcomePath", "RenderErrorKind", "RunStatus", "evolve", "new_id", "utc_now"]`.
-- `tests/test_base.py` (new): module docstring; imports `uuid`, `datetime.timedelta`, `pytest`, `pydantic.ValidationError`, and `from studio.domain.base import DomainModel, evolve, new_id, utc_now`; defines a module-level test double with a docstring:
-  `class Sample(DomainModel):` with `name: str` and `count: int`.
-  Tests (all `-> None`):
-  - `test_extra_field_is_rejected`: `pytest.raises(ValidationError)` for `Sample(name="a", count=1, extra_field=2)`.
-  - `test_assignment_after_construction_is_rejected`: build `Sample(name="a", count=1)`, then `with pytest.raises(ValidationError): sample.name = "b"`.
-  - `test_evolve_returns_validated_copy`: `updated = evolve(sample, count=2)`; assert `updated is not sample`, `updated.count == 2`, `sample.count == 1`, `isinstance(updated, Sample)`.
-  - `test_evolve_rejects_invalid_change`: `pytest.raises(ValidationError)` for `evolve(sample, count="not-a-number")`, and separately for `evolve(sample, unknown_field=1)`.
-  - `test_new_id_returns_distinct_uuids`: parse two ids with `uuid.UUID(...)` and assert they differ.
-  - `test_utc_now_is_timezone_aware_utc`: assert `now.tzinfo is not None` and `now.utcoffset() == timedelta(0)`.
-- `tests/test_enums.py` (new): for each enum assert `[member.value for member in EnumName] == [<the exact list above>]`, assert `isinstance(RunStatus.created, str)`, and a parametrized `test_render_error_kind_is_transient` over all six members asserting `kind.is_transient is expected` with `True` for `timeout`, `rate_limited`, `server_error` and `False` for the rest.
-- Write the Python already in `ruff format` style (double quotes, 4-space indent, trailing commas in multi-line literals, lines ≤ 100).
+- `pyproject.toml`: create with `[build-system] requires = ["hatchling==1.33.0"]`, `build-backend = "hatchling.build"`; `[project] name = "studio"`, `version = "0.1.0"`, `requires-python = ">=3.12,<3.13"`, `dependencies = ["pydantic==2.14.4"]`; `[dependency-groups] dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]`; `[tool.hatch.build.targets.wheel] packages = ["src/studio"]`; `[tool.pytest.ini_options] testpaths = ["tests"]`, `addopts = ["--strict-markers", "--strict-config"]`, `filterwarnings = ["error"]`; `[tool.ruff] line-length = 120`, `src = ["src", "tests"]`; `[tool.ruff.lint] select = ["E","F","I","UP","B","SIM","RUF","S","DTZ","PT","RET","ARG","BLE","ERA","T20","C4"]`; `[tool.ruff.lint.per-file-ignores] "tests/**" = ["S101"]`, `"tools/filmkit/**" = ["E501","RUF001","S603","S607","T20"]`; `[tool.mypy] strict = true`, `files = ["src", "tests"]`, `plugins = ["pydantic.mypy"]`.
+- `uv.lock`: generate with `uv lock` after `pyproject.toml` is written; commit the lockfile.
+- `.gitignore`: append `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `node_modules/`, `frontend/node_modules/`.
+- `package.json`: create a private root package with `"workspaces": ["frontend"]` and scripts `"test": "npm run test --workspace frontend"`, `"typecheck": "npm run typecheck --workspace frontend"`.
+- `package-lock.json`: generate with `npm install --package-lock-only` after the root and frontend packages exist; commit it.
+- `.nvmrc`: exactly `22`.
+- `frontend/package.json`: private package named `frontend`, `"type": "module"`, scripts `"test": "vitest run"`, `"typecheck": "tsc --noEmit"`, devDependencies `"typescript": "7.1.2"`, `"vitest": "5.1.2"`.
+- `frontend/tsconfig.json`: `compilerOptions` with `target: "ES2022"`, `lib: ["ES2022"]`, `module: "ESNext"`, `moduleResolution: "Bundler"`, `strict: true`, `noUncheckedIndexedAccess: true`, `resolveJsonModule: true`, `esModuleInterop: true`, `skipLibCheck: true`, `noEmit: true`; `include: ["src/**/*.ts"]`.
+- `src/studio/__init__.py`: empty package marker.
+- `src/studio/py.typed`: empty file.
+- `src/studio/domain/base.py`: implement:
+```python
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Annotated, Any, TypeVar
+from uuid import uuid4
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
+
+class DomainModel(BaseModel):
+    model_config = ConfigDict(
+        frozen=True,
+        extra="forbid",
+        json_schema_serialization_defaults_required=True,
+    )
+
+def _finite_nonnegative(value: Decimal) -> Decimal:
+    if not value.is_finite() or value < 0:
+        raise ValueError("must be a finite non-negative decimal")
+    return value
+
+def _to_utc(value: datetime) -> datetime:
+    return value.astimezone(UTC)
+
+Text = Annotated[str, Field(pattern=r"\S")]
+UsdAmount = Annotated[Decimal, AfterValidator(_finite_nonnegative)]
+UtcTime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
+
+ModelT = TypeVar("ModelT", bound=DomainModel)
+
+def evolve(model: ModelT, **changes: Any) -> ModelT:
+    return type(model).model_validate({**model.model_dump(), **changes})
+
+def new_id() -> str:
+    return uuid4().hex
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+```
+- `src/studio/domain/enums.py`: implement `StrEnum` members in capital names and given order/values for `RunStatus`, `OutcomePath`, `JobStatus`, `RenderErrorKind`, `ApprovalDecision`, `CompensationKind`, `CompensationStatus`. Add `RenderErrorKind.is_transient -> bool` returning `True` only for `TIMEOUT`, `RATE_LIMITED`, `SERVER_ERROR`.
+- `src/studio/domain/__init__.py`: import and `__all__` the `base` and `enums` public names: `DomainModel`, `Text`, `UsdAmount`, `UtcTime`, `evolve`, `new_id`, `utc_now`, `RunStatus`, `OutcomePath`, `JobStatus`, `RenderErrorKind`, `ApprovalDecision`, `CompensationKind`, `CompensationStatus`.
+- `tests/builders.py`: add `from datetime import UTC, datetime`; `NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)`; `RUN_ID = "run-001"`.
+- `tests/test_skeleton.py`: add `test_python_project_config`, `test_npm_workspace_config`, `test_ignore_and_python_version`; read `pyproject.toml` with `tomllib`, assert the exact build backend, Python range, pydantic/dev pins, pytest `testpaths`, `addopts`, `filterwarnings`, ruff line length/selects/per-file ignores, mypy strict/files/plugins; assert `src/studio/py.typed` and `uv.lock` exist; parse `package.json`, `frontend/package.json`, `frontend/tsconfig.json`, assert private/workspaces/scripts/TypeScript/Vitest/strict options; assert `.nvmrc` is `22` and `.gitignore` contains the required entries.
+- `tests/domain/test_base.py`: define a local `Sample(DomainModel)` with `name: Text`, `tags: tuple[str, ...] = ()`, `amount: UsdAmount = Decimal("0")`, `at: UtcTime`; add tests `test_required_and_extra_fields_are_enforced`, `test_assignment_is_frozen`, `test_tuple_fields_coerce_lists`, `test_evolve_returns_new_validated_model`, `test_evolve_invalid_changes_leave_original`, `test_new_id_shape_and_uniqueness`, `test_utc_now_is_aware_utc`, `test_utc_time_converts_and_rejects_naive`, `test_text_rejects_blank`, `test_usd_amount_rejects_negative_and_non_finite`. Assert `ValidationError`, `^[0-9a-f]{32}$`, differing ids, `utcoffset() == timedelta(0)`, non-UTC input converts to UTC, naive input raises, blank/whitespace `Text` raises, negative/`Decimal("NaN")`/`Decimal("Infinity")` `UsdAmount` raises, zero accepted.
+- `tests/domain/test_enums.py`: add `test_enum_members_values_and_order` parameterized over all seven enums; assert `[member.name for member in Enum]`, `[member.value for member in Enum]`, and order match the approved lists. Add `test_render_error_kind_is_transient` asserting only `timeout`, `rate_limited`, `server_error` are transient.
+- `tests/domain/test_exports.py`: add `test_base_and_enum_public_names_are_exported`; assert `studio.domain.__all__` contains every Phase 1 public name and that importing each name from `studio.domain` succeeds.
+- No teardown fixtures are needed in this phase: all tests are pure in-process validation with no threads, servers, files outside `tmp_path`, or external state.
 
 **Definition of done:**
-- [ ] `tests/test_base.py::test_extra_field_is_rejected` — behaviour 5: unknown field on a `DomainModel` subclass raises `ValidationError`.
-- [ ] `tests/test_base.py::test_assignment_after_construction_is_rejected` — behaviour 6: assignment to a frozen model raises `ValidationError`.
-- [ ] `tests/test_base.py::test_evolve_returns_validated_copy` — behaviour 7: new instance, changed value, original untouched.
-- [ ] `tests/test_base.py::test_evolve_rejects_invalid_change` — behaviour 8: bad value and unknown field both raise `ValidationError`.
-- [ ] `tests/test_base.py::test_new_id_returns_distinct_uuids` — `new_id()` returns parseable, distinct UUID text.
-- [ ] `tests/test_base.py::test_utc_now_is_timezone_aware_utc` — behaviour 9: `utcoffset() == timedelta(0)`.
-- [ ] `tests/test_enums.py::test_run_status_members`, `::test_outcome_path_members`, `::test_job_status_members`, `::test_render_error_kind_members` — behaviours 11, 12, 13, 14: exact ordered value lists.
-- [ ] `tests/test_enums.py::test_render_error_kind_is_transient` — behaviour 15: six parametrized cases, three true and three false.
-- [ ] `python -c` is not needed anywhere: the CLI-visible check for this phase is `python -m pytest tests/test_base.py tests/test_enums.py -v` exiting 0.
+- [ ] `tests/test_skeleton.py`, tests `test_python_project_config`, `test_npm_workspace_config`, `test_ignore_and_python_version`: prove spec behaviours 1 and 2 by reading the committed config files and asserting the exact approved values.
+- [ ] `tests/domain/test_base.py`, tests listed above: prove spec behaviours 4–15 with accepted and refused cases, tuple coercion, `evolve`, `new_id`, and UTC conversion.
+- [ ] `tests/domain/test_enums.py`, tests `test_enum_members_values_and_order`, `test_render_error_kind_is_transient`: prove spec behaviour 16.
+- [ ] `tests/domain/test_exports.py`, test `test_base_and_enum_public_names_are_exported`: prove the Phase 1 portion of spec behaviour 3.
 
 **Verify:**
 ```bash
-python -m pytest tests/test_base.py tests/test_enums.py -v
+python -m pytest tests/test_skeleton.py tests/domain/test_base.py tests/domain/test_enums.py tests/domain/test_exports.py -v
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 2: Script and policy models
+## Phase 2: Script and policy
 <!-- phase: 2 -->
-<!-- targets: src/studio/domain/script.py, src/studio/domain/policy.py, src/studio/domain/__init__.py, tests/test_script.py, tests/test_policy.py -->
-<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, tests/test_base.py, tests/test_enums.py, pyproject.toml, uv.lock -->
+<!-- targets: src/studio/domain/script.py, src/studio/domain/policy.py, src/studio/domain/__init__.py, tests/builders.py, tests/domain/test_script.py, tests/domain/test_policy.py, tests/domain/test_exports.py -->
+<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, tests/test_skeleton.py, tests/domain/test_base.py, tests/domain/test_enums.py -->
 
-**Goal:** `pytest tests/test_script.py tests/test_policy.py -v` passes and proves every script reference rule, the `allow`⇔`violations` invariant, and the rejection-reason rule.
+**Goal:** `Script` and policy domain objects enforce duplicate-id, reference, allowance, rejection-reason, and render-cost invariants and are exported from `studio.domain`.
 
 **Changes:**
-- `src/studio/domain/script.py` (new), `from __future__ import annotations`, imports `pydantic.Field`, `pydantic.model_validator`, `from studio.domain.base import DomainModel`, `__all__ = ["CharacterSpec", "EvidenceRef", "FilmScript", "SceneSpec"]`:
-  - `class EvidenceRef(DomainModel)`: `id: str`, `source_name: str`, `chunk_id: str`, `quote: str`, `score: float`.
-  - `class CharacterSpec(DomainModel)`: `id: str`, `name: str`, `description: str`.
-  - `class SceneSpec(DomainModel)`: `id: str = Field(pattern=r"^s\d{2}$")`, `title: str`, `prompt: str`, `narration: str`, `duration_seconds: int = Field(ge=1, le=12)`, `character_ids: list[str]`, `evidence_ids: list[str]`.
-  - `class FilmScript(DomainModel)`: `version: int = Field(ge=1)`, `title: str`, `logline: str`, `characters: list[CharacterSpec]`, `scenes: list[SceneSpec] = Field(min_length=1)`, `evidence: list[EvidenceRef]`.
-  - Module-private helper `def _unique_ids(kind: str, values: list[str]) -> frozenset[str]:` raising `ValueError(f"duplicate {kind} id: {value}")` on the second occurrence, returning `frozenset` of them.
-  - `@model_validator(mode="after") def _check_references(self) -> "FilmScript":` computes `character_ids = _unique_ids("character", [c.id for c in self.characters])`, calls `_unique_ids("scene", [s.id for s in self.scenes])` for its uniqueness check only, computes `evidence_ids = _unique_ids("evidence", [e.id for e in self.evidence])`, then for each scene raises `ValueError(f"scene {scene.id} names unknown characters: {unknown}")`, `ValueError(f"scene {scene.id} cites no evidence")` when `scene.evidence_ids` is empty, and `ValueError(f"scene {scene.id} cites unknown evidence: {unknown}")`, in that order; returns `self`.
-- `src/studio/domain/policy.py` (new), imports `decimal.Decimal`, `typing.Literal`, `pydantic.AwareDatetime`, `pydantic.model_validator`, `from studio.domain.base import DomainModel`, `from studio.domain.script import FilmScript`, `__all__ = ["ApprovalGrant", "PolicyDecision", "PolicyInput", "PolicyViolation", "VideoModelConfig"]`:
-  - Private alias `_ApprovalDecision = Literal["approved", "rejected", "auto_approved"]` (not exported).
-  - `class VideoModelConfig(DomainModel)`: `profile: str`, `provider: str`, `model: str`, `resolution: str`, `cost_per_second_usd: Decimal`.
-  - `class PolicyInput(DomainModel)`: `run_id: str`, `script: FilmScript`, `video_model: VideoModelConfig`, `auto_approve_script: bool`; property `def estimated_render_cost_usd(self) -> Decimal:` returning `self.video_model.cost_per_second_usd * sum(scene.duration_seconds for scene in self.script.scenes)`.
-  - `class PolicyViolation(DomainModel)`: `rule: str`, `message: str`.
-  - `class PolicyDecision(DomainModel)`: `allow: bool`, `violations: list[PolicyViolation]`, `policy_version: str`, `estimated_render_cost_usd: Decimal`; `@model_validator(mode="after") def _allow_matches_violations(self) -> "PolicyDecision":` raising `ValueError("allow must be true exactly when violations is empty")` when `self.allow != (not self.violations)`, else returning `self`.
-  - `class ApprovalGrant(DomainModel)`: `run_id: str`, `script_version: int`, `decision: _ApprovalDecision`, `actor: str`, `reason: str | None = None`, `decided_at: AwareDatetime`; `@model_validator(mode="after") def _rejection_requires_reason(self) -> "ApprovalGrant":` raising `ValueError("a rejected approval requires a non-empty reason")` when `self.decision == "rejected" and not (self.reason or "").strip()`, else returning `self`.
-- `src/studio/domain/__init__.py`: add the imports for `CharacterSpec, EvidenceRef, FilmScript, SceneSpec, ApprovalGrant, PolicyDecision, PolicyInput, PolicyViolation, VideoModelConfig` and extend `__all__` to the alphabetically sorted union of phase 1 and these names.
-- `tests/test_script.py` (new), imports `pytest`, `pydantic.ValidationError`, the four classes, and defines `def valid_script() -> FilmScript:` building: `version=1`, `title="The Lighthouse"`, `logline="A keeper keeps the light."`, one `CharacterSpec(id="c1", name="Keeper", description="Weathered.")`, one `SceneSpec(id="s01", title="Night", prompt="A lamp sweeps the sea.", narration="The lamp sweeps.", duration_seconds=6, character_ids=["c1"], evidence_ids=["e1"])`, one `EvidenceRef(id="e1", source_name="logbook", chunk_id="chunk-1", quote="The light turned.", score=0.9)`.
-  Tests, each asserting `pytest.raises(ValidationError)` except the accepted one, and each mutating a single part of `valid_script().model_dump()` fed back through `FilmScript.model_validate({...})` so failures are attributed precisely:
-  `test_version_below_one_is_rejected` (16), `test_empty_scenes_are_rejected` (17), `test_scene_id_must_match_pattern` parametrized over `"s1"`, `"s1x"`, `"S01"` (18), `test_duration_outside_range_is_rejected` parametrized over `0` and `13` and `test_duration_bounds_are_accepted` parametrized over `1` and `12` (19), `test_duplicate_ids_are_rejected` parametrized over duplicate character id, duplicate scene id, duplicate evidence id (20), `test_unknown_character_reference_is_rejected` (21), `test_scene_without_evidence_is_rejected` (22), `test_unknown_evidence_reference_is_rejected` (23), `test_valid_script_is_accepted` asserting the constructed object's `scenes[0].id == "s01"` (24).
-- `tests/test_policy.py` (new), imports `decimal.Decimal`, `datetime.UTC`, `datetime.datetime`, `datetime.timedelta`, `pytest`, `pydantic.ValidationError`, `studio.domain.policy` names, and reuses a local `valid_script()` helper.
-  Tests: `test_empty_violations_force_allow_true` (construct `PolicyDecision(allow=True, violations=[], policy_version="2026-01", estimated_render_cost_usd=Decimal("0.30"))`, assert `.allow is True`) and refused case `allow=False` with empty violations raising (25); `test_violations_force_allow_false` and refused case `allow=True` with one `PolicyViolation(rule="cost", message="too expensive")` raising (26); `test_rejected_grant_without_reason_is_rejected` parametrized over `reason=None`, `reason=""`, `reason="   "` (27); `test_rejected_grant_with_reason_is_accepted` and `test_approved_grant_needs_no_reason` (28); `test_naive_decided_at_is_rejected` using `datetime(2026, 1, 1, 12, 0)` and `test_aware_decided_at_is_accepted` using `datetime(2026, 1, 1, 12, 0, tzinfo=UTC)` (10); `test_estimated_render_cost_is_decimal` asserting `PolicyInput(...).estimated_render_cost_usd == Decimal("0.30")` for a `cost_per_second_usd=Decimal("0.05")` config and the six-second scene.
+- `src/studio/domain/script.py`: implement `SceneId = Annotated[str, Field(pattern=r"^s[0-9]{2}$")]`; `EvidenceRef(DomainModel)` fields `id: str`, `source_name: str`, `chunk_id: str`, `quote: Text`, `score: FiniteFloat`; `CharacterSpec(DomainModel)` fields `id: str`, `name: str`, `description: str`; `SceneSpec(DomainModel)` fields `id: SceneId`, `title: str`, `prompt: str`, `narration: Text`, `duration_seconds: int = Field(ge=1, le=12)`, `character_ids: tuple[str, ...]`, `evidence_ids: tuple[str, ...] = Field(min_length=1)`; `FilmScript(DomainModel)` fields `version: int = Field(ge=1)`, `title: str`, `logline: str`, `characters: tuple[CharacterSpec, ...]`, `scenes: tuple[SceneSpec, ...] = Field(min_length=1)`, `evidence: tuple[EvidenceRef, ...]`. Add `@model_validator(mode="after")` on `FilmScript`: reject duplicate ids within characters, scenes, or evidence with `ValueError(f"duplicate {label} id(s): {', '.join(sorted(duplicated))}")`; reject unknown scene references with `ValueError(f"scene {scene.id} references unknown character ids {unknown_characters} and evidence ids {unknown_evidence}")`, where the unknown lists are sorted strings.
+- `src/studio/domain/policy.py`: implement `VideoModelConfig(DomainModel)` fields `profile: str`, `provider: str`, `model: str`, `resolution: Text`, `cost_per_second_usd: UsdAmount`; `PolicyInput(DomainModel)` fields `run_id: str`, `script: FilmScript`, `video_model: VideoModelConfig`, `auto_approve_script: bool`; property `estimated_render_cost_usd -> Decimal` returning `Decimal(sum(scene.duration_seconds for scene in self.script.scenes)) * self.video_model.cost_per_second_usd`; `PolicyViolation(DomainModel)` fields `rule: str`, `message: str`; `PolicyDecision(DomainModel)` fields `allow: bool`, `violations: tuple[PolicyViolation, ...]`, `policy_version: str`, `estimated_render_cost_usd: UsdAmount`, with validator rejecting unless `self.allow == (len(self.violations) == 0)`; `ApprovalGrant(DomainModel)` fields `run_id: str`, `script_version: int`, `decision: ApprovalDecision`, `actor: str`, `reason: Text | None = None`, `decided_at: UtcTime`, with validator rejecting `decision is ApprovalDecision.REJECTED and reason is None` using `ValueError("rejected approval requires a reason")`. `Text` already rejects an empty/whitespace-only supplied reason.
+- `src/studio/domain/__init__.py`: import and `__all__` add `SceneId`, `EvidenceRef`, `CharacterSpec`, `SceneSpec`, `FilmScript`, `VideoModelConfig`, `PolicyInput`, `PolicyViolation`, `PolicyDecision`, `ApprovalGrant`.
+- `tests/builders.py`: add imports for the new domain types and `Decimal`; add `make_video_model(**fields: Any) -> VideoModelConfig` defaults `profile="standard"`, `provider="fake"`, `model="video-1"`, `resolution="720p"`, `cost_per_second_usd=Decimal("0.50")`; add `make_scene(**fields: Any) -> SceneSpec` defaults `id="s01"`, `title="Scene 1"`, `prompt="A wide shot"`, `narration="Narration"`, `duration_seconds=2`, `character_ids=("c01",)`, `evidence_ids=("e01",)`; add `make_script(**fields: Any) -> FilmScript` defaults `version=1`, `title="Film"`, `logline="A logline"`, `characters=(CharacterSpec(id="c01", name="Mara", description="Pilot"),)`, `scenes=(make_scene(),)`, `evidence=(EvidenceRef(id="e01", source_name="notes", chunk_id="chunk-1", quote="A quote", score=0.5),)`. Each builder merges `fields` into its defaults and returns `model_validate(...)`.
+- `tests/domain/test_script.py`: add `test_duplicate_ids_are_refused` parameterized for duplicate character, scene, and evidence ids; `test_unknown_scene_references_are_refused_with_ids` asserting the error text contains scene id and offending ids; `test_empty_scenes_and_empty_evidence_are_refused`; `test_scene_id_pattern_and_duration_bounds` accepting `s00`/`s99` and durations 1 and 12, rejecting `s1`, `s001`, `x01`, duration 0 and 13.
+- `tests/domain/test_policy.py`: add `test_policy_input_estimated_cost` using two scenes of 2 and 3 seconds and `cost_per_second_usd=Decimal("0.50")`, asserting `Decimal("2.50")`; `test_policy_decision_allow_matches_violations` accepting `allow=True` with empty violations and `allow=False` with one violation, rejecting `allow=True` with violations and `allow=False` with empty violations; `test_rejected_approval_requires_reason` rejecting `reason=None` and `reason="   "`, and accepting omitted reason for `approved` and `auto_approved`.
+- `tests/domain/test_exports.py`: extend the expected export set and import checks with every Phase 2 public name.
+- No teardown fixtures are needed: all builders and validators are in-process and stateless.
 
 **Definition of done:**
-- [ ] `tests/test_script.py` — behaviour 16 (`test_version_below_one_is_rejected`), 17 (`test_empty_scenes_are_rejected`), 18 (`test_scene_id_must_match_pattern`), 19 (`test_duration_outside_range_is_rejected`, `test_duration_bounds_are_accepted`), 20 (`test_duplicate_ids_are_rejected`), 21 (`test_unknown_character_reference_is_rejected`), 22 (`test_scene_without_evidence_is_rejected`), 23 (`test_unknown_evidence_reference_is_rejected`), 24 (`test_valid_script_is_accepted`); every refused case asserts `pytest.raises(ValidationError)` and the accepted case round-trips the same payload.
-- [ ] `tests/test_policy.py` — behaviour 25 (`test_empty_violations_force_allow_true`), 26 (`test_violations_force_allow_false`), 27 (`test_rejected_grant_without_reason_is_rejected`, three parametrized reasons), 28 (`test_rejected_grant_with_reason_is_accepted`), 10 (`test_naive_decided_at_is_rejected` / `test_aware_decided_at_is_accepted`); each invariant has its accepted and refused case.
-- [ ] `tests/test_policy.py::test_estimated_render_cost_is_decimal` — the property returns `Decimal` and equals duration-sum × per-second cost.
-- [ ] `python -m pytest tests/test_script.py tests/test_policy.py -v` exits 0.
+- [ ] `tests/domain/test_script.py`, tests listed above: prove spec behaviours 17–20 with accepted and refused cases and exact error-id naming.
+- [ ] `tests/domain/test_policy.py`, tests listed above: prove spec behaviours 21–23.
+- [ ] `tests/domain/test_exports.py`, extended test `test_base_and_enum_public_names_are_exported` (rename to `test_public_names_are_exported` if desired): prove the Phase 2 portion of spec behaviour 3.
 
 **Verify:**
 ```bash
-python -m pytest tests/test_script.py tests/test_policy.py -v
+python -m pytest tests/domain/test_script.py tests/domain/test_policy.py tests/domain/test_exports.py -v
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 3: Render, run and audit models
+## Phase 3: Render, run, and audit
 <!-- phase: 3 -->
-<!-- targets: src/studio/domain/render.py, src/studio/domain/run.py, src/studio/domain/audit.py, src/studio/domain/__init__.py, tests/test_render.py, tests/test_run.py, tests/test_audit.py, tests/test_exports.py -->
-<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, src/studio/domain/script.py, src/studio/domain/policy.py, tests/test_base.py, tests/test_enums.py, tests/test_script.py, tests/test_policy.py, pyproject.toml, uv.lock -->
+<!-- targets: src/studio/domain/render.py, src/studio/domain/run.py, src/studio/domain/audit.py, src/studio/domain/__init__.py, tests/builders.py, tests/domain/test_render.py, tests/domain/test_run.py, tests/domain/test_audit.py, tests/domain/test_exports.py -->
+<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, src/studio/domain/script.py, src/studio/domain/policy.py, tests/test_skeleton.py, tests/domain/test_base.py, tests/domain/test_enums.py, tests/domain/test_script.py, tests/domain/test_policy.py -->
 
-**Goal:** `pytest tests/test_render.py tests/test_run.py tests/test_audit.py tests/test_exports.py -v` passes and proves key stability, the full 10×10 transition matrix, and that every public domain name is re-exported.
+**Goal:** Render, run-transition, and audit objects enforce key stability, numeric bounds, the approved status table, and final-status behaviour, and are exported from `studio.domain`.
 
 **Changes:**
-- `src/studio/domain/render.py` (new), imports `hashlib`, `json`, `typing.Literal`, `from studio.domain.base import DomainModel`, `__all__ = ["CompensationTask", "RenderJob", "RenderResult", "RetryState", "idempotency_key"]`:
-  - `def idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: str) -> str:` returns `hashlib.sha256(json.dumps([run_id, script_version, scene_id, video_model], separators=(",", ":"), sort_keys=True).encode("utf-8")).hexdigest()`.
-  - `class RetryState(DomainModel)`, `class RenderJob(DomainModel)`, `class RenderResult(DomainModel)`: bodies are a docstring only — no fields are added in Piece 1.
-  - `_CompensationKind = Literal["delete_objects", "keep_clips"]` (not exported) and `class CompensationTask(DomainModel)`: `kind: _CompensationKind` — no other fields.
-- `src/studio/domain/run.py` (new), imports `pydantic.AwareDatetime`, `from studio.domain.base import DomainModel, evolve`, `from studio.domain.enums import OutcomePath, RunStatus`, `__all__ = ["ALLOWED_TRANSITIONS", "FilmRun", "InvalidTransition", "transition"]`:
-  - `class InvalidTransition(Exception)` with a docstring.
-  - `class FilmRun(DomainModel)`: `id: str`, `brief: str`, `status: RunStatus`, `outcome: OutcomePath | None = None`, `stop_reason: str | None = None`, `auto_approve_script: bool`, `script_model: str`, `video_model: str`, `script_version: int`, `film_key: str`, `created_at: AwareDatetime`, `updated_at: AwareDatetime`.
-  - `ALLOWED_TRANSITIONS: dict[RunStatus, frozenset[RunStatus]]` exactly:
-    `created → {drafting, cancelled, failed}`; `drafting → {awaiting_approval, stopped_without_render, cancelled, failed}`; `awaiting_approval → {rendering, stopped_without_render, cancelled, failed}`; `rendering → {assembling, human_takeover, failed}`; `human_takeover → {rendering, cancelled, failed}`; `assembling → {completed, failed}`; `completed → frozenset()`; `stopped_without_render → frozenset()`; `cancelled → frozenset()`; `failed → frozenset()`.
-  - `def transition(run: FilmRun, to: RunStatus, **changes: object) -> FilmRun:` raises `InvalidTransition(f"{run.status.value} -> {to.value} is not allowed")` when `to not in ALLOWED_TRANSITIONS[run.status]`; otherwise `return evolve(run, **{**changes, "status": to})`. It does not touch `updated_at`.
-- `src/studio/domain/audit.py` (new), imports `typing.Any`, `pydantic.AwareDatetime`, `pydantic.Field`, `from studio.domain.base import DomainModel`, `__all__ = ["AuditEvent", "ModelUsage", "StateChange"]`:
-  - `class StateChange(DomainModel)`: `field: str`, `before: Any`, `after: Any`.
-  - `class ModelUsage(DomainModel)`: `model: str`, `prompt_tokens: int`, `completion_tokens: int`, `estimated_cost_usd: Decimal` (import `decimal.Decimal`).
-  - `class AuditEvent(DomainModel)`: `id: str`, `run_id: str`, `sequence: int`, `at: AwareDatetime`, `actor: str`, `node: str`, `event: str`, `changes: list[StateChange] = Field(default_factory=list)`, `trace_id: str | None = None`, `usage: ModelUsage | None = None`.
-- `src/studio/domain/__init__.py`: import the render, run and audit names and set `__all__` to exactly this sorted list: `ALLOWED_TRANSITIONS, ApprovalGrant, AuditEvent, CharacterSpec, CompensationTask, DomainModel, EvidenceRef, FilmRun, FilmScript, InvalidTransition, JobStatus, ModelUsage, OutcomePath, PolicyDecision, PolicyInput, PolicyViolation, RenderErrorKind, RenderJob, RenderResult, RetryState, RunStatus, SceneSpec, StateChange, VideoModelConfig, evolve, idempotency_key, new_id, transition, utc_now`.
-- `tests/test_render.py` (new): `test_idempotency_key_is_stable_and_hex` asserting two calls with `("run-1", 1, "s01", "veo-3")` are equal and `re.fullmatch(r"[0-9a-f]{64}", key)` matches; `test_idempotency_key_changes_with_each_part` parametrized over the four single-part changes (`"run-2"`, `2`, `"s02"`, `"veo-4"`) asserting the key differs from the baseline; `test_compensation_task_kinds` accepting both `delete_objects` and `keep_clips`; `test_unknown_compensation_kind_is_rejected` asserting `ValidationError` for `kind="archive"`.
-- `tests/test_run.py` (new): helper `def make_run(status: RunStatus = RunStatus.created) -> FilmRun:` filling every required field with an aware `datetime(2026, 1, 1, tzinfo=UTC)` and returning it.
-  `test_transition_allows_listed_step` (32): `transition(make_run(), RunStatus.drafting, brief="new brief")` returns a new object with `status is RunStatus.drafting`, `brief == "new brief"`, and the original still `RunStatus.created`.
-  `test_transition_rejects_unlisted_step` (33): `pytest.raises(InvalidTransition)` for `transition(make_run(), RunStatus.completed)`.
-  `test_final_states_reject_every_transition` (34): parametrize `source` over `[RunStatus.completed, RunStatus.stopped_without_render, RunStatus.cancelled, RunStatus.failed]` and `target` over `list(RunStatus)`, assert `ALLOWED_TRANSITIONS[source] == frozenset()` and `pytest.raises(InvalidTransition)`.
-  `test_every_status_pair_matches_table` (35): parametrize `source` and `target` over `list(RunStatus)`; when `target in ALLOWED_TRANSITIONS[source]` assert `transition(make_run(source), target).status is target`, otherwise assert `pytest.raises(InvalidTransition)` — that is 100 cases.
-- `tests/test_audit.py` (new): `test_audit_event_accepts_aware_time_and_usage` building `AuditEvent` with `changes=[StateChange(field="status", before="created", after="drafting")]` and `ModelUsage(..., estimated_cost_usd=Decimal("0.12"))`; `test_audit_event_rejects_naive_time` asserting `ValidationError` for a naive `at`; `test_state_change_accepts_none` (`before=None`).
-- `tests/test_exports.py` (new): `MODULES = ["audit", "base", "enums", "policy", "render", "run", "script"]`; `test_every_public_name_is_reexported` imports `studio.domain` with `importlib.import_module`, then for each module name imports `studio.domain.<name>` and asserts `getattr(domain, public) is getattr(module, public)` for every `public` in that module's `__all__`, and that `sorted(domain.__all__)` equals the sorted union of the seven `__all__` lists.
+- `src/studio/domain/render.py`: implement:
+```python
+import hashlib
+import json
+from typing import Annotated
+
+from pydantic import Field
+
+def idempotency_key(
+    run_id: str,
+    script_version: int,
+    scene_id: str,
+    video_model: VideoModelConfig,
+) -> str:
+    payload = [run_id, script_version, scene_id, video_model.model_dump(mode="json")]
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+IdempotencyKey = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+Attempt = Annotated[int, Field(ge=1)]
+```
+  Add `RetryState(DomainModel)` fields `idempotency_key: IdempotencyKey`, `attempt: Attempt`, `max_attempts: int`, `last_error_kind: RenderErrorKind`, `last_error: Text`, `next_attempt_at: UtcTime`; `RenderJob(DomainModel)` required fields `id: str`, `run_id: str`, `script_version: int`, `scene_id: str`, `video_model: VideoModelConfig`, `idempotency_key: IdempotencyKey`, `created_at: UtcTime`, `updated_at: UtcTime`, defaults `status: JobStatus = JobStatus.PENDING`, `attempt: Attempt = 1`, `provider_job_id: Text | None = None`, `retry: RetryState | None = None`, `revision: int = Field(default=1, ge=1)`; `RenderResult(DomainModel)` fields `job_id: str`, `run_id: str`, `scene_id: str`, `idempotency_key: IdempotencyKey`, `clip_key: Text`, `duration_seconds: float = Field(gt=0)`, `cost_usd: UsdAmount`, `created_at: UtcTime`; `CompensationTask(DomainModel)` fields `id: str`, `run_id: str`, `kind: CompensationKind`, `object_keys: tuple[Text, ...]`, `reason: Text`, `status: CompensationStatus = CompensationStatus.PENDING`, `created_at: UtcTime`, `completed_at: UtcTime | None = None`.
+- `src/studio/domain/run.py`: implement `FilmRun(DomainModel)` required fields `id: str`, `brief: Text`, `script_model: Text`, `video_model: VideoModelConfig`, `created_at: UtcTime`, `updated_at: UtcTime`, defaults `status: RunStatus = RunStatus.CREATED`, `outcome: OutcomePath | None = None`, `stop_reason: Text | None = None`, `auto_approve_script: bool = False`, `script_version: int | None = Field(default=None, ge=1)`, `film_key: Text | None = None`. Implement read-only `ALLOWED_TRANSITIONS: Mapping[RunStatus, frozenset[RunStatus]] = MappingProxyType({...})` with exactly: `created -> drafting, cancelled, failed`; `drafting -> awaiting_approval, rendering, stopped_without_render, cancelled, failed`; `awaiting_approval -> drafting, rendering, stopped_without_render, cancelled, failed`; `rendering -> human_takeover, assembling, cancelled, failed`; `human_takeover -> rendering, cancelled, failed`; `assembling -> completed, cancelled, failed`; `completed`, `stopped_without_render`, `cancelled`, `failed` each mapped to `frozenset()`. Implement `InvalidTransition(ValueError)` with attributes `run_id: str`, `current: RunStatus`, `to: RunStatus` and message `f"invalid transition for run {run_id}: {current} -> {to}"`. Implement `transition(run: FilmRun, to: RunStatus, **changes: Any) -> FilmRun`: if `to not in ALLOWED_TRANSITIONS[run.status]` raise `InvalidTransition(run.id, run.status, to)`, otherwise return `evolve(run, status=to, **changes)`.
+- `src/studio/domain/audit.py`: implement `StateChange(DomainModel)` fields `field: Text`, `before: JsonValue`, `after: JsonValue`; `ModelUsage(DomainModel)` fields `model: str`, `prompt_tokens: int = Field(ge=0)`, `completion_tokens: int = Field(ge=0)`, `estimated_cost_usd: UsdAmount`; `AuditEvent(DomainModel)` fields `id: str`, `run_id: str`, `sequence: int = Field(ge=1)`, `at: UtcTime`, `actor: str`, `node: str`, `event: Text`, `changes: tuple[StateChange, ...] = ()`, `trace_id: Text | None = None`, `usage: ModelUsage | None = None`. Import `JsonValue` from `pydantic`.
+- `src/studio/domain/__init__.py`: import and `__all__` add `idempotency_key`, `IdempotencyKey`, `Attempt`, `RetryState`, `RenderJob`, `RenderResult`, `CompensationTask`, `FilmRun`, `ALLOWED_TRANSITIONS`, `transition`, `InvalidTransition`, `StateChange`, `ModelUsage`, `AuditEvent`.
+- `tests/builders.py`: add `make_run(**fields: Any) -> FilmRun` defaults `id=RUN_ID`, `brief="A brief"`, `script_model="script-1"`, `video_model=make_video_model()`, `created_at=NOW`, `updated_at=NOW`; `make_job(**fields: Any) -> RenderJob` defaults `id="job-001"`, `run_id=RUN_ID`, `script_version=1`, `scene_id="s01"`, `video_model=make_video_model()`, `idempotency_key=idempotency_key(RUN_ID, 1, "s01", video_model)`, `created_at=NOW`, `updated_at=NOW`; `make_result(**fields: Any) -> RenderResult` defaults from `make_job()` with `clip_key="clips/s01.mp4"`, `duration_seconds=2.0`, `cost_usd=Decimal("1.00")`, `created_at=NOW`.
+- `tests/domain/test_render.py`: add `test_idempotency_key_is_stable_and_hex`; `test_idempotency_key_changes_with_each_part` parameterized over run_id, script_version, scene_id, and video_model; `test_pinned_idempotency_vector` pinning `PINNED_IDEMPOTENCY_PAYLOAD = '["run-001",1,"s01",{"cost_per_second_usd":"0.50","model":"video-1","profile":"standard","provider":"fake","resolution":"720p"}]'`, asserting `json.dumps([...], sort_keys=True, separators=(",", ":"))` equals that payload and `idempotency_key(...)` equals `hashlib.sha256(PINNED_IDEMPOTENCY_PAYLOAD.encode("utf-8")).hexdigest()`; `test_render_result_and_idempotency_key_bounds` rejecting `duration_seconds <= 0`, 63-character/uppercase/non-hex idempotency keys, and accepting a 64-lowercase-hex key with positive duration; `test_attempt_bounds` rejecting `attempt=0` and accepting `attempt=1`.
+- `tests/domain/test_run.py`: add `test_allowed_transitions_match_approved_table` comparing `dict(ALLOWED_TRANSITIONS)` to the literal approved sets; `test_all_status_pairs_match_allowed_transitions` iterating every `RunStatus` pair, using `make_run(status=current)` and `transition`, expecting `InvalidTransition` exactly for disallowed pairs; `test_disallowed_transition_raises_invalid_transition_with_context` asserting `run_id`, `current`, `to`, and `isinstance(exc.value, ValueError)`; `test_allowed_transition_returns_new_model_and_validates_changes` asserting the returned status, original unchanged, and invalid `brief="   "` raises `ValidationError`; `test_final_statuses_have_no_outgoing_transition` for `completed`, `stopped_without_render`, `cancelled`, `failed`.
+- `tests/domain/test_audit.py`: add `test_audit_sequence_and_model_usage_token_bounds` rejecting `AuditEvent(sequence=0)`, rejecting negative `prompt_tokens` and `completion_tokens`, and accepting sequence 1 and zero tokens.
+- `tests/domain/test_exports.py`: extend the expected export set with every Phase 3 public name and assert all `studio.domain` imports succeed.
+- No teardown fixtures are needed: no processes, servers, sockets, clocks, or mutable global state are used.
 
 **Definition of done:**
-- [ ] `tests/test_render.py::test_idempotency_key_is_stable_and_hex` — behaviour 29: identical 64-char lowercase hex.
-- [ ] `tests/test_render.py::test_idempotency_key_changes_with_each_part` — behaviour 30: four single-part mutations, four different keys.
-- [ ] `tests/test_render.py::test_unknown_compensation_kind_is_rejected` — behaviour 31, with `test_compensation_task_kinds` as the accepted case.
-- [ ] `tests/test_run.py::test_transition_allows_listed_step` — behaviour 32.
-- [ ] `tests/test_run.py::test_transition_rejects_unlisted_step` — behaviour 33.
-- [ ] `tests/test_run.py::test_final_states_reject_every_transition` — behaviour 34.
-- [ ] `tests/test_run.py::test_every_status_pair_matches_table` — behaviour 35: all 100 ordered pairs.
-- [ ] `tests/test_audit.py::test_audit_event_rejects_naive_time` — behaviour 10 on a second real model.
-- [ ] `tests/test_exports.py::test_every_public_name_is_reexported` — behaviour 41.
-- [ ] `python -m pytest tests/test_render.py tests/test_run.py tests/test_audit.py tests/test_exports.py -v` exits 0.
+- [ ] `tests/domain/test_render.py`, tests listed above: prove spec behaviours 24–28.
+- [ ] `tests/domain/test_run.py`, tests listed above: prove spec behaviours 29–31.
+- [ ] `tests/domain/test_audit.py`, test `test_audit_sequence_and_model_usage_token_bounds`: prove spec behaviour 27 and the audit half of the boundary checks.
+- [ ] `tests/domain/test_exports.py`, extended export test: prove the Phase 3 portion of spec behaviour 3.
 
 **Verify:**
 ```bash
-python -m pytest tests/test_render.py tests/test_run.py tests/test_audit.py tests/test_exports.py -v
+python -m pytest tests/domain/test_render.py tests/domain/test_run.py tests/domain/test_audit.py tests/domain/test_exports.py -v
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 4: Browser contract, frontend workspace and CI
+## Phase 4: Contract, frontend lists, and CI
 <!-- phase: 4 -->
-<!-- targets: src/studio/domain/contract.py, contracts/domain.schema.json, tests/test_contract.py, package.json, package-lock.json, .nvmrc, frontend/package.json, frontend/tsconfig.json, frontend/src/domain.ts, frontend/tests/domain.test.ts, .github/workflows/ci.yml -->
-<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, src/studio/domain/script.py, src/studio/domain/policy.py, src/studio/domain/render.py, src/studio/domain/run.py, src/studio/domain/audit.py, src/studio/domain/__init__.py, tests/test_base.py, tests/test_enums.py, tests/test_script.py, tests/test_policy.py, tests/test_render.py, tests/test_run.py, tests/test_audit.py, tests/test_exports.py, pyproject.toml, uv.lock -->
+<!-- targets: src/studio/domain/contract.py, contracts/domain.schema.json, tests/domain/test_contract.py, tests/test_ci.py, frontend/src/domain.ts, frontend/src/domain.test.ts, .github/workflows/ci.yml -->
+<!-- frozen: src/studio/domain/base.py, src/studio/domain/enums.py, src/studio/domain/script.py, src/studio/domain/policy.py, src/studio/domain/render.py, src/studio/domain/run.py, src/studio/domain/audit.py, src/studio/domain/__init__.py, tests/test_skeleton.py, tests/domain/test_base.py, tests/domain/test_enums.py, tests/domain/test_script.py, tests/domain/test_policy.py, tests/domain/test_render.py, tests/domain/test_run.py, tests/domain/test_audit.py, tests/domain/test_exports.py -->
 
-**Goal:** `python -m studio.domain.contract` leaves `contracts/domain.schema.json` byte-identical to the generated text, and `npm test` proves `frontend/src/domain.ts` value lists equal the contract's.
+**Goal:** The browser contract is generated and checked for staleness, the seven TypeScript value lists match every contract enum, and CI runs the approved Python/web gates.
 
 **Changes:**
-- `src/studio/domain/contract.py` (new), imports `json`, `pathlib.Path`, `typing.Any`, `from studio.domain.enums import JobStatus, OutcomePath, RenderErrorKind, RunStatus`:
-  - `CONTRACT_PATH = Path(__file__).resolve().parents[3] / "contracts" / "domain.schema.json"`.
-  - Module-private `_TRANSIENT_RENDER_ERRORS = tuple(kind.value for kind in RenderErrorKind if kind.is_transient)`.
-  - Module-private `_SCHEMA: dict[str, Any]` equal to `{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://agentos.local/contracts/domain.schema.json", "title": "AgentOS domain contract", "description": "Browser-visible value lists for the AgentOS domain vocabulary.", "$defs": {...}}` where `$defs` has exactly these keys: `ApprovalDecision` (`["approved", "rejected", "auto_approved"]`), `CompensationKind` (`["delete_objects", "keep_clips"]`), `JobStatus` (`[member.value for member in JobStatus]`), `OutcomePath` (same for `OutcomePath`), `RenderErrorKind` (same for `RenderErrorKind`), `RunStatus` (same for `RunStatus`), `TransientRenderErrorKind` (`list(_TRANSIENT_RENDER_ERRORS)`); every entry is `{"type": "string", "enum": [...]}`.
-  - `def schema_text() -> str:` returns `json.dumps(_SCHEMA, indent=2, sort_keys=True) + "\n"`.
-  - `def write_contract(path: Path | None = None) -> Path:` resolves `target = CONTRACT_PATH if path is None else path`, calls `target.parent.mkdir(parents=True, exist_ok=True)`, `target.write_text(schema_text(), encoding="utf-8")`, returns `target`.
-  - `def main() -> None:` calls `write_contract()`.
-  - `if __name__ == "__main__": main()`.
-- `contracts/domain.schema.json`: create it by committing exactly what `write_contract()` produces (byte-for-byte, generated text only).
-- `tests/test_contract.py` (new): imports `pytest`-free assertions plus `studio.domain.contract` names and the enums.
-  `test_contract_file_matches_generated_text`: `CONTRACT_PATH.is_file()` and `CONTRACT_PATH.read_text(encoding="utf-8") == schema_text()` — this is the staleness gate (38).
-  `test_write_contract_writes_generated_text(tmp_path: Path)`: `write_contract(tmp_path / "domain.schema.json")` equals `schema_text()` (36).
-  `test_main_rewrites_committed_contract`: call `main()`, then re-assert file text equals `schema_text()` (idempotent CLI).
-  `test_contract_enums_match_domain_enums`: `json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))["$defs"][name]["enum"] == [member.value for member in enum]` for the four StrEnums, plus the three Literal lists.
-- `package.json` (new, root): `{"name": "agentos-studio", "private": true, "workspaces": ["frontend"], "scripts": {"test": "npm run test --workspace frontend", "typecheck": "npm run typecheck --workspace frontend"}}`.
-- `package-lock.json`: create by running `npm install` once from the repository root after the two `package.json` files and `.nvmrc` exist, then commit it. Do not hand-edit it.
-- `.nvmrc` (new): file content is exactly `22` followed by one newline.
-- `frontend/package.json` (new): `{"name": "studio-frontend", "private": true, "type": "module", "scripts": {"typecheck": "tsc --noEmit", "test": "vitest run"}, "devDependencies": {"typescript": "7.1.2", "vitest": "5.1.2"}}`.
-- `frontend/tsconfig.json` (new): `{"compilerOptions": {"target": "ES2022", "lib": ["ES2022"], "module": "ESNext", "moduleResolution": "Bundler", "resolveJsonModule": true, "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "noUnusedLocals": true, "noUnusedParameters": true, "noEmit": true}, "include": ["src", "tests"]}`.
-- `frontend/src/domain.ts` (new), each list declared `as const` in the contract's order, each with a matching union type:
-  `runStatuses` (10 values) + `type RunStatus`; `outcomePaths` (4) + `type OutcomePath`; `jobStatuses` (6) + `type JobStatus`; `renderErrorKinds` (6) + `type RenderErrorKind`; `transientRenderErrorKinds` (`"timeout", "rate_limited", "server_error"`) + `type TransientRenderErrorKind`; `compensationKinds` (`"delete_objects", "keep_clips"`) + `type CompensationKind`; `approvalDecisions` (`"approved", "rejected", "auto_approved"`) + `type ApprovalDecision`. Every type is `(typeof <list>)[number]`.
-- `frontend/tests/domain.test.ts` (new): `import contract from "../../contracts/domain.schema.json";`, `import { describe, expect, it } from "vitest";`, imports the seven lists; one `it("matches the contract value lists")` asserting `expect(runStatuses).toEqual(contract.$defs.RunStatus.enum)` and the same `toEqual` for `outcomePaths`, `jobStatuses`, `renderErrorKinds`, `transientRenderErrorKinds`, `compensationKinds`, `approvalDecisions`. `toEqual` is exact, so any single differing value fails (40).
-- `.github/workflows/ci.yml` (new): `name: ci`; `on: {pull_request: {}, push: {branches: [main]}}`; top-level `permissions: {contents: read}`; job `python` on `ubuntu-latest` with steps `actions/checkout@v4`, `astral-sh/setup-uv@v6`, `uv sync --locked`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run python -m pytest -q`; job `frontend` on `ubuntu-latest` with steps `actions/checkout@v4`, `actions/setup-node@v4` (`node-version-file: .nvmrc`, `cache: npm`), `npm ci`, `npm run typecheck`, `npm test`.
+- `src/studio/domain/contract.py`: implement:
+```python
+import json
+from pathlib import Path
+
+from pydantic.json_schema import models_json_schema
+
+from studio.domain import (
+    ApprovalGrant,
+    AuditEvent,
+    CompensationTask,
+    FilmRun,
+    FilmScript,
+    PolicyDecision,
+    RenderJob,
+    RenderResult,
+)
+
+BROWSER_MODELS = (
+    ApprovalGrant,
+    AuditEvent,
+    CompensationTask,
+    FilmRun,
+    FilmScript,
+    PolicyDecision,
+    RenderJob,
+    RenderResult,
+)
+
+def schema_text() -> str:
+    schema, _definitions = models_json_schema(
+        [(model, "serialization") for model in BROWSER_MODELS],
+        by_alias=True,
+    )
+    return json.dumps(schema, indent=2, sort_keys=True) + "\n"
+
+def main() -> None:
+    path = Path("contracts/domain.schema.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(schema_text(), encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
+```
+- `contracts/domain.schema.json`: create by running `python -m studio.domain.contract` from the repository root after `contract.py` exists; commit the exact output.
+- `tests/domain/test_contract.py`: add `_assert_current(path: Path) -> None` that asserts `path.read_text(encoding="utf-8") == schema_text()`. Add `test_committed_contract_is_current`, `test_missing_contract_fails` using `tmp_path / "missing.json"` and `pytest.raises(FileNotFoundError)`, `test_stale_contract_fails` writing `"{}\n"` to `tmp_path` and expecting `AssertionError`, `test_cli_writes_schema` using `monkeypatch.chdir(tmp_path)` and `runpy.run_module("studio.domain.contract", run_name="__main__")`, `test_schema_text_is_sorted_indented_json` asserting `text == json.dumps(json.loads(text), indent=2, sort_keys=True) + "\n"`, and `test_browser_models_order` asserting the exact `BROWSER_MODELS` tuple.
+- `tests/test_ci.py`: add `test_ci_workflow_contract` reading `.github/workflows/ci.yml`; assert it contains `pull_request:`, `push:`, `branches: [main]`, `permissions:\n  contents: read`, `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`, `uv sync --locked`, `ruff check .`, `ruff format --check .`, `mypy`, `python -m pytest -q`, `npm ci`, `npm run typecheck`, `npm test`, and all three pinned action refs.
+- `frontend/src/domain.ts`: export seven `as const` arrays with exact values/order: `RUN_STATUSES = ["created","drafting","awaiting_approval","rendering","human_takeover","assembling","completed","stopped_without_render","cancelled","failed"]`, `OUTCOME_PATHS = ["success","stop_without_render","retry_with_same_idempotency_key","human_takeover"]`, `JOB_STATUSES = ["pending","submitted","retry_scheduled","human_takeover","succeeded","cancelled"]`, `RENDER_ERROR_KINDS = ["timeout","rate_limited","server_error","content_moderation","conflict","provider_rejected"]`, `APPROVAL_DECISIONS = ["approved","rejected","auto_approved"]`, `COMPENSATION_KINDS = ["delete_objects","keep_clips"]`, `COMPENSATION_STATUSES = ["pending","done"]`. Add derived union types `RunStatus`, `OutcomePath`, `JobStatus`, `RenderErrorKind`, `ApprovalDecision`, `CompensationKind`, `CompensationStatus` via `(typeof ARRAY)[number]`.
+- `frontend/src/domain.test.ts`: import `{ describe, expect, it } from "vitest"`, import `contract from "../../contracts/domain.schema.json"`, import the seven arrays from `./domain`. Implement a recursive `collectEnums(value: Json, found: Map<string, string[]> = new Map())` that finds every object property named `enum` whose value is an array of strings, dedupes by `JSON.stringify(enumValues)`, and recursively visits arrays/objects. Test `matches every enum in the JSON contract`: assert `collectEnums(contract as Json).size === 7`, then compare the sorted JSON-stringified contract enum lists with the sorted JSON-stringified seven frontend arrays, so missing, extra, changed, or reordered members fail.
+- `.github/workflows/ci.yml`: create with `name: ci`; triggers `pull_request:` and `push: branches: [main]`; `permissions: contents: read`; concurrency `group: ci-${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`. Job `python` on `ubuntu-latest`: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`, `astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951`, run `uv sync --locked`, then one bash step sourcing `.venv/bin/activate` and running `ruff check .`, `ruff format --check .`, `mypy`, `python -m pytest -q`. Job `web` on `ubuntu-latest`: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`, `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` with `node-version-file: .nvmrc`, then `npm ci`, `npm run typecheck`, `npm test`.
+- No teardown fixtures are needed: the contract test uses `tmp_path`, the CI test only reads a file, and Vitest is in-process.
 
 **Definition of done:**
-- [ ] `tests/test_contract.py::test_contract_file_matches_generated_text` — behaviours 37 and 38: the committed file equals the generated text, so any stale byte fails.
-- [ ] `tests/test_contract.py::test_write_contract_writes_generated_text(tmp_path)` — behaviour 36: the writer produces the same text at a caller-supplied path.
-- [ ] `tests/test_contract.py::test_main_rewrites_committed_contract` — behaviour 36 via the module entry point, idempotent on the repository file.
-- [ ] `tests/test_contract.py::test_contract_enums_match_domain_enums` — the contract's enum arrays are the Python enum values in declaration order.
-- [ ] `frontend/tests/domain.test.ts`, test `matches the contract value lists` — behaviours 39 and 40: exact array equality for all seven lists, so one changed value fails.
-- [ ] CLI check: `python -m studio.domain.contract` runs from the repository root, exits 0, and leaves `contracts/domain.schema.json` unchanged (asserted by the pytest that follows it in the Verify block).
-- [ ] CI check (reviewed, not runnable offline): `.github/workflows/ci.yml` has top-level `permissions: contents: read`, triggers on `pull_request` and `push` to `main`, and its steps invoke ruff check, ruff format check, mypy, pytest, `npm run typecheck`, `npm test`.
+- [ ] `tests/domain/test_contract.py`, tests listed above: prove spec behaviours 32–34, including missing/stale failure and CLI writing equal to `schema_text()`.
+- [ ] `frontend/src/domain.test.ts`, test `matches every enum in the JSON contract`: prove spec behaviour 35.
+- [ ] `tests/test_ci.py`, test `test_ci_workflow_contract`: prove spec behaviour 36 by inspecting triggers, permissions, concurrency, jobs, commands, and pinned actions.
+- [ ] `python -m studio.domain.contract` exits 0 from the repository root and writes `contracts/domain.schema.json` equal to `schema_text()`.
 
 **Verify:**
 ```bash
-python -m studio.domain.contract && python -m pytest tests/test_contract.py -v && npm test
+python -m pytest tests/domain/test_contract.py tests/test_ci.py -v
+npm run typecheck --workspace frontend
+npm test --workspace frontend
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
 ## Risks
-
-- **Frozen-model assignment error type**: Pydantic 2.14.4 raises `ValidationError` (error type `frozen_instance`) on attribute assignment. If it raises `TypeError` instead, `Phase 1::test_assignment_after_construction_is_rejected` fails first and names the problem; change the expected exception, not the model config.
-- **`filterwarnings = ["error"]` is strict**: a third-party deprecation warning during collection fails every phase's Verify. Caught in Phase 1's block; fix with a targeted `filterwarnings` entry naming the exact message, never a blanket ignore.
-- **Formatting/lint drift**: phases 1–3 do not run ruff in Verify, so `ruff format --check .` and `ruff check .` can only fail once CI exists (Phase 4). Phase 4's CI check and the final verification catch it; the fix is a mechanical `uv run ruff format .` on the offending branch.
-- **Lockfile generation needs network once**: `uv lock` and `npm install` are build-time steps for Phases 1 and 4. If they are skipped, `uv sync --locked` fails at install and `npm ci` fails before any test runs.
-- **Vitest importing `../../contracts/domain.schema.json`** relies on Vite transforming a JSON module outside the `frontend` package root; if resolution fails, Phase 4's `npm test` fails and the fallback is reading the file with `node:fs` plus `@types/node` in `frontend/package.json`.
-- **TypeScript 7.1.2 CLI**: `tsc --noEmit` under TS 7 must accept `moduleResolution: "Bundler"`; if not, Phase 4's `npm run typecheck` fails and `moduleResolution` becomes `"NodeNext"` together with `"module": "NodeNext"`.
-- **`hatchling==1.27.0` pin**: if that exact wheel is unavailable in the builder's index, `uv sync` fails in Phase 1; the fix is to repin the build backend, which is a plan revision, not a retry.
-- **Hand-written contract vs. Python models**: the contract carries value lists only, so it cannot drift from model fields, but it also cannot catch a model field rename. The Vitest equality test guards only the lists; model-schema drift is caught by nothing until a later piece adds model schemas.
+- Lockfile generation for `uv.lock` and `package-lock.json` can fail or drift; Phase 1’s skeleton test checks presence and exact dependency pins, and final `uv sync --locked` / `npm ci` will catch mismatches.
+- Pydantic’s schema shape or Decimal JSON serialization may differ from the pinned payload assumptions; Phase 3’s pinned idempotency test and Phase 4’s contract/frontend tests catch recipe drift.
+- The frontend JSON import path depends on `frontend/src/domain.test.ts` reaching `../../contracts/domain.schema.json`; Phase 4’s Vitest and typecheck commands catch path or `resolveJsonModule` mistakes.
+- The CI Python job needs the virtualenv activated before `ruff`, `mypy`, and `pytest`; Phase 4’s `test_ci.py` checks the workflow text, and the actual CI run catches activation/command errors.
+- Strict mypy/ruff could surface issues in existing `tools/filmkit` files; the approved per-file exceptions are applied in Phase 1, and final CI runs the real gates.
 
 ## Open questions
-
-- **`ALLOWED_TRANSITIONS` edges** are not enumerated by the approved design. Assumption: Phase 3 fixes the table quoted there (`created → drafting/cancelled/failed`, `drafting → awaiting_approval/stopped_without_render/cancelled/failed`, `awaiting_approval → rendering/stopped_without_render/cancelled/failed`, `rendering → assembling/human_takeover/failed`, `human_takeover → rendering/cancelled/failed`, `assembling → completed/failed`, and no outgoing edges from `completed`, `stopped_without_render`, `cancelled`, `failed`). Behaviour 35 is proven against whatever table ships, but the creative choice of edges needs owner sign-off.
-- **Final states** are assumed to be exactly `completed`, `stopped_without_render`, `cancelled`, `failed`; behaviour 34's test parametrizes those four.
-- **`RetryState`, `RenderJob`, `RenderResult` fields** are not specified, so Piece 1 ships them as field-less frozen models and adds no invented names; only `CompensationTask.kind` exists.
-- **`PolicyInput.estimated_render_cost_usd` formula** is unspecified. Assumption: `video_model.cost_per_second_usd * sum(scene.duration_seconds)`, asserted in `tests/test_policy.py::test_estimated_render_cost_is_decimal`; confirm before a later piece bills against it.
-- **Browser-visible model set** is not enumerated, so `contracts/domain.schema.json` ships the value lists (`$defs` of the four enums plus `ApprovalDecision`, `CompensationKind`, `TransientRenderErrorKind`) and no per-model object schemas. The done-when tests (staleness pytest, Vitest list comparison) are fully met; model-level schemas arrive when a UI piece names the models it reads.
-- **TypeScript export names** are unspecified. Assumption: lower-camel `as const` arrays named after the enum/union plus an identically named union type, listed in Phase 4.
-- **Uniqueness scope for behaviour 20** is assumed per collection (character ids among characters, scene ids among scenes, evidence ids among evidence), not across collections.
-- **`transition` does not update `updated_at`**: no auto-stamping is specified, so callers pass it through `**changes`; `outcome` and `stop_reason` default to `None` on `FilmRun` to keep test fixtures short.
-- **`StateChange.before` / `after`** have no stated type; they are annotated `typing.Any` so audit values are not narrowed ahead of the store piece.
-- **`idempotency_key` argument types** are assumed `str, int, str, str` (the `video_model` part is the provider model name string, not `VideoModelConfig`).
-- **Build-backend pin** `hatchling==1.27.0` is not in "Facts the plan must not guess"; it follows the "dependencies pinned exactly" rule and may need repinning.
-- **CI action versions** (`actions/checkout@v4`, `astral-sh/setup-uv@v6`, `actions/setup-node@v4`) are not in the approved facts; they are the only unpinned references and cannot be exercised offline.
+- The approved design does not give concrete types for several id/name/text fields. Assumption: fields not annotated as `Text`, `UsdAmount`, `UtcTime`, `SceneId`, `FiniteFloat`, enum, or bounded numeric use plain `str`, with no extra validation, matching the spec’s “only constraints explicitly stated” assumption.
+- The literal pinned idempotency key was not supplied. Assumption: the test records the exact pinned JSON payload plus its independent SHA-256 computation, which is deterministic and fails if the recipe changes; replace it with the literal 64-character digest if the review gate requires one.
+- The project metadata name is set to `studio` because no separate distribution name was supplied; this does not affect the import package layout.
+- TypeScript union type names are derived as singular names from the seven arrays; no hand-written object types are added.
 
 ## Hand back
 When every phase is built and its Verify block passes:
