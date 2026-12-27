@@ -25,3 +25,14 @@
   - Ids, names, titles, prompts and descriptions are `Text`, as `docs/phase-1.md` has them; the plan took them for plain `str`. `ApprovalGrant.script_version` starts at 1.
   - The error messages are shorter than planned; they still name the scene and the ids.
   - `tests/builders.py` has a builder for every nested object too, with a snail film as its example.
+
+## Phase 3: Render, run, and audit
+
+- **Status**: done
+- **Files**: `src/studio/domain/{render,run,audit,__init__}.py`, `tests/builders.py`, `tests/domain/{test_render,test_run,test_audit}.py`
+- **Built**: the name of a paid job, which stays the same for the same work; the steps a run's status may take; one line of its history.
+- **Verify**: `python -m pytest tests/domain/test_render.py tests/domain/test_run.py tests/domain/test_audit.py tests/domain/test_exports.py -v`: 135 passed. Also ruff and mypy: clean.
+- **Deviations**:
+  - `test_the_key_is_pinned` holds the 64 digits themselves. The planned test would have hashed the text again, and passed with a changed recipe.
+  - The table of steps isn't written down a second time in the tests. They check which statuses lead to each one instead, first of all to `rendering`, where money is spent.
+  - Ids are `Text` and scene ids `SceneId`, as `docs/phase-1.md` has them; `max_attempts` and `script_version` start at 1.
