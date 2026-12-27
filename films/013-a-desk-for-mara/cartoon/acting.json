@@ -1,0 +1,347 @@
+{
+  "film": "013-a-desk-for-mara",
+  "source": "ollama",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "up"
+        },
+        {
+          "line": "1-p1-1",
+          "at": "end",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "down"
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "desk"
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "desk"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "1-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "board"
+      },
+      "cues": [
+        {
+          "line": "1-p3-1",
+          "at": "start",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "1-p3-2",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "board"
+        },
+        {
+          "line": "1-p3-3",
+          "at": "start",
+          "who": "prop-2",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "1-p3-4",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "sly"
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "page"
+      },
+      "cues": [
+        {
+          "line": "2-p1-1",
+          "at": "start",
+          "who": "page",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "page"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "end",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "slip"
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "start",
+          "who": "slip",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "slip"
+        }
+      ]
+    },
+    "2-p3": {
+      "camera": {
+        "move": "pan-left",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p3-1",
+          "at": "start",
+          "who": "mara",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "2-p3-2",
+          "at": "start",
+          "who": "bo",
+          "do": "point",
+          "to": "page"
+        },
+        {
+          "line": "2-p3-4",
+          "at": "start",
+          "who": "bo",
+          "do": "face",
+          "to": "calm"
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "lamps"
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "start",
+          "who": "quill",
+          "do": "point",
+          "to": "lamps"
+        },
+        {
+          "line": "3-p1-2",
+          "at": "start",
+          "who": "quill",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "camera"
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "desk"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "3-p2-4",
+          "at": "start",
+          "who": "tomas",
+          "do": "point",
+          "to": "camera"
+        }
+      ]
+    },
+    "3-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "desk"
+      },
+      "cues": [
+        {
+          "line": "3-p3-1",
+          "at": "start",
+          "who": "quill",
+          "do": "reach",
+          "to": "desk"
+        },
+        {
+          "line": "3-p3-2",
+          "at": "start",
+          "who": "quill",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "desk"
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "start",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "pip"
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "pip",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "pip",
+          "do": "point",
+          "to": "desk"
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "start",
+          "who": "mara",
+          "do": "walk-in",
+          "to": "right"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "start",
+          "who": "ledger",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "mara",
+          "do": "point",
+          "to": "desk"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "pull-back",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "start",
+          "who": "reel",
+          "do": "slide",
+          "to": "mara"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "tomas",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p3-3",
+          "at": "start",
+          "who": "mara",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    }
+  }
+}
