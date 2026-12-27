@@ -1,0 +1,173 @@
+{
+  "people": {
+    "tomas": {
+      "name": "Tomas"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "quill": {
+      "name": "Quill"
+    },
+    "bo": {
+      "name": "Bo"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ],
+      "voice": "bm_lewis"
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ],
+      "voice": "am_puck",
+      "pace": 1.05
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ],
+      "voice": "bf_emma"
+    },
+    "quill": {
+      "name": "Quill",
+      "speakers": [
+        "Quill"
+      ],
+      "voice": "bm_fable",
+      "pace": 0.95
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ],
+      "voice": "bf_isabella",
+      "pace": 0.95
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "scrap",
+        "scrap",
+        "scrap",
+        "camera"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "suitcase"
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "plug",
+        "suitcase"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "clock",
+        "ledger"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "lamps",
+        "ledger"
+      ]
+    },
+    "2-p3": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "hatch"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "suitcase",
+        "key"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "bo"
+      ],
+      "props": [
+        "scrap"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "camera",
+        "snail"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "quill"
+      ],
+      "props": [
+        "suitcase",
+        "ticket"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "tomas"
+      ],
+      "props": [
+        "ledger",
+        "ledger",
+        "tray"
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "pip"
+      ],
+      "props": [
+        "desk",
+        "suitcase"
+      ]
+    }
+  }
+}
