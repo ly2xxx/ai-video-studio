@@ -1,0 +1,131 @@
+{
+  "people": {
+    "tomas": {
+      "name": "Tomas"
+    },
+    "pip": {
+      "name": "Pip"
+    },
+    "mara": {
+      "name": "Mara"
+    },
+    "bo": {
+      "name": "Bo"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "tomas": {
+      "name": "Tomas",
+      "speakers": [
+        "Tomas"
+      ]
+    },
+    "mara": {
+      "name": "Mara",
+      "speakers": [
+        "Mara"
+      ]
+    },
+    "bo": {
+      "name": "Bo",
+      "speakers": [
+        "Bo"
+      ]
+    },
+    "pip": {
+      "name": "Pip",
+      "speakers": [
+        "Pip"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "tomas",
+        "pip"
+      ],
+      "props": [
+        "reel"
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "snail"
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "bo",
+        "pip"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "2-p2": {
+      "people": [
+        "tomas",
+        "bo"
+      ],
+      "props": [
+        "ledger",
+        "reel"
+      ]
+    },
+    "3-p1": {
+      "people": [
+        "mara"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "3-p2": {
+      "people": [
+        "mara",
+        "bo"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "3-p3": {
+      "people": [
+        "bo",
+        "mara",
+        "tomas"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "pip",
+        "mara"
+      ],
+      "props": [
+        "ledger"
+      ]
+    },
+    "4-p2": {
+      "people": [
+        "mara",
+        "bo",
+        "tomas"
+      ],
+      "props": [
+        "snail"
+      ]
+    }
+  }
+}
