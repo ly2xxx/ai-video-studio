@@ -460,6 +460,7 @@ def test_an_open_order_is_told_of_even_when_its_provider_is_gone(site: Site) -> 
 
     class Dies(Video):
         async def submit(self, request: VideoRequest) -> ProviderJob:
+            await super().submit(request)
             raise SystemExit
 
     with pytest.raises(SystemExit):
