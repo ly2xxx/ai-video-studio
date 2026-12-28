@@ -32,6 +32,13 @@ readOnlyRootFilesystem: true
 capabilities: { drop: [ALL] }
 {{- end }}
 
+{{- /* The names that the web server and the API answer to. */ -}}
+{{- define "studio.hosts" -}}
+{{- $hosts := .Values.frontend.hosts }}
+{{- if .Values.ingress.enabled }}{{ $hosts = append $hosts .Values.ingress.host }}{{ end }}
+{{- join " " $hosts }}
+{{- end }}
+
 {{- define "studio.probes" -}}
 startupProbe:
   httpGet: { path: /healthz, port: http }

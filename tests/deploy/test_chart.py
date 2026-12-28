@@ -131,7 +131,9 @@ def test_two_of_a_kind_never_leave_together(render: Render) -> None:
 def test_the_ingress_name_is_one_that_the_studio_answers_to(render: Render) -> None:
     objects = render("external")
     assert objects["Ingress", "studio"]["spec"]["rules"][0]["host"] == "studio.example.com"
-    assert "studio.example.com" in environment(pods(objects)["studio-frontend"])["STUDIO_HOSTS"].split()
+    names = environment(pods(objects)["studio-frontend"])["STUDIO_HOSTS"]
+    assert names.split() == ["localhost", "127.0.0.1", "studio.example.com"]
+    assert environment(pods(objects)["studio-api"])["STUDIO_ALLOWED_HOSTS"] == names
 
 
 @pytest.mark.parametrize(

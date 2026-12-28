@@ -27,3 +27,18 @@ A provider that forgets keys gets an order once: it is written down before it is
 - `tests/e2e/film_house.py` didn't have to change: whether the house keeps keys is said in the test's catalog.
 - `test_provider_answer_clears_order_open` is part of `test_order_open_saved_before_submit_only_without_key_provider`. One more test than planned: two workers with one message order once.
 - A failure always has a message (`Text`), so there is no wording for an empty one.
+
+## Phase 3: Only known names
+
+**Status:** built.
+
+**Files:** `src/studio/settings.py`, `src/studio/api/{access,app}.py`, `docker-compose.yml`, `deploy/helm/ai-video-studio/{values.yaml,templates/_helpers.tpl,templates/api.yaml,templates/frontend.yaml}`, `tests/api/{conftest,test_access}.py`, `tests/store/test_settings.py`, `tests/test_compose.py`, `tests/deploy/test_chart.py`.
+
+The API answers only to the names in `STUDIO_ALLOWED_HOSTS`, before anything else is asked, and to every name for its health. Compose and the chart give it the names that the web server has.
+
+**Verify:** `python -m pytest tests/api/test_access.py tests/store/test_settings.py tests/test_compose.py tests/deploy/test_chart.py -q`: exit 0, 77 passed. A started API answered `/healthz` with 200 for `10.1.2.3:8000` and `evil.test`, and `/api/runs` with 421 for both and with 200 for `localhost:8080` and `[::1]:8123`.
+
+**Deviations:**
+- The names are checked by a pattern in the type and by `IPv6Address`, not by a `field_validator`. It refuses what the plan lists, and more, such as `a/b`.
+- A request with two `Host` headers is refused instead of going by the first.
+- The chart's test is the one that exists for the Ingress, with the API added, instead of a second one with other names.

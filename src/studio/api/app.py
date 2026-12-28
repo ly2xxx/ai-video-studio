@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Query, Response, UploadFile
 
-from studio.api.access import Actor, OwnPagesOnly, TokenCheck, describe_token
+from studio.api.access import Actor, KnownHostsOnly, OwnPagesOnly, TokenCheck, describe_token
 from studio.api.errors import ApiError, Refusal, add_error_handlers
 from studio.api.uploads import BodyLimit, read_sources
 from studio.api.views import AuditTrail, FilmLinks, Health, ResumeScene, RunPage, RunView
@@ -25,7 +25,8 @@ def create_app(container: Container) -> FastAPI:
     app = FastAPI(title="AI Video Studio", version="1", responses={"default": {"model": ApiError}})
     app.add_middleware(BodyLimit)
     app.add_middleware(TokenCheck, expected=container.settings.api_token)
-    app.add_middleware(OwnPagesOnly)  # the last one is asked first
+    app.add_middleware(OwnPagesOnly)
+    app.add_middleware(KnownHostsOnly, hosts=container.settings.allowed_hosts)  # the last one is asked first
     add_error_handlers(app)
     app.include_router(_health_routes(container))
     app.include_router(_studio_routes(container))
