@@ -25,6 +25,9 @@ Two repairs from the quality check of the finished studio (issue 208). They are 
 - `make_video_model` in `tests/builders.py` is the offline model. `tests/fixtures/opa/input.json` and the example in `docs/policy.md` are the same JSON, and a test compares it with a real `PolicyInput`.
 - `tests/api/conftest.py` makes `TestClient(create_app(container), …)`, whose host is `testserver`.
 - `frontend/src/domain.ts` lists every enum's values, and a test compares them with the contract. `frontend/tests/fake-studio.ts` has `MODEL` and `makeJob`.
+- That test is `frontend/src/domain.test.ts`, not in `frontend/tests/`. `npm run typecheck --workspace frontend` exists.
+- `idempotency_key(run_id, script_version, scene_id, video_model)` is a function in `src/studio/domain/render.py`, no method. `SceneChange` has `prompt` and `video_model`; `ResumeScene` has `prompt` and `video_profile`.
+- The page's texts are written with the straight apostrophe `'`, as the tests that exist expect.
 - The last middleware added in `create_app` is asked first. `answer_with(status, code, message)` makes every error's answer.
 - Kubernetes calls `/healthz` and `/readyz` with the pod's address as `Host`. Nginx hands the browser's `Host` on to the API (`$http_host`, with its port), refuses names outside `STUDIO_HOSTS` with 421, and leaves its own `/healthz` open.
 
@@ -43,6 +46,8 @@ Targets: `src/studio/domain/**`, `src/studio/gateways/**`, `contracts/**`, `docs
 - The builder, the fake studio's `MODEL`, the OPA input and `docs/policy.md` say `true`. `makeJob` gets `order_open: false`.
 - Tests: the key is the same with the flag on and off; the catalog's two profiles; `answer_lost` for both adapters and every case above.
 
+Verify, exactly: `python -m pytest tests/domain tests/gateways tests/policy -q && npm exec --workspace frontend -- vitest run src/domain.test.ts && npm run typecheck --workspace frontend`
+
 ## Phase 2: A lost answer waits for a person
 
 Targets: `src/studio/worker/render_service.py`, `src/studio/graph/service.py`, `src/studio/domain/next_step.py`, `src/studio/api/views.py`, `contracts/**`, `frontend/src/api/schema.ts`, `tests/worker/test_render_service.py`, `tests/graph/scenes.py`, `tests/graph/test_takeover.py`, `tests/domain/test_next_step.py`, `tests/api/test_film.py`, `tests/e2e/test_four_paths.py`.
@@ -58,6 +63,8 @@ Targets: `src/studio/worker/render_service.py`, `src/studio/graph/service.py`, `
 - Tests in the worker: lost, one order, no retry, the other clips kept; refused with 429, tried again, one bill; a worker that dies after the order, the wait, then the person, and no second order. Existing tests keep passing, because the builder's model keeps keys.
 - End to end: the film house keeps keys in the tests that exist, which stay as they are. With a house that doesn't: `[lost]` ends as `human_takeover` with three orders for three scenes and `answer_lost`, and `{}` to the resume route then orders that scene once more; `[busy]` ends as `success`.
 
+Verify, exactly: `python -m pytest tests/worker/test_render_service.py tests/graph/test_takeover.py tests/domain/test_next_step.py tests/api/test_film.py tests/e2e/test_four_paths.py -q && npm run typecheck --workspace frontend`
+
 ## Phase 3: Only known names
 
 Targets: `src/studio/settings.py`, `src/studio/api/access.py`, `src/studio/api/app.py`, `docker-compose.yml`, `deploy/helm/ai-video-studio/**`, `tests/api/conftest.py`, `tests/api/test_access.py`, `tests/store/test_settings.py`, `tests/test_compose.py`, `tests/deploy/test_chart.py`.
@@ -68,6 +75,8 @@ Targets: `src/studio/settings.py`, `src/studio/api/access.py`, `src/studio/api/a
 - Compose: the API and the frontend share one value by a YAML anchor. Helm: a helper `studio.hosts` (`frontend.hosts`, and `ingress.host` when the Ingress is on) fills `STUDIO_HOSTS` of the frontend and `STUDIO_ALLOWED_HOSTS` of the API.
 - Tests: a foreign, an empty and a look-alike name are refused, and no run exists afterwards; health is answered for each of them; own names with and without port, in capitals and as `[::1]:8000` work; the settings; both deployments give the API the names of the frontend.
 
+Verify, exactly: `python -m pytest tests/api/test_access.py tests/store/test_settings.py tests/test_compose.py tests/deploy/test_chart.py -q`
+
 ## Phase 4: Promise only what is kept
 
 Targets: `frontend/src/parts/scene-row.tsx`, `frontend/tests/film.test.tsx`, `README.md`, `docs/design.md`.
@@ -76,3 +85,5 @@ Targets: `frontend/src/parts/scene-row.tsx`, `frontend/tests/film.test.tsx`, `RE
 - A scene with the failure `answer_lost` says: "Look in the provider's account first. If the clip isn't there, render the scene again, changed or as it is. The clips that are finished stay as they are." The button sends `{prompt: null, video_profile: null}` when nothing was changed.
 - `README.md` and `docs/design.md`: "retries that never pay twice" becomes "retries that don't pay twice". Their tables say that a busy provider is asked again under the same key, and that a lost answer is, too, when the provider keeps the key, and goes to `human_takeover` when it doesn't.
 - Tests: the note with and without the promise; a scene whose answer was lost is sent as it is.
+
+Verify, exactly: `npm exec --workspace frontend -- vitest run tests/film.test.tsx && npm run typecheck --workspace frontend`
