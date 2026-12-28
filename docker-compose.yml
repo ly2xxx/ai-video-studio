@@ -97,6 +97,9 @@ services:
 
   migrate:
     <<: *studio
+    # Runs the same code as api, only the command differs — so it needs its own tag,
+    # otherwise it and api both try to name their image ai-video-studio/api:local.
+    image: ai-video-studio/migrate:local
     command: ["python", "-m", "studio.migrate"]
     depends_on:
       postgres: { condition: service_healthy }
