@@ -27,3 +27,7 @@ def test_the_proxy_never_asks_for_a_clip_twice_by_itself() -> None:
     """Each time is paid. Left alone, LiteLLM tries three times."""
     proxy = yaml.safe_load((ROOT / "deploy/helm/ai-video-studio/files/litellm.yaml").read_text(encoding="utf-8"))
     assert proxy["router_settings"]["num_retries"] == 0
+
+
+def test_compose_shares_host_anchor() -> None:
+    assert SERVICES["api"]["environment"]["STUDIO_ALLOWED_HOSTS"] == SERVICES["frontend"]["environment"]["STUDIO_HOSTS"]

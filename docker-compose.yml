@@ -14,6 +14,9 @@ x-plain: &plain
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 
+# The names that the web server and the API answer to. Any other is refused, so no website can use its own.
+x-hosts: &hosts localhost 127.0.0.1 [::1]
+
 x-studio: &studio
   <<: *plain
   build: &build
@@ -28,6 +31,7 @@ x-studio: &studio
     STUDIO_S3_REGION: garage
     STUDIO_S3_ENDPOINT_URL: http://storage:3900
     STUDIO_S3_PUBLIC_ENDPOINT_URL: http://localhost:${STORAGE_PORT:-3900}
+    STUDIO_ALLOWED_HOSTS: *hosts
     STUDIO_EMBEDDING_PROFILE: ${STUDIO_EMBEDDING_PROFILE:-mock}
     STUDIO_OTLP_ENDPOINT: ${STUDIO_OTLP_ENDPOINT:-}
     AWS_ACCESS_KEY_ID: &storage-key GK000000000000000000000000
@@ -136,7 +140,7 @@ services:
       dockerfile: docker/frontend.Dockerfile
     image: ai-video-studio/frontend:local
     environment:
-      STUDIO_HOSTS: localhost 127.0.0.1
+      STUDIO_HOSTS: *hosts
       STUDIO_STORAGE_ORIGIN: http://localhost:${STORAGE_PORT:-3900}
     ports: ["127.0.0.1:${STUDIO_PORT:-8080}:8080"]
     depends_on:

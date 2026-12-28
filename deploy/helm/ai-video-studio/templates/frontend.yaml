@@ -1,6 +1,4 @@
 {{- $part := dict "root" . "component" "frontend" }}
-{{- $hosts := .Values.frontend.hosts }}
-{{- if .Values.ingress.enabled }}{{ $hosts = append $hosts .Values.ingress.host }}{{ end }}
 {{- $bucket := printf "https://%s.s3.%s.amazonaws.com" .Values.storage.bucket .Values.storage.region }}
 apiVersion: apps/v1
 kind: Deployment
@@ -29,7 +27,7 @@ spec:
             - name: STUDIO_API
               value: {{ .Release.Name }}-api.{{ .Release.Namespace }}.svc.cluster.local:8000
             - name: STUDIO_HOSTS
-              value: {{ join " " $hosts | quote }}
+              value: {{ include "studio.hosts" . | quote }}
             # Films come straight from the storage.
             - name: STUDIO_STORAGE_ORIGIN
               value: {{ .Values.storage.publicEndpointUrl | default .Values.storage.endpointUrl | default $bucket | quote }}
