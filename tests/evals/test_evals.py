@@ -10,7 +10,7 @@ from studio.domain import ApprovalDecision, RunStatus, evolve
 from studio.evals import __main__ as command
 from studio.evals.checks import EvalCase, Observed
 from studio.evals.runner import evaluate, judge, load_cases, observe
-from tests.builders import make_grant
+from tests.builders import make_grant, make_run
 
 CASE = load_cases()[0]
 
@@ -36,6 +36,11 @@ def test_every_case_passes_with_the_offline_model() -> None:
 
 def test_a_script_that_is_no_script_is_noticed(good: Observed) -> None:
     assert problems(with_scene(good, duration_seconds=-1)).keys() == {"the_script_is_valid"}
+
+
+def test_a_run_that_still_waits_for_its_model_is_noticed(good: Observed) -> None:
+    waits = evolve(good, run=make_run(status=RunStatus.DRAFTING), script=None)
+    assert "the run waits for its model" in problems(waits)["the_script_is_valid"]
 
 
 def test_a_scene_that_cites_nothing_is_noticed(good: Observed) -> None:

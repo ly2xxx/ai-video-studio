@@ -2,7 +2,7 @@ import httpx2
 import pytest
 from pydantic import HttpUrl, SecretStr
 
-from studio.gateways.errors import ModelError, ModelRefused, ModelUnavailable
+from studio.gateways.errors import ModelError, ModelRefused, ModelTooSlow, ModelUnavailable
 from studio.gateways.openai_client import asking, make_client
 from tests.gateways.provider import KEY, Answer, Provider
 
@@ -24,7 +24,7 @@ def ask(answer: Answer) -> None:
         (400, ModelRefused, "direct answered 400"),
         (401, ModelRefused, "direct answered 401"),
         (404, ModelRefused, "direct answered 404"),
-        (httpx2.ReadTimeout(PROMPT), ModelUnavailable, "direct did not answer within 120 seconds"),
+        (httpx2.ReadTimeout(PROMPT), ModelTooSlow, "direct did not answer within 120 seconds"),
         (httpx2.ConnectError(KEY), ModelUnavailable, "direct can't be reached"),
         (
             httpx2.Response(200, text="{", headers={"content-type": "application/json"}),
