@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Makes one film with the offline models, through the address that people use, and fetches it.
 #
-#   scripts/smoke.sh [address]        http://localhost:8080 when there is none
+#   scripts/smoke.sh [address]        http://localhost:8090 when there is none
 #
 # It needs curl and jq. When the studio asks for a token, put it in STUDIO_API_TOKEN.
 set -euo pipefail
 
-studio=${1:-http://localhost:8080}
+studio=${1:-http://localhost:8090}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

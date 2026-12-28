@@ -80,7 +80,7 @@ Put keys into a file and use `--from-env-file=<file>`, so that they don't stay i
 
 ```bash
 make deploy
-kubectl --namespace ai-video-studio port-forward service/studio-frontend 8080:80
+kubectl --namespace ai-video-studio port-forward service/studio-frontend 8090:80
 ```
 
 Leave that running, and in another terminal order a film with the offline models. It goes through the whole studio, and its clips go to S3:
@@ -89,7 +89,7 @@ Leave that running, and in another terminal order a film with the offline models
 make smoke
 ```
 
-With a token, put it before the command: `STUDIO_API_TOKEN=<token> make smoke`. Then open <http://localhost:8080>. The way leads through your own access to the cluster, so nobody else is in.
+With a token, put it before the command: `STUDIO_API_TOKEN=<token> make smoke`. Then open <http://localhost:8090>. The way leads through your own access to the cluster, so nobody else is in.
 
 ## Later
 

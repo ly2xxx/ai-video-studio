@@ -25,7 +25,7 @@ format: ## Put the Python code into its usual shape
 evals: ## Judge the agent; for a real model: make evals PROFILE=direct
 	uv run --no-sync python -m studio.evals $(if $(PROFILE),--live $(PROFILE))
 
-up: ## Build and start the studio at http://localhost:8080
+up: ## Build and start the studio at http://localhost:8090
 	docker compose up --build --wait
 
 down: ## Stop it, and keep the films

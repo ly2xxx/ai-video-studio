@@ -16,7 +16,7 @@ git clone https://github.com/ly2xxx/ai-video-studio && cd ai-video-studio
 docker compose up --build --wait
 ```
 
-Open <http://localhost:8080>, add a text file or a PDF, and ask for a film. Then try one that fails: put `[busy]`, `[lost]` or
+Open <http://localhost:8090>, add a text file or a PDF, and ask for a film. Then try one that fails: put `[busy]`, `[lost]` or
 `[blocked]` into a scene's prompt while you review the script, and watch what the studio does.
 
 | To do this | Run |

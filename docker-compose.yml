@@ -1,6 +1,6 @@
 # The whole studio on one computer, with the same parts as on EKS:
 #
-#   docker compose up --build --wait     then open http://localhost:8080
+#   docker compose up --build --wait     then open http://localhost:8090
 #   docker compose down                  stops it; with --volumes it also forgets every film
 #
 # It needs no key: until you choose another model, scripts and clips come from offline stand-ins.
@@ -145,7 +145,7 @@ services:
     environment:
       STUDIO_HOSTS: *hosts
       STUDIO_STORAGE_ORIGIN: http://localhost:${STORAGE_PORT:-3900}
-    ports: ["127.0.0.1:${STUDIO_PORT:-8080}:8080"]
+    ports: ["127.0.0.1:${STUDIO_PORT:-8090}:8080"]
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
