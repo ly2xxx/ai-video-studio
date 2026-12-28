@@ -660,7 +660,8 @@
         "server_error",
         "content_moderation",
         "conflict",
-        "provider_rejected"
+        "provider_rejected",
+        "answer_lost"
       ],
       "title": "RenderErrorKind",
       "type": "string"
@@ -718,6 +719,11 @@
           "pattern": "^[0-9a-f]{64}$",
           "title": "Idempotency Key",
           "type": "string"
+        },
+        "order_open": {
+          "default": false,
+          "title": "Order Open",
+          "type": "boolean"
         },
         "provider_called": {
           "default": false,
@@ -796,6 +802,7 @@
         "retry",
         "failure",
         "provider_called",
+        "order_open",
         "revision",
         "created_at",
         "updated_at"
@@ -1050,6 +1057,11 @@
           "title": "Cost Per Second Usd",
           "type": "string"
         },
+        "keeps_idempotency_key": {
+          "default": false,
+          "title": "Keeps Idempotency Key",
+          "type": "boolean"
+        },
         "model": {
           "pattern": "\\S",
           "title": "Model",
@@ -1077,7 +1089,8 @@
         "model",
         "resolution",
         "cost_per_second_usd",
-        "clip_seconds"
+        "clip_seconds",
+        "keeps_idempotency_key"
       ],
       "title": "VideoModelConfig",
       "type": "object"

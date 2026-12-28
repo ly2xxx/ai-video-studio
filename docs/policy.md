@@ -65,7 +65,8 @@ The question is the body of `POST /v1/data/studio/policy/decision`:
       "model": "mock-video",
       "resolution": "1280x720",
       "cost_per_second_usd": "0.05",
-      "clip_seconds": []
+      "clip_seconds": [],
+      "keeps_idempotency_key": true
     },
     "auto_approve_script": false,
     "scene_models": {},

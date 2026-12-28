@@ -41,6 +41,8 @@ class RenderErrorKind(StrEnum):
     CONTENT_MODERATION = "content_moderation"
     CONFLICT = "conflict"
     PROVIDER_REJECTED = "provider_rejected"
+    ANSWER_LOST = "answer_lost"
+    """The provider may have taken the order, and would take it again as a new one. Only a person can find out."""
 
     @property
     def is_transient(self) -> bool:

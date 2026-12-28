@@ -1,7 +1,8 @@
 """Every video model behind a LiteLLM proxy, which gives all vendors one set of routes and states.
 
-LiteLLM's proxy (1.115) hands no idempotency key on. The studio sends one all the same, and saves the job's id at once,
-so a second job can only be made when an answer is lost before it is saved.
+LiteLLM's proxy (1.115) hands no idempotency key on, so an order that is sent twice is made and paid twice. The studio
+sends a key all the same, but orders again only when the first order was surely refused. When an answer is lost, a
+person decides (`answer_lost`).
 """
 
 from collections.abc import Mapping

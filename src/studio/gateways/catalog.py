@@ -68,6 +68,8 @@ class AnyVideo(DomainModel):
     resolution: Annotated[str, Field(pattern=r"^[1-9][0-9]*x[1-9][0-9]*$")]
     cost_per_second_usd: UsdAmount
     clip_seconds: tuple[Annotated[int, Field(ge=1)], ...] = ()
+    keeps_idempotency_key: bool = False
+    """Say yes only when the provider promises it: then an order whose answer is lost is sent again."""
 
     def config(self) -> VideoModelConfig:
         """What a run remembers of it, so that a later change of the catalog changes no run."""
@@ -78,6 +80,7 @@ class AnyVideo(DomainModel):
             resolution=self.resolution,
             cost_per_second_usd=self.cost_per_second_usd,
             clip_seconds=self.clip_seconds,
+            keeps_idempotency_key=self.keeps_idempotency_key,
         )
 
 
