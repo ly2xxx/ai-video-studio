@@ -2,6 +2,8 @@
 
 import logging
 from collections.abc import Callable
+from datetime import datetime, timedelta
+from itertools import takewhile
 from typing import Protocol
 
 from langchain_core.runnables import RunnableConfig
@@ -11,10 +13,10 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
 from studio.artifacts import ArtifactNotFound
-from studio.domain import ALLOWED_TRANSITIONS, InvalidTransition, RunStatus, clips_that_count, storable
+from studio.domain import ALLOWED_TRANSITIONS, InvalidTransition, RunStatus, clips_that_count, storable, utc_now
 from studio.film.joiner import AssemblyFailed
 from studio.gateways.catalog import UnknownProfile
-from studio.gateways.errors import ModelError
+from studio.gateways.errors import ModelError, ModelUnavailable
 from studio.graph.nodes import AGENT, NoEvidence, RunIsOver, StudioNodes, StudioState
 from studio.rag.loader import SourceError
 from studio.store.run_lock import RunLock
@@ -24,6 +26,10 @@ log = logging.getLogger(__name__)
 
 STOPS_THE_RUN = (ArtifactNotFound, SourceError, NoEvidence, UnknownProfile, ModelError, AssemblyFailed)
 """What a person can mend, or nobody can. After any other error the run stays where it is, for the next try."""
+
+MODEL_UNAVAILABLE = "model_unavailable"
+MODEL_PATIENCE = timedelta(minutes=30)
+"""How long a run waits for a model that can't be reached or is too busy. The recovery asks again every minute."""
 
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
 
@@ -70,10 +76,13 @@ def build_graph(
 
 
 class WorkflowRunner:
-    def __init__(self, store: RunStore, lock: RunLock, graph: StudioGraph) -> None:
+    def __init__(
+        self, store: RunStore, lock: RunLock, graph: StudioGraph, clock: Callable[[], datetime] = utc_now
+    ) -> None:
         self._store = store
         self._lock = lock
         self._graph = graph
+        self._clock = clock
 
     def advance(self, run_id: str) -> None:
         """Go on as far as possible. Called twice, or with nothing to do, it changes nothing."""
@@ -91,7 +100,20 @@ class WorkflowRunner:
             try:
                 self._graph.invoke(_what_next(run_id, snapshot), config, durability="sync")
             except STOPS_THE_RUN as error:
-                self._fail(run_id, self._graph.get_state(config).tasks[0].name, error)
+                node = self._graph.get_state(config).tasks[0].name
+                if isinstance(error, ModelUnavailable) and self._may_wait(run_id):
+                    log.warning("run %s waits for a model: %s", run_id, error)
+                    self._store.record_event(
+                        run_id, Step(actor=AGENT, node=node, event=MODEL_UNAVAILABLE, usage=error.usage)
+                    )
+                    return
+                self._fail(run_id, node, error)
+
+    def _may_wait(self, run_id: str) -> bool:
+        """The outage began with the first of the last events that all say so. Any other event is progress."""
+        newest_first = reversed(self._store.list_events(run_id))
+        outage = list(takewhile(lambda event: event.event == MODEL_UNAVAILABLE, newest_first))
+        return not outage or self._clock() - outage[-1].at < MODEL_PATIENCE
 
     def _can_go_on(self, run_id: str, snapshot: StateSnapshot) -> bool:
         """There are steps left, and they wait neither for a person nor for clips. (`snapshot.next` leaves out steps
