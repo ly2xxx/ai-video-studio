@@ -35,3 +35,4 @@ Only a scene whose content was refused, or whose trouble nobody knows, still has
 **Verify:** `python -m pytest tests/domain/test_enums.py tests/domain/test_next_step.py tests/graph/test_takeover.py -q`: exit 0, 59 passed, 26 skipped (what is skipped needs Postgres). With Postgres: `tests/graph`, 165 passed.
 
 **Deviations:** "Any newest job has no known failure" is read as any newest job that waits for a person. A finished scene has no failure either, and with it the advice would always be to change something.
+- Added after a code review of the whole change: the last of the three endings begins with "The provider may have billed an earlier order, and a new one is billed again." A clip can be made and only not stored, or be late, or its answer lost under a key. The design on `main` says so since #234, which also makes a slow script model a `ModelTooSlow`, for which no run waits.
