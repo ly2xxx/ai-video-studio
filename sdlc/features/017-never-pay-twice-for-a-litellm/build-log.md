@@ -43,6 +43,8 @@ The API answers only to the names in `STUDIO_ALLOWED_HOSTS`, before anything els
 - A request with two `Host` headers is refused instead of going by the first.
 - The chart's test is the one that exists for the Ingress, with the API added, instead of a second one with other names.
 
+**Fix after the review:** a configured name that ends with a dot never matched, because only the request's name lost its dot. Both are now read the same way, and a name has to begin with a letter or a digit. The phase's Verify command: exit 0, 79 passed.
+
 ## Phase 4: Promise only what is kept
 
 **Status:** built.

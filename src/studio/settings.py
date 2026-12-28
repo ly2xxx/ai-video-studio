@@ -44,7 +44,7 @@ def _is_an_address(host: str) -> str:
 
 HostName = Annotated[
     str,
-    StringConstraints(to_lower=True, pattern=r"^([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])$"),
+    StringConstraints(to_lower=True, pattern=r"^([A-Za-z0-9][A-Za-z0-9.-]*|\[[0-9A-Fa-f:.]+\])$"),
     AfterValidator(_is_an_address),
 ]
 """A name or an address, without a port."""

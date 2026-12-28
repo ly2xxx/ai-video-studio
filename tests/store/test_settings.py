@@ -27,7 +27,9 @@ def test_allowed_hosts_space_separated_lowercase_without_ports(monkeypatch: pyte
     assert Settings(database_url="sqlite://").allowed_hosts == ("example.com", "[::1]", "127.0.0.1")
 
 
-@pytest.mark.parametrize("names", ["", " ", "localhost:8000", "[::1]:8000", "[:::]", "http://localhost", "*", "a/b"])
+@pytest.mark.parametrize(
+    "names", ["", " ", "localhost:8000", "[::1]:8000", "[:::]", "http://localhost", "*", "a/b", "."]
+)
 def test_invalid_allowed_hosts_refused_at_start(monkeypatch: pytest.MonkeyPatch, names: str) -> None:
     monkeypatch.setenv("STUDIO_ALLOWED_HOSTS", names)
     with pytest.raises(ValidationError):

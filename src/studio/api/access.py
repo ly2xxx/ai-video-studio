@@ -53,7 +53,7 @@ class KnownHostsOnly:
 
     def __init__(self, app: ASGIApp, hosts: Iterable[str]) -> None:
         self._app = app
-        self._hosts = frozenset(hosts)
+        self._hosts = frozenset(_without_port(host) for host in hosts)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         # Kubernetes asks after the pod's health by its address. The answer says nothing about anybody's films.
