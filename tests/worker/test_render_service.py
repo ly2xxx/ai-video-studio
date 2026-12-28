@@ -454,6 +454,30 @@ def test_order_open_saved_before_submit_only_without_key_provider(site: Site, ke
     assert (job.status, job.order_open, job.provider_job_id is None) == (JobStatus.SUBMITTED, False, False)
 
 
+def test_an_open_order_is_told_of_even_when_its_provider_is_gone(site: Site) -> None:
+    """Whoever only heard of the missing key would add it, order again and pay twice."""
+    site.film("A road.", video_model=FORGETS)
+
+    class Dies(Video):
+        async def submit(self, request: VideoRequest) -> ProviderJob:
+            await super().submit(request)
+            raise SystemExit
+
+    with pytest.raises(SystemExit):
+        site.step(site.worker(Dies()))
+
+    def gone(model: VideoModelConfig) -> VideoGateway:
+        raise MissingKey(model.profile, "VIDEO_API_KEY")
+
+    worker = site.worker(gone)
+    assert site.step(worker) == ORDER_PATIENCE.total_seconds()
+    site.now += ORDER_PATIENCE
+    site.step(worker)
+    failure = site.job().failure
+    assert failure is not None
+    assert failure.kind is KIND.ANSWER_LOST
+
+
 def test_two_workers_with_one_message_order_once(site: Site) -> None:
     site.film("A road.", video_model=FORGETS)
     slower = Video()
