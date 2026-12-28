@@ -30,6 +30,10 @@ Four repairs from the second quality check of the finished studio. They are one 
 - `useFilmLinks(id)` (`frontend/src/api/queries.ts`) is a query; `links.refetch()` resolves to an object with `data` and `isSuccess`. When it fails, the page shows a problem with "Try again" in place of the player. In the tests' browser, jsdom, `HTMLMediaElement.prototype.load` must be mocked with `vi.spyOn`. `filmLinks(name)` in `frontend/tests/fake-studio.ts` expires in 2099.
 - The page may ask for its first link twice in a test, so count requests from there, not from nought.
 
+## Done
+
+All four phases, in feature 018 (#237): `RunCancelled` and `update_job(..., before_order=True)`; `MODEL_UNAVAILABLE`, `MODEL_PATIENCE` and the runner's `clock`; `RenderErrorKind.needs_a_change`; the player's new links. `ModelTooSlow` came with #234.
+
 ## Phase 1: Nothing is ordered after a cancel
 
 Targets: `src/studio/store/run_store.py`, `src/studio/worker/render_service.py`, `tests/worker/test_render_service.py`.
