@@ -90,6 +90,41 @@ def test_answer_lost_waiting_detail() -> None:
     assert "Change the prompt" not in told.detail
 
 
+LOOK = "Look for the clip in the provider's account, then render the scene again, changed or as it is."
+CHANGE = "Change the prompt or the model to go on."
+AS_IT_IS = "Render the scene again, as it is or changed."
+
+
+def advice(*kinds: str | None) -> str:
+    """The end of what a person is told when a finished scene and some that wait went wrong like this."""
+    failures = [kind and RenderFailure(kind=RenderErrorKind(kind), message="no clip") for kind in kinds]
+    waiting = [
+        make_job(scene_id=f"s{n:02}", status=Job.HUMAN_TAKEOVER, failure=failure or None)
+        for n, failure in enumerate(failures, start=2)
+    ]
+    run = make_run(status=RunStatus.HUMAN_TAKEOVER, script_version=1, stop_reason="no clip")
+    return next_step(run, [DONE, *waiting]).detail
+
+
+def test_human_takeover_prefers_answer_lost_sentence() -> None:
+    assert advice("content_moderation", "answer_lost").endswith(LOOK)
+    assert advice("timeout", "answer_lost").endswith(LOOK)
+
+
+@pytest.mark.parametrize("kind", ["content_moderation", None])
+def test_human_takeover_change_sentence_for_needing_change_or_no_failure(kind: str | None) -> None:
+    assert advice(kind).endswith(CHANGE)
+
+
+@pytest.mark.parametrize("kinds", [["server_error"], ["provider_rejected", "timeout"]])
+def test_human_takeover_render_again_sentence_for_only_non_change_failures(kinds: list[str]) -> None:
+    assert advice(*kinds).endswith(AS_IT_IS)
+
+
+def test_human_takeover_mixed_jobs_use_change_sentence() -> None:
+    assert advice("content_moderation", "timeout").endswith(CHANGE)
+
+
 def test_a_retry_is_a_path_of_its_own() -> None:
     run = make_run(status=RunStatus.RENDERING, script_version=1)
     told = next_step(run, [DONE, scene(2, Job.RETRY_SCHEDULED, message="busy")])
