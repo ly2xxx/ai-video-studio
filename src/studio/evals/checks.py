@@ -43,12 +43,18 @@ type Check = Callable[[Observed], str | None]
 
 def the_script_is_valid(seen: Observed) -> str | None:
     if seen.script is None:
-        return f"there is no script: {seen.run.stop_reason or seen.run.status}"
+        return f"there is no script: {seen.run.stop_reason or _where(seen.run.status)}"
     try:
         FilmScript.model_validate(seen.script)
     except ValidationError as error:
         return "; ".join(f"{'.'.join(map(str, problem['loc']))}: {problem['msg']}" for problem in error.errors())
     return None
+
+
+def _where(status: RunStatus) -> str:
+    """A run without a reason still waits. In a run of the evals nobody asks its model again."""
+    waits = status is RunStatus.DRAFTING
+    return "the run waits for its model, which can't be reached or is too busy" if waits else status
 
 
 def every_scene_is_founded(seen: Observed) -> str | None:
