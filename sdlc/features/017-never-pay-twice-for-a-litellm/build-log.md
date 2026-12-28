@@ -28,6 +28,8 @@ A provider that forgets keys gets an order once: it is written down before it is
 - `test_provider_answer_clears_order_open` is part of `test_order_open_saved_before_submit_only_without_key_provider`. One more test than planned: two workers with one message order once.
 - A failure always has a message (`Text`), so there is no wording for an empty one.
 
+**Fix after the review:** an open order is looked at before its provider is. Before, a provider whose key or profile was gone hid that the clip may be paid already. The new test fails without the fix. The phase's Verify command: exit 0.
+
 ## Phase 3: Only known names
 
 **Status:** built.

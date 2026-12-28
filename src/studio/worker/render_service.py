@@ -104,11 +104,11 @@ class RenderService:
             early = (job.retry.next_attempt_at - self._clock()).total_seconds()
             if early > 0:
                 return early
+        if job.order_open:
+            return await self._wait_for_answer(job)
         try:
             video = self._video(job.video_model)
             if job.provider_job_id is None:
-                if job.order_open:
-                    return await self._wait_for_answer(job)
                 request = await self._request(job)
                 if not job.video_model.keeps_idempotency_key:
                     # Saved first, so that nobody orders again when this process dies before it has the answer.
