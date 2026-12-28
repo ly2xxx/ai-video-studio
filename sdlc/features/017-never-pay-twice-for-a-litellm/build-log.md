@@ -42,3 +42,15 @@ The API answers only to the names in `STUDIO_ALLOWED_HOSTS`, before anything els
 - The names are checked by a pattern in the type and by `IPv6Address`, not by a `field_validator`. It refuses what the plan lists, and more, such as `a/b`.
 - A request with two `Host` headers is refused instead of going by the first.
 - The chart's test is the one that exists for the Ingress, with the API added, instead of a second one with other names.
+
+## Phase 4: Promise only what is kept
+
+**Status:** built.
+
+**Files:** `frontend/src/parts/scene-row.tsx`, `frontend/tests/film.test.tsx`, `README.md`, `docs/design.md`.
+
+The page says "it isn't billed twice" only of a provider that keeps keys. After a lost answer it sends the person to the provider's account first, and lets the scene be rendered again as it is.
+
+**Verify:** `npm exec --workspace frontend -- vitest run tests/film.test.tsx && npm run typecheck --workspace frontend`: exit 0, 12 tests passed. "never pay twice" is gone from `README.md` and `docs/design.md`. Also looked at in a browser, 1200 and 390 pixels wide, with a provider that forgets keys: nothing overflows.
+
+**Deviations:** The tests have names in the style of the file they are in, not the plan's.

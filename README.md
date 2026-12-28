@@ -4,7 +4,7 @@ Give it a few documents and a wish. An agent finds evidence, writes a script, wa
 scene filmed and joins the film. If something goes wrong, it says why, what was paid, and what you can do next.
 
 The films are the excuse. This is a teaching project about the part around the model, an **AgentOS**: typed state,
-a workflow that can wait for days, rules outside the code, retries that never pay twice, and a record of
+a workflow that can wait for days, rules outside the code, retries that don't pay twice, and a record of
 every step. It is built in 16 small pieces, one idea each, and every piece has a picture book.
 
 ## Start it
@@ -41,7 +41,8 @@ ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_pol
 | What happens | The run ends or waits as | What is kept |
 | :-- | :-- | :-- |
 | The rules or a person say no | `stop_without_render` | the reason; nobody was asked to film anything |
-| The provider is busy, or its answer is lost | `retry_with_same_idempotency_key` | the attempt, the last error and the same key |
+| The provider is busy | `retry_with_same_idempotency_key` | the attempt, the last error and the same key |
+| Its answer to an order is lost | the same, when the provider keeps the key; if not, `human_takeover` | what is known: the clip may be ordered and paid already, so nobody orders it again by itself |
 | A scene is refused | `human_takeover` | every finished clip; that one scene waits for other words or another model |
 | All goes well | `success` | the film, its captions and its history |
 

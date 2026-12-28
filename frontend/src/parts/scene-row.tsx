@@ -34,8 +34,8 @@ export function SceneRow({ runId, placed }: Props) {
       {job?.retry && state === "retry_scheduled" && (
         <p className="scene-note">
           {sentence(job.retry.last_error)} It is tried again at{" "}
-          <time dateTime={job.retry.next_attempt_at}>{timeOfDay(job.retry.next_attempt_at)}</time> under the same key,
-          so it isn't billed twice. This is attempt {job.retry.attempt} of {job.retry.max_attempts}.
+          <time dateTime={job.retry.next_attempt_at}>{timeOfDay(job.retry.next_attempt_at)}</time> under the same key
+          {job.video_model.keeps_idempotency_key && ", so it isn't billed twice"}. This is attempt {job.retry.attempt} of {job.retry.max_attempts}.
         </p>
       )}
       {job && state === "human_takeover" && <TakeOver key={job.id} runId={runId} placed={placed} job={job} />}
@@ -51,6 +51,7 @@ function TakeOver({ runId, placed: { scene, number }, job }: TakeOverProps) {
   const id = useId();
   const models = useModels();
   const resume = useResumeScene(runId);
+  const lost = job.failure?.kind === "answer_lost";
   const used = job.video_model.profile;
 
   function send(event: SyntheticEvent<HTMLFormElement>) {
@@ -68,7 +69,14 @@ function TakeOver({ runId, placed: { scene, number }, job }: TakeOverProps) {
   return (
     <form className="takeover" onSubmit={send}>
       {job.failure && <p>{sentence(job.failure.message)}</p>}
-      <p>Change what is seen, or the model. The clips that are finished stay as they are.</p>
+      {lost ? (
+        <p>
+          Look in the provider's account first. If the clip isn't there, render the scene again, changed or as it is. The
+          clips that are finished stay as they are.
+        </p>
+      ) : (
+        <p>Change what is seen, or the model. The clips that are finished stay as they are.</p>
+      )}
       <label htmlFor={`${id}-prompt`}>What is seen in scene {number}</label>
       <textarea id={`${id}-prompt`} name="prompt" rows={3} defaultValue={scene.prompt} required />
       {models.data && models.data.video.length > 1 && (
