@@ -21,6 +21,8 @@ class VideoModelConfig(DomainModel):
     cost_per_second_usd: UsdAmount
     clip_seconds: tuple[Annotated[int, Field(ge=1)], ...] = ()
     """The only lengths this model makes. Empty when it makes any."""
+    keeps_idempotency_key: bool = False
+    """Whether the provider bills an order once that comes twice under one key. It changes no key."""
 
     def paid_seconds(self, wanted: int) -> int:
         """The shortest clip that is long enough, or else the longest there is. That one is made, and paid."""

@@ -10,7 +10,7 @@ from studio.domain import DomainModel, RenderFailure, Text
 
 class VideoRequest(DomainModel):
     idempotency_key: Text
-    """The name of the paid work. A provider that is asked twice under one name does it, and bills it, once."""
+    """The name of the paid work. A provider that keeps keys does it, and bills it, once."""
     prompt: Text
     duration_seconds: Annotated[int, Field(ge=1)]
     resolution: Text
@@ -29,11 +29,13 @@ class ProviderJob(DomainModel):
 
 
 class VideoGatewayError(Exception):
-    """A call that didn't work. Nothing is known about the job, so the next try must use the same key."""
+    """A call that didn't work. The next try must use the same key."""
 
-    def __init__(self, failure: RenderFailure) -> None:
+    def __init__(self, failure: RenderFailure, *, answer_lost: bool = False) -> None:
+        """`answer_lost`: the call may have reached the provider, and nobody knows what it did with it."""
         super().__init__(failure.message)
         self.failure = failure
+        self.answer_lost = answer_lost
 
 
 class VideoGateway(Protocol):

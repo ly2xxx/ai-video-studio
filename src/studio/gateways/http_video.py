@@ -119,7 +119,7 @@ class HttpVideoAdapter:
         try:
             return self._dialect.read(answer.content)
         except ValidationError:
-            raise self._error(RenderErrorKind.SERVER_ERROR, "did not answer with a job") from None
+            raise self._error(RenderErrorKind.SERVER_ERROR, "did not answer with a job", lost=True) from None
 
     def _job(self, job: VendorJob) -> ProviderJob:
         if job.state != "failed":
@@ -135,12 +135,16 @@ class HttpVideoAdapter:
         """The library's errors can quote the address, so they are left out of ours."""
         try:
             yield
-        except httpx2.TimeoutException:
+        except (httpx2.ConnectTimeout, httpx2.PoolTimeout):  # nothing was sent yet
             raise self._error(RenderErrorKind.TIMEOUT, "did not answer in time") from None
-        except httpx2.TransportError:
+        except httpx2.TimeoutException:
+            raise self._error(RenderErrorKind.TIMEOUT, "did not answer in time", lost=True) from None
+        except httpx2.ConnectError:
             raise self._error(RenderErrorKind.TIMEOUT, "can't be reached") from None
+        except httpx2.TransportError:
+            raise self._error(RenderErrorKind.TIMEOUT, "can't be reached", lost=True) from None
         except httpx2.RequestError:
-            raise self._error(RenderErrorKind.SERVER_ERROR, "sent an answer that can't be read") from None
+            raise self._error(RenderErrorKind.SERVER_ERROR, "sent an answer that can't be read", lost=True) from None
         except httpx2.InvalidURL:
             raise self._error(RenderErrorKind.PROVIDER_REJECTED, "has an address that can't be asked") from None
 
@@ -148,10 +152,11 @@ class HttpVideoAdapter:
         words = body[:10_000].decode(errors="replace")
         code = re.search(r'"(?:code|type)"\s*:\s*"([^"]*[^"\d][^"]*)"', words)
         told = f"answered {status}{_shown(code[1]) if code else ''}"
-        return self._error(refusal_kind(status, words), told)
+        # A proxy says 408 or 5xx, too, when only the vendor's answer didn't come.
+        return self._error(refusal_kind(status, words), told, lost=status == 408 or status >= 500)
 
-    def _error(self, kind: RenderErrorKind, told: str) -> VideoGatewayError:
-        return VideoGatewayError(RenderFailure(kind=kind, message=self._told(told)))
+    def _error(self, kind: RenderErrorKind, told: str, *, lost: bool = False) -> VideoGatewayError:
+        return VideoGatewayError(RenderFailure(kind=kind, message=self._told(told)), answer_lost=lost)
 
     def _told(self, words: str) -> str:
         """A vendor could repeat the key even in its code."""

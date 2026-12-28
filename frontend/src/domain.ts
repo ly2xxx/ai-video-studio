@@ -39,6 +39,7 @@ export const RENDER_ERROR_KINDS = [
   "content_moderation",
   "conflict",
   "provider_rejected",
+  "answer_lost",
 ] as const;
 export type RenderErrorKind = (typeof RENDER_ERROR_KINDS)[number];
 

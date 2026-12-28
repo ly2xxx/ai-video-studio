@@ -18,9 +18,10 @@ Attempt = Annotated[int, Field(ge=1)]
 
 
 def idempotency_key(run_id: str, script_version: int, scene_id: str, video_model: VideoModelConfig) -> str:
-    """The name of one paid job. The same work always gets the same name, so a provider bills it once."""
+    """The name of one paid job. The same work always has the same name, so who keeps keys bills it once."""
     price = f"{video_model.cost_per_second_usd.normalize():f}"  # 0.05 and 0.050 are one price
-    model = video_model.model_dump(mode="json") | {"cost_per_second_usd": price}
+    # What the provider does with a key says nothing about the work, and jobs from before must keep their names.
+    model = video_model.model_dump(mode="json", exclude={"keeps_idempotency_key"}) | {"cost_per_second_usd": price}
     parts = [run_id, script_version, scene_id, model]
     return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -57,6 +58,8 @@ class RenderJob(DomainModel):
     """Why a person has to take over."""
     provider_called: bool = False
     """Whether the provider was asked for this clip, which it may have billed."""
+    order_open: bool = False
+    """An order was sent, and its answer isn't saved yet. Only for a provider that doesn't keep the key."""
     revision: Annotated[int, Field(ge=1)] = 1
     created_at: UtcTime
     updated_at: UtcTime

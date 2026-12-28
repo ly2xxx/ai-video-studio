@@ -47,6 +47,8 @@ embedding:
     dimensions: 1536
 
 # What makes the clips. A policy limits what a run may cost, so the price of a second matters.
+# `keeps_idempotency_key: true` says that the provider bills an order once that comes twice under one key. Without it,
+# an order whose answer is lost waits for a person. LiteLLM's proxy hands no key on, so it has none here.
 video:
   - id: mock
     kind: mock
@@ -54,6 +56,7 @@ video:
     model: mock-video
     resolution: 1280x720
     cost_per_second_usd: 0.05
+    keeps_idempotency_key: true
 
   # `model` is a name from the proxy's own list. `clip_seconds` are the only lengths that the model behind it makes:
   # a scene gets the next longer one, and that is what it costs.

@@ -51,7 +51,7 @@ class MockVideoAdapter:
         if not fails and key not in self.billed:
             self.billed.append(key)
         if failure and failure.when == "answer":
-            raise VideoGatewayError(_told(failure))
+            raise VideoGatewayError(_told(failure), answer_lost=True)
         return job
 
     async def poll(self, provider_job_id: str) -> ProviderJob:
