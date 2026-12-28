@@ -169,7 +169,16 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Its own records: the console, the keys it hands out, and what each one spent. Without them the
+      # console says "Not connected to DB!" and only routing works.
+      DATABASE_URL: postgresql://studio:studio@postgres:5432/litellm
+      # Encrypts the provider keys that the database holds. Change it and those are lost.
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:-sk-salt-local-only}
+    # Its admin console at http://localhost:4000/ui, for this computer only.
+    ports: ["127.0.0.1:${LITELLM_PORT:-4000}:4000"]
     volumes: ["./deploy/helm/ai-video-studio/files/litellm.yaml:/etc/litellm.yaml:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
       interval: 5s
