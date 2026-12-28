@@ -41,9 +41,11 @@ ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_pol
 | What happens | The run ends or waits as | What is kept |
 | :-- | :-- | :-- |
 | The rules or a person say no | `stop_without_render` | the reason; nobody was asked to film anything |
+| The script model is out | nothing yet: it is asked again for half an hour, and then the run ends as `failed` | what was read, and what the tries cost |
 | The provider is busy | `retry_with_same_idempotency_key` | the attempt, the last error and the same key |
 | Its answer to an order is lost | the same, when the provider keeps the key; if not, `human_takeover` | what is known: the clip may be ordered and paid already, so nobody orders it again by itself |
 | A scene is refused | `human_takeover` | every finished clip; that one scene waits for other words or another model |
+| The provider is still out after all tries | `human_takeover` | every finished clip; that one scene can go on as it is, or changed |
 | All goes well | `success` | the film, its captions and its history |
 
 `tests/e2e/test_four_paths.py` shows all four, with a provider that keeps its own ledger.

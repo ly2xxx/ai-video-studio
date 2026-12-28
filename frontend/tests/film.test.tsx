@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 
@@ -67,6 +67,17 @@ describe("the film", () => {
     await waitFor(() => expect(studio.sent("POST", RESUME)[0]?.body).toEqual({ prompt: null, video_profile: null }));
   });
 
+  test.each([
+    ["server_error" as const, "The provider may have billed an earlier order, and a new one is billed again. Render the scene again as it is, or change what is seen or the model."],
+    ["content_moderation" as const, "Change what is seen, or the model."],
+  ])("a scene that stopped with %s says what helps", async (kind, advice) => {
+    const failure = { kind, message: "no clip" };
+    fakeStudio({ [VIEW]: makeView("human_takeover", { jobs: [makeJob("s02", "human_takeover", { failure })] }) });
+    open(`/runs/${RUN}`);
+    const told = await screen.findByText(/The clips that are finished stay/);
+    expect(told.textContent).toBe(`${advice} The clips that are finished stay as they are.`);
+  });
+
   test("is cancelled only after a second question", async () => {
     const user = userEvent.setup();
     const studio = fakeStudio({ [VIEW]: stuck, [`POST /runs/${RUN}/cancel`]: makeView("cancelled").run });
@@ -94,6 +105,95 @@ describe("the film", () => {
     expect(container.querySelector("video")?.currentTime).toBe(4);
     expect(container.querySelector(".playhead")?.closest("li")?.textContent).toContain("The road");
     expect(container.querySelector("track")?.src).toContain("WEBVTT");
+  });
+
+  describe("when its link stops working", () => {
+    async function play() {
+      const view = makeView("completed", { jobs: [makeJob("s01", "succeeded"), makeJob("s02", "succeeded")] });
+      const studio = fakeStudio({
+        [VIEW]: { ...view, run: { ...view.run, film_key: "runs/x/film.mp4" } },
+        [LINKS]: filmLinks("first"),
+        [`GET /runs/${RUN}/captions`]: new Response("WEBVTT\n"),
+      });
+      const load = vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+      const { container } = open(`/runs/${RUN}`);
+      const video = await waitFor(() => container.querySelector("video") ?? Promise.reject(new Error("no player")));
+      const shows = (name: string) => waitFor(() => expect(video.src).toBe(`http://store.test/${name}.mp4`));
+      const stopsAt = (seconds: number) => {
+        video.currentTime = seconds;
+        fireEvent.error(video);
+      };
+      await shows("first");
+      return { studio, video, load, shows, stopsAt };
+    }
+    const LINKS = `GET /runs/${RUN}/film`;
+    const WRONG = "The film can't be played.";
+
+    test("a new one is asked for before its time is over, and the film goes on where it was", async () => {
+      const { studio, video, shows, stopsAt } = await play();
+      studio.answers[LINKS] = filmLinks("second");
+      stopsAt(30);
+      await shows("second");
+      video.currentTime = 0;
+      fireEvent.loadedMetadata(video);
+      expect(video.currentTime).toBe(30);
+      studio.answers[LINKS] = filmLinks("third");
+      stopsAt(90);
+      await shows("third");
+      expect(screen.queryByText(WRONG)).toBeNull();
+    });
+
+    test("it says so when a new one doesn't help", async () => {
+      const { studio, shows, stopsAt } = await play();
+      studio.answers[LINKS] = filmLinks("second");
+      const asked = studio.sent("GET", `/runs/${RUN}/film`).length;
+      stopsAt(30);
+      await shows("second");
+      stopsAt(0); // the browser's, because nothing of the new film is there
+      expect(await screen.findByText(WRONG)).toBeDefined();
+      expect(studio.sent("GET", `/runs/${RUN}/film`)).toHaveLength(asked + 1);
+    });
+
+    test("a film that is stopped at one place for long gets a new one each time", async () => {
+      const { studio, video, shows, stopsAt } = await play();
+      studio.answers[LINKS] = filmLinks("second");
+      stopsAt(30);
+      await shows("second");
+      fireEvent.loadedMetadata(video);
+      const later = Date.now() + 15 * 60_000;
+      vi.spyOn(Date, "now").mockReturnValue(later);
+      studio.answers[LINKS] = filmLinks("third");
+      stopsAt(30);
+      await shows("third");
+      expect(screen.queryByText(WRONG)).toBeNull();
+    });
+
+    test("a film that is broken at one place isn't asked for without end", async () => {
+      const { studio, video, shows, stopsAt } = await play();
+      studio.answers[LINKS] = filmLinks("second");
+      stopsAt(30);
+      await shows("second");
+      fireEvent.loadedMetadata(video);
+      stopsAt(31);
+      expect(await screen.findByText(WRONG)).toBeDefined();
+    });
+
+    test("two errors at once ask for one new link", async () => {
+      const { studio, shows, stopsAt } = await play();
+      const asked = studio.sent("GET", `/runs/${RUN}/film`).length;
+      studio.answers[LINKS] = filmLinks("second");
+      stopsAt(30);
+      stopsAt(30);
+      await shows("second");
+      expect(screen.queryByText(WRONG)).toBeNull();
+      expect(studio.sent("GET", `/runs/${RUN}/film`)).toHaveLength(asked + 1);
+    });
+
+    test("the same link is loaded again", async () => {
+      const { load, stopsAt } = await play();
+      stopsAt(0);
+      await waitFor(() => expect(load).toHaveBeenCalledOnce());
+    });
   });
 
   test("is saved with a link of its own", async () => {

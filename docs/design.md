@@ -18,9 +18,11 @@ ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_pol
 | What happens | Path | What is kept |
 | :-- | :-- | :-- |
 | Policy or a person says no | `stop_without_render` | `PolicyDecision` or `ApprovalGrant` with the reason; no call to the video provider |
+| The script or embedding model is out | none yet; after half an hour the run is `failed` | one `AuditEvent`, `model_unavailable`, per try, with what it cost |
 | The provider is busy or can't be reached | `retry_with_same_idempotency_key` | `RetryState`: attempt, last error and the unchanged key |
 | The answer to an order is lost | the same when the provider keeps the key, else `human_takeover` | what is known: the clip may be ordered and paid already |
-| Moderation block, conflict or refusal | `human_takeover` | finished clips stay; the scene waits for a new prompt or model |
+| Moderation block | `human_takeover` | finished clips stay; the scene waits for a new prompt or model |
+| Conflict or refusal, or the provider is still out after all tries | `human_takeover` | finished clips stay; the scene can go on as it is, or changed |
 | Everything worked | `success` | the film, and one `AuditEvent` per step |
 
 A cancelled or partly failed run also leaves a `CompensationTask`: what to clean up, or which clips can be used again.
