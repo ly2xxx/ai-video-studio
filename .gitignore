@@ -10,6 +10,7 @@ node_modules/
 *.mp4
 # ...except this one, which the store keeps on purpose
 !src/studio/store/book-by-the-door-cartoon.mp4
+!src/studio/policy/four-rules-on-the-wall-cartoon.mp4
 dist/
 
 # keys and settings of this computer
