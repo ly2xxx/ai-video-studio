@@ -101,6 +101,12 @@ def test_configured_host_forms_are_not_refused(desk: Desk, host: str) -> None:
     assert desk.client.get("/api/models", headers={"Host": host}).status_code == 200
 
 
+def test_a_configured_name_may_end_with_a_dot(open_studio: OpenStudio) -> None:
+    client = open_studio(allowed_hosts="studio.example.com.").client
+    for host in ("studio.example.com", "studio.example.com."):
+        assert client.get("/api/models", headers={"Host": host}).status_code == 200
+
+
 def test_only_the_names_that_are_configured_are_known(open_studio: OpenStudio) -> None:
     client = open_studio(allowed_hosts="Studio.example.com").client
     assert client.get("/api/models", headers={"Host": "studio.example.com"}).status_code == 200
