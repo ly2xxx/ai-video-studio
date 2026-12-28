@@ -81,6 +81,15 @@ def test_a_person_learns_what_happened_and_what_to_do(
     assert told.provider_called is bool(jobs)
 
 
+def test_answer_lost_waiting_detail() -> None:
+    failure = RenderFailure(kind=RenderErrorKind.ANSWER_LOST, message="it may be paid already")
+    lost = make_job(scene_id="s02", status=Job.HUMAN_TAKEOVER, failure=failure)
+    told = next_step(make_run(status=RunStatus.HUMAN_TAKEOVER, script_version=1), [DONE, lost])
+    look = "Look for the clip in the provider's account, then render the scene again, changed or as it is."
+    assert told.detail.endswith(look)
+    assert "Change the prompt" not in told.detail
+
+
 def test_a_retry_is_a_path_of_its_own() -> None:
     run = make_run(status=RunStatus.RENDERING, script_version=1)
     told = next_step(run, [DONE, scene(2, Job.RETRY_SCHEDULED, message="busy")])

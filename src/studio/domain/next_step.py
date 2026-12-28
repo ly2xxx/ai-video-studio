@@ -6,7 +6,7 @@ from typing import assert_never
 from unicodedata import category
 
 from studio.domain.base import DomainModel, Text
-from studio.domain.enums import JobStatus, OutcomePath, RunStatus
+from studio.domain.enums import JobStatus, OutcomePath, RenderErrorKind, RunStatus
 from studio.domain.render import RenderJob, newest_jobs, takeover_reason
 from studio.domain.run import FilmRun
 
@@ -52,7 +52,9 @@ def next_step(run: FilmRun, jobs: Sequence[RenderJob]) -> NextStep:
             return step(headline, "The film is put together when all of them are there.", NextAction.CANCEL)
         case RunStatus.HUMAN_TAKEOVER:
             why = _sentence(takeover_reason(jobs) or run.stop_reason)
-            detail = f"{why} {kept} Change the prompt or the model to go on."
+            lost = any(job.failure and job.failure.kind is RenderErrorKind.ANSWER_LOST for job in newest)
+            what = "Look for the clip in the provider's account, then render the scene again, changed or as it is."
+            detail = f"{why} {kept} {what if lost else 'Change the prompt or the model to go on.'}"
             return step("A scene needs you", detail, NextAction.RESUME_SCENE, NextAction.CANCEL)
         case RunStatus.ASSEMBLING:
             return step("The film is being put together", kept, NextAction.CANCEL)
