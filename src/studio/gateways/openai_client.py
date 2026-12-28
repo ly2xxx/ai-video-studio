@@ -7,7 +7,7 @@ import openai
 from openai import OpenAI
 from pydantic import HttpUrl, SecretStr
 
-from studio.gateways.errors import ModelRefused, ModelUnavailable
+from studio.gateways.errors import ModelRefused, ModelTooSlow, ModelUnavailable
 
 TIMEOUT_SECONDS = 120
 NO_API = "does not answer as an OpenAI API does. Is its address right?"
@@ -24,7 +24,7 @@ def asking(name: str) -> Iterator[None]:
     try:
         yield
     except openai.APITimeoutError:
-        raise ModelUnavailable(f"{name} did not answer within {TIMEOUT_SECONDS} seconds") from None
+        raise ModelTooSlow(f"{name} did not answer within {TIMEOUT_SECONDS} seconds") from None
     except openai.APIConnectionError:
         raise ModelUnavailable(f"{name} can't be reached") from None
     except (openai.RateLimitError, openai.InternalServerError) as error:

@@ -13,6 +13,10 @@ class ModelUnavailable(ModelError):
     """The model can't be reached, or is too busy. Asking again later may work."""
 
 
+class ModelTooSlow(ModelError):
+    """The answer took too long. The model may have written it, and billed it, so asking again may cost again."""
+
+
 class ModelRefused(ModelError):
     """The model's address said no: a wrong key, an unknown model, a request it won't take."""
 
