@@ -591,7 +591,7 @@ export interface components {
         };
         /**
          * ResumeScene
-         * @description What a person changes so that a scene that failed can work.
+         * @description What a person changes so that a scene that failed can work. Nothing, when only the provider's answer was lost.
          */
         readonly ResumeScene: {
             /** Prompt */

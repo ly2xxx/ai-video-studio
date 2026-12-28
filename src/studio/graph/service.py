@@ -17,6 +17,7 @@ from studio.domain import (
     JobStatus,
     PolicyDecision,
     PolicyInput,
+    RenderErrorKind,
     ReviewCommand,
     RunStatus,
     ScriptReview,
@@ -110,7 +111,8 @@ class RunService:
         self._dispatcher.advance_run(run_id)
 
     def take_over(self, run_id: str, scene_id: str, change: SceneChange, actor: str) -> None:
-        """Render one scene again, changed. Raises `NotStuck`, `NothingChanged`, or `PolicyDenied`."""
+        """Render one scene again, changed, or as it was when only the answer was lost.
+        Raises `NotStuck`, `NothingChanged`, or `PolicyDenied`."""
         run, script = self._store.get_run(run_id), self._store.get_script(run_id)
         all_jobs = self._store.list_jobs(run_id)
         jobs = {job.scene_id: job for job in newest_jobs(all_jobs)}
@@ -120,7 +122,9 @@ class RunService:
         before = next(scene for scene in script.scenes if scene.id == scene_id)
         after = evolve(before, prompt=change.prompt or before.prompt)
         video_model = change.video_model or jobs[scene_id].video_model
-        if (after, video_model) == (before, jobs[scene_id].video_model):
+        failure = jobs[scene_id].failure
+        lost = failure is not None and failure.kind is RenderErrorKind.ANSWER_LOST
+        if not lost and (after, video_model) == (before, jobs[scene_id].video_model):
             raise NothingChanged(scene_id)
         changed = edited(script, EditScript(script_version=script.version, scenes=(after,)))
         kept = [job for job in jobs.values() if job.scene_id != scene_id]

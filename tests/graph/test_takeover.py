@@ -13,6 +13,8 @@ from studio.domain import (
     CompensationStatus,
     FilmRun,
     InvalidTransition,
+    JobStatus,
+    RenderErrorKind,
     RunStatus,
     evolve,
 )
@@ -250,3 +252,16 @@ def test_a_storage_that_is_away_is_tidied_up_later(studio: Studio, monkeypatch: 
     assert [task.id for task in studio.store.list_pending_compensations()] == studio.queue.compensations
     compensator(studio).carry_out(studio.queue.compensations[0])
     assert studio.store.list_pending_compensations() == ()
+
+
+def test_answer_lost_scene_resumes_empty_change_with_new_version_and_key(studio: Studio) -> None:
+    run = rendering(studio)
+    first = newest(studio, run, "s02")
+    fail(studio, run, "s02", kind=RenderErrorKind.ANSWER_LOST)
+    studio.service.take_over(run.id, "s02", SceneChange(), "mara")
+    again = newest(studio, run, "s02")
+    assert (again.status, again.script_version) == (JobStatus.PENDING, 2)
+    assert again.idempotency_key != first.idempotency_key
+    assert again.video_model == first.video_model
+    before, after = (studio.store.get_script(run.id, version).scenes[1] for version in (1, 2))
+    assert after == before
