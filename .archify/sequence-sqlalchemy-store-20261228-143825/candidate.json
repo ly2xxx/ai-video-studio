@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "One write through SQLAlchemy in studio.store",
+    "locale": "en",
+    "output": "src/studio/store/sqlalchemy-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "b4a9a3108a32e96caf402b6f1692ffc1f4fcc5c4"
+    }
+  },
+  "participants": [
+    {
+      "id": "code",
+      "type": "backend",
+      "label": "Studio code",
+      "sublabel": "graph node",
+      "sources": [{ "path": "src/studio/graph/nodes.py", "line": 233, "label": "transition call" }]
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "RunStore",
+      "sublabel": "the only writer",
+      "sources": [
+        { "path": "src/studio/store/run_store.py", "line": 142, "end_line": 152, "label": "transition" },
+        { "path": "src/studio/store/run_store.py", "line": 335, "end_line": 352, "label": "_locked + _append" }
+      ]
+    },
+    {
+      "id": "orm",
+      "type": "backend",
+      "label": "Session",
+      "sublabel": "sessionmaker + rows",
+      "sources": [
+        { "path": "src/studio/store/tables.py", "line": 25, "end_line": 38, "label": "Base" },
+        { "path": "src/studio/store/tables.py", "line": 41, "end_line": 49, "label": "RunRow" },
+        { "path": "src/studio/store/tables.py", "line": 121, "end_line": 128, "label": "AuditEventRow" }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Engine",
+      "sublabel": "pool + dialect",
+      "sources": [{ "path": "src/studio/store/engine.py", "line": 11, "end_line": 33, "label": "engine listeners" }]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "SQLite or Postgres",
+      "sources": [{ "path": "src/studio/store/tables.py", "line": 142, "end_line": 170, "label": "audit triggers" }]
+    }
+  ],
+  "segments": [
+    { "from": 145, "to": 325, "label": "1 · One session, one transaction" },
+    { "from": 335, "to": 612, "label": "2 · Read under lock, then write the change and its event" },
+    { "from": 625, "to": 800, "label": "3 · Commit, then read it back as a model" }
+  ],
+  "messages": [
+    { "id": "call", "from": "code", "to": "store", "y": 165, "label": "transition(run_id, to, step)", "variant": "emphasis" },
+    { "id": "begin", "from": "store", "to": "orm", "y": 193, "label": "with sessions.begin()" },
+    { "id": "checkout", "from": "orm", "to": "engine", "y": 221, "label": "connection from pool" },
+    {
+      "id": "begin-sql",
+      "from": "engine",
+      "to": "db",
+      "y": 249,
+      "label": "BEGIN IMMEDIATE / BEGIN",
+      "note": "SQLite has no row locks, so the begin listener takes the whole database before the first read. Postgres opens an ordinary transaction and locks the row instead."
+    },
+    { "id": "lock-read", "from": "store", "to": "orm", "y": 350, "label": "get(RunRow, run_id, with_for_update=True)" },
+    { "id": "lock-sql", "from": "orm", "to": "db", "y": 378, "label": "SELECT … FOR UPDATE", "variant": "emphasis" },
+    { "id": "row-back", "from": "db", "to": "store", "y": 406, "label": "row.body → FilmRun", "variant": "return" },
+    {
+      "id": "mutate",
+      "from": "store",
+      "to": "orm",
+      "y": 436,
+      "label": "row.status, row.body = moved",
+      "note": "body is model_dump(mode=\"json\"): the columns hold only what gets searched, the whole object lives in the JSON."
+    },
+    { "id": "append", "from": "store", "to": "orm", "y": 513, "label": "add(AuditEventRow(sequence = max + 1))" },
+    {
+      "id": "flush",
+      "from": "orm",
+      "to": "db",
+      "y": 541,
+      "label": "UPDATE runs · INSERT audit_events",
+      "variant": "emphasis",
+      "note": "Both writes share one transaction, so the trail never misses a change. Triggers refuse any later UPDATE or DELETE on audit_events."
+    },
+    { "id": "commit", "from": "orm", "to": "db", "y": 640, "label": "COMMIT", "variant": "emphasis" },
+    { "id": "reopen", "from": "store", "to": "orm", "y": 668, "label": "with sessions(): a fresh session" },
+    { "id": "select", "from": "orm", "to": "db", "y": 696, "label": "SELECT runs.body WHERE id = :id" },
+    { "id": "json-back", "from": "db", "to": "store", "y": 724, "label": "JSON body", "variant": "return" },
+    { "id": "model", "from": "store", "to": "code", "y": 752, "label": "FilmRun", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "code", "from": 165, "to": 760, "type": "backend" },
+    { "participant": "store", "from": 170, "to": 755, "type": "backend" },
+    { "participant": "orm", "from": 193, "to": 750, "type": "backend" },
+    { "participant": "engine", "from": 221, "to": 258, "type": "backend" },
+    { "participant": "db", "from": 249, "to": 748, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One writer, one transaction",
+      "items": [
+        "RunStore is the only code that writes these tables",
+        "A change and its audit event commit together, or neither happens",
+        "Each write method opens and closes its own session"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Columns for questions, JSON for truth",
+      "items": [
+        "id, status, created_at, sequence, revision are real columns",
+        "Everything else is the domain object in body",
+        "A read hands that JSON to pydantic, never to a mapper"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Turns instead of row locks",
+      "items": [
+        "SQLite takes the database, Postgres takes the row",
+        "update_job compares revision, so a stale reader cannot undo a writer",
+        "A cancel and an order queue on the same lock, in either order"
+      ]
+    }
+  ]
+}

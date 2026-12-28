@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "H:\\code\\yl\\ai-video-studio\\.archify\\sequence-sqlalchemy-store-20261228-143825\\candidate.json",
+    "sha256": "5e15f7f1e55498fe44e8fe3003ddad4b7ca9a60534dff5880b775fa2398fec17",
+    "bytes": 5870
+  },
+  "artifact": {
+    "path": "H:\\code\\yl\\ai-video-studio\\src\\studio\\store\\sqlalchemy-data-flow.html",
+    "sha256": "0c3cb86dd471708736204dc3a2fe0b6bcfa3fd4121d98a4e335633e651a889db",
+    "bytes": 822609
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "H:\\code\\yl\\ai-video-studio\\src\\studio\\store\\sqlalchemy-data-flow.finalize.json",
+    "summaryReceipt": "H:\\code\\yl\\ai-video-studio\\src\\studio\\store\\sqlalchemy-data-flow.finalize-summary.json",
+    "browserCheckReceipt": "H:\\code\\yl\\ai-video-studio\\src\\studio\\store\\sqlalchemy-data-flow.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 47113,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

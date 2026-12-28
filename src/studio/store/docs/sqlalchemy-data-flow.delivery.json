@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "360a86bb-0a41-4bd9-8fa1-3403dae17148",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "H:\\code\\yl\\ai-video-studio\\.archify\\sequence-sqlalchemy-store-20261228-143825\\candidate.json",
+  "output": "H:\\code\\yl\\ai-video-studio\\src\\studio\\store\\sqlalchemy-data-flow.html",
+  "specification": {
+    "sha256": "5e15f7f1e55498fe44e8fe3003ddad4b7ca9a60534dff5880b775fa2398fec17",
+    "bytes": 5870
+  },
+  "artifact": {
+    "sha256": "0c3cb86dd471708736204dc3a2fe0b6bcfa3fd4121d98a4e335633e651a889db",
+    "bytes": 822609
+  }
+}
