@@ -2,15 +2,20 @@
 # catalog asks for (src/studio/gateways/catalog.yaml); behind each may stand any model that LiteLLM knows.
 # Providers retire their models: when one is refused, look for its successor. Keys come from the environment. None is written here.
 model_list:
+  # Ollama's cloud, at https://ollama.com: needs OLLAMA_API_KEY, and the `:cloud` suffix names a model that runs there.
   - model_name: studio-script
     litellm_params:
-      model: openai/gpt-5.6-luna
-      api_key: os.environ/OPENAI_API_KEY
+      model: ollama_chat/deepseek-v4.1-flash:cloud
+      api_base: https://ollama.com
+      api_key: os.environ/OLLAMA_API_KEY
 
+  # Embeddings are not in Ollama's cloud library: this one runs in the daemon on this computer, on port 11434.
+  # A container reaches the host as host.docker.internal, and the daemon ignores the key that OpenAI's format asks for.
   - model_name: studio-embedding
     litellm_params:
-      model: openai/text-embedding-3-small
-      api_key: os.environ/OPENAI_API_KEY
+      model: openai/nomic-embed-text
+      api_base: http://host.docker.internal:11434/v1
+      api_key: ollama
 
   # Paid by the second: look at your provider's price, and at `cost_per_second_usd` in the catalog.
   - model_name: studio-video

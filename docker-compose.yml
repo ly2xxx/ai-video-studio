@@ -169,6 +169,7 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       # Its own records: the console, the keys it hands out, and what each one spent. Without them the
       # console says "Not connected to DB!" and only routing works.
       DATABASE_URL: postgresql://studio:studio@postgres:5432/litellm
@@ -179,6 +180,8 @@ services:
     # Its admin console at http://localhost:4000/ui, for this computer only.
     ports: ["127.0.0.1:${LITELLM_PORT:-4000}:4000"]
     volumes: ["./deploy/helm/ai-video-studio/files/litellm.yaml:/etc/litellm.yaml:ro"]
+    # The embedding model runs in Ollama on this computer, which a container reaches under this name.
+    extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:

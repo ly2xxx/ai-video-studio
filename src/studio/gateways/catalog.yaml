@@ -44,7 +44,7 @@ embedding:
     base_url: http://litellm:4000/v1
     model: studio-embedding
     api_key_env: LITELLM_API_KEY
-    dimensions: 1536
+    dimensions: 768
 
 # What makes the clips. A policy limits what a run may cost, so the price of a second matters.
 # `keeps_idempotency_key: true` says that the provider bills an order once that comes twice under one key. Without it,
