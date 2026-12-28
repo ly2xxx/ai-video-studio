@@ -3,7 +3,7 @@
 A small film studio run by an agent. You give it documents and a brief; it finds evidence, writes a
 script, asks for approval, renders each scene and joins the film. The film is the excuse. The subject is
 the **AgentOS** around the model: typed state, a workflow that can wait for days, policy outside the code,
-retries that never pay twice, and a record of why every run stopped.
+retries that don't pay twice, and a record of why every run stopped.
 
 It is a teaching project. It is built in 16 pieces, one idea each, in order. Each piece is one pull request that
 leaves the repository working, and each has a short film in `films/`. Extend what earlier pieces merged; never redesign it.
@@ -18,7 +18,8 @@ ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_pol
 | What happens | Path | What is kept |
 | :-- | :-- | :-- |
 | Policy or a person says no | `stop_without_render` | `PolicyDecision` or `ApprovalGrant` with the reason; no call to the video provider |
-| Timeout, 429 or 5xx while rendering | `retry_with_same_idempotency_key` | `RetryState`: attempt, last error and the unchanged key |
+| The provider is busy or can't be reached | `retry_with_same_idempotency_key` | `RetryState`: attempt, last error and the unchanged key |
+| The answer to an order is lost | the same when the provider keeps the key, else `human_takeover` | what is known: the clip may be ordered and paid already |
 | Moderation block, conflict or refusal | `human_takeover` | finished clips stay; the scene waits for a new prompt or model |
 | Everything worked | `success` | the film, and one `AuditEvent` per step |
 

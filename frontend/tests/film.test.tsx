@@ -37,7 +37,34 @@ describe("the film", () => {
     const retry = { attempt: 2, max_attempts: 5, next_attempt_at: "2026-03-01T09:00:05Z", last_error: "busy", last_error_kind: "rate_limited" as const, idempotency_key: "k" };
     fakeStudio({ [VIEW]: makeView("rendering", { jobs: [makeJob("s01", "retry_scheduled", { retry })] }) });
     open(`/runs/${RUN}`);
-    expect((await screen.findByText(/isn't billed twice/)).textContent).toContain("attempt 2 of 5");
+    const note = (await screen.findByText(/isn't billed twice/)).textContent;
+    expect(note).toContain("under the same key, so it isn't billed twice. This is attempt 2 of 5.");
+  });
+
+  test("a retry promises nothing for a provider that forgets the key", async () => {
+    const retry = { attempt: 2, max_attempts: 5, next_attempt_at: "2026-03-01T09:00:05Z", last_error: "busy", last_error_kind: "rate_limited" as const, idempotency_key: "k" };
+    const job = makeJob("s01", "retry_scheduled", { retry });
+    const video_model = { ...job.video_model, keeps_idempotency_key: false };
+    fakeStudio({ [VIEW]: makeView("rendering", { jobs: [{ ...job, video_model }] }) });
+    open(`/runs/${RUN}`);
+    const note = (await screen.findByText(/under the same key/)).textContent;
+    expect(note).toContain("under the same key. This is attempt 2 of 5.");
+    expect(note).not.toContain("billed");
+  });
+
+  test("a scene whose answer was lost can be rendered as it is", async () => {
+    const user = userEvent.setup();
+    const failure = { kind: "answer_lost" as const, message: "it may be paid already" };
+    const view = makeView("human_takeover", { jobs: [makeJob("s01", "succeeded"), makeJob("s02", "human_takeover", { failure })] });
+    const studio = fakeStudio({ [VIEW]: view, [`POST ${RESUME}`]: new Response(null, { status: 202 }) });
+    open(`/runs/${RUN}`);
+    const told = await screen.findByText(/Look in the provider's account first/);
+    expect(told.textContent).toBe(
+      "Look in the provider's account first. If the clip isn't there, render the scene again, changed or as it is. The clips that are finished stay as they are.",
+    );
+    await expectNoAccessFault();
+    await user.click(screen.getByRole("button", { name: "Render this scene again" }));
+    await waitFor(() => expect(studio.sent("POST", RESUME)[0]?.body).toEqual({ prompt: null, video_profile: null }));
   });
 
   test("is cancelled only after a second question", async () => {
