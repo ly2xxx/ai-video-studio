@@ -23,3 +23,15 @@ A run whose script or embedding model is out stays where it is and writes down `
 **Verify:** `python -m pytest tests/graph/test_workflow.py -q`: exit 0, 28 passed, 28 skipped (what is skipped needs Postgres). With Postgres: `tests/graph`, 165 passed.
 
 **Deviations:** `ScriptRejected` ending the run at once is covered by a test that was there already.
+
+## Phase 3: Go on as it is
+
+**Status:** built.
+
+**Files:** `src/studio/domain/{enums,next_step}.py`, `src/studio/graph/service.py`, `tests/domain/{test_enums,test_next_step}.py`, `tests/graph/test_takeover.py`.
+
+Only a scene whose content was refused, or whose trouble nobody knows, still has to be changed. Every other one can be rendered again as it is, under a new version and a new key, and the run says so.
+
+**Verify:** `python -m pytest tests/domain/test_enums.py tests/domain/test_next_step.py tests/graph/test_takeover.py -q`: exit 0, 59 passed, 26 skipped (what is skipped needs Postgres). With Postgres: `tests/graph`, 165 passed.
+
+**Deviations:** "Any newest job has no known failure" is read as any newest job that waits for a person. A finished scene has no failure either, and with it the advice would always be to change something.

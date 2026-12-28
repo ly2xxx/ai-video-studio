@@ -41,3 +41,7 @@ def test_answer_lost_is_last_and_not_transient() -> None:
     assert list(RenderErrorKind)[-1] is RenderErrorKind.ANSWER_LOST
     assert RenderErrorKind.ANSWER_LOST.value == "answer_lost"
     assert not RenderErrorKind.ANSWER_LOST.is_transient
+
+
+def test_needs_a_change_is_true_only_for_content_moderation() -> None:
+    assert [kind for kind in RenderErrorKind if kind.needs_a_change] == [RenderErrorKind.CONTENT_MODERATION]
