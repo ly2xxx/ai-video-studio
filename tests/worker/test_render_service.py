@@ -29,7 +29,7 @@ from studio.gateways.video import ProviderJob, VideoGateway, VideoGatewayError, 
 from studio.store import make_session_factory
 from studio.store.run_store import RunStore, Step
 from studio.worker import render_service
-from studio.worker.render_service import POLL_SECONDS, TROUBLE_SECONDS, RenderService, RetryPolicy
+from studio.worker.render_service import ORDER_PATIENCE, POLL_SECONDS, TROUBLE_SECONDS, RenderService, RetryPolicy
 from tests.builders import NOW, make_character, make_job, make_run, make_scene, make_script, make_video_model
 from tests.graph.queue import Queue
 
@@ -386,3 +386,138 @@ def test_the_slower_of_two_workers_gives_way(site: Site) -> None:
 
     assert site.step(site.worker(Slow())) is None
     assert site.job().provider_job_id == "theirs"
+
+
+# A provider that bills every order, whatever its key
+
+FORGETS = make_video_model(keeps_idempotency_key=False)
+LOST = MockFailure(KIND.TIMEOUT, "answer")
+
+
+def test_lost_answer_without_key_provider_takes_over_and_keeps_finished_clips(site: Site) -> None:
+    run, video = site.film("A [bad] road.", "A hill.", video_model=FORGETS), Video(bad=LOST)
+    worker = site.worker(video)
+    site.finish(worker, "job-s02")
+    clips = site.store.list_results(run.id)
+    job = site.finish(worker)
+    assert job.failure is not None
+    assert (job.status, job.failure.kind) == (JobStatus.HUMAN_TAKEOVER, KIND.ANSWER_LOST)
+    assert job.failure.message.endswith("timeout, so the clip may be ordered and paid already")
+    assert (job.provider_called, job.order_open, job.retry) == (True, False, None)
+    assert video.submitted[job.idempotency_key] == 1
+    assert site.queue.renders == []
+    assert site.events(run)[-3:] == ["render_ordered", "human_takeover", "human_takeover"]  # the job, then its run
+    assert [result.scene_id for result in clips] == ["s02"]
+    assert site.store.list_results(run.id) == clips
+    assert site.store.get_run(run.id).status is RunStatus.HUMAN_TAKEOVER
+
+
+def test_order_open_waits_then_takes_over_without_second_order(site: Site) -> None:
+    """A worker has sent the order, and died before it could save the answer."""
+    run = site.film("A road.", video_model=FORGETS)
+
+    class Dies(Video):
+        async def submit(self, request: VideoRequest) -> ProviderJob:
+            await super().submit(request)
+            raise SystemExit
+
+    first, second = Dies(), Video()
+    with pytest.raises(SystemExit):
+        site.step(site.worker(first))
+    worker = site.worker(second)
+    site.now += ORDER_PATIENCE - timedelta(minutes=1)
+    assert site.step(worker) == 60
+    assert site.job().status is JobStatus.PENDING
+    site.now += timedelta(minutes=1)
+    assert site.step(worker) is None
+    job = site.job()
+    assert job.failure is not None
+    assert (job.status, job.failure.kind, job.order_open) == (JobStatus.HUMAN_TAKEOVER, KIND.ANSWER_LOST, False)
+    assert (first.submitted.total(), second.submitted.total()) == (1, 0)
+    assert site.events(run)[:2] == ["render_ordered", "human_takeover"]
+
+
+@pytest.mark.parametrize("keeps", [True, False])
+def test_order_open_saved_before_submit_only_without_key_provider(site: Site, keeps: bool) -> None:
+    run = site.film("A road.", video_model=make_video_model(keeps_idempotency_key=keeps))
+    during: list[RenderJob] = []
+
+    class Looks(Video):
+        async def submit(self, request: VideoRequest) -> ProviderJob:
+            during.append(site.job())
+            return await super().submit(request)
+
+    site.step(site.worker(Looks()))
+    assert [(job.order_open, job.provider_called) for job in during] == [(not keeps, not keeps)]
+    assert ("render_ordered" in site.events(run)) is not keeps
+    job = site.job()  # and the answer closes it
+    assert (job.status, job.order_open, job.provider_job_id is None) == (JobStatus.SUBMITTED, False, False)
+
+
+def test_an_open_order_is_told_of_even_when_its_provider_is_gone(site: Site) -> None:
+    """Whoever only heard of the missing key would add it, order again and pay twice."""
+    site.film("A road.", video_model=FORGETS)
+
+    class Dies(Video):
+        async def submit(self, request: VideoRequest) -> ProviderJob:
+            await super().submit(request)
+            raise SystemExit
+
+    with pytest.raises(SystemExit):
+        site.step(site.worker(Dies()))
+
+    def gone(model: VideoModelConfig) -> VideoGateway:
+        raise MissingKey(model.profile, "VIDEO_API_KEY")
+
+    worker = site.worker(gone)
+    assert site.step(worker) == ORDER_PATIENCE.total_seconds()
+    site.now += ORDER_PATIENCE
+    site.step(worker)
+    failure = site.job().failure
+    assert failure is not None
+    assert failure.kind is KIND.ANSWER_LOST
+
+
+def test_two_workers_with_one_message_order_once(site: Site) -> None:
+    site.film("A road.", video_model=FORGETS)
+    slower = Video()
+
+    class Faster(Video):
+        async def submit(self, request: VideoRequest) -> ProviderJob:
+            assert await site.worker(slower).render_scene("job-s01", 1) == ORDER_PATIENCE.total_seconds()
+            return await super().submit(request)
+
+    faster = Faster()
+    assert site.finish(site.worker(faster)).status is JobStatus.SUCCEEDED
+    assert (faster.submitted.total(), slower.submitted.total()) == (1, 0)
+
+
+def test_busy_refusal_retries_same_key_and_clears_order_open(site: Site) -> None:
+    run = site.film("A [bad] road.", video_model=FORGETS)
+    video = Video(bad=MockFailure(KIND.RATE_LIMITED))
+    worker, key = site.worker(video), site.job().idempotency_key
+    site.step(worker)
+    assert (site.job().status, site.job().order_open) == (JobStatus.RETRY_SCHEDULED, False)
+    assert site.events(run) == ["render_ordered", "retry_with_same_idempotency_key"]
+    assert site.finish(worker).status is JobStatus.SUCCEEDED
+    assert video.submitted == {key: 2}
+    assert video.billed == [key]
+
+
+def test_key_provider_lost_answer_retries_same_key(site: Site) -> None:
+    site.film("A [bad] road.")
+    video = Video(bad=LOST)
+    worker, key = site.worker(video), site.job().idempotency_key
+    site.step(worker)
+    assert (site.job().status, site.job().order_open) == (JobStatus.RETRY_SCHEDULED, False)
+    assert site.finish(worker).status is JobStatus.SUCCEEDED
+    assert video.submitted == {key: 2}
+    assert video.billed == [key]
+
+
+def test_non_lost_non_transient_without_key_uses_existing_failure_and_clears_order_open(site: Site) -> None:
+    site.film("A [bad] road.", video_model=FORGETS)
+    job = site.finish(site.worker(Video(bad=MockFailure(KIND.PROVIDER_REJECTED))))
+    assert job.failure is not None
+    assert (job.status, job.failure.kind) == (JobStatus.HUMAN_TAKEOVER, KIND.PROVIDER_REJECTED)
+    assert not job.order_open

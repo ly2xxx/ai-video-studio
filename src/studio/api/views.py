@@ -1,9 +1,5 @@
 """What the API answers with, where a domain model alone isn't enough."""
 
-from typing import Self
-
-from pydantic import model_validator
-
 from studio.domain import (
     ApprovalGrant,
     AuditEvent,
@@ -37,16 +33,10 @@ class RunPage(DomainModel):
 
 
 class ResumeScene(DomainModel):
-    """What a person changes so that a scene that failed can work."""
+    """What a person changes so that a scene that failed can work. Nothing, when only the provider's answer was lost."""
 
     prompt: Text | None = None
     video_profile: Text | None = None
-
-    @model_validator(mode="after")
-    def _something_changes(self) -> Self:
-        if self.prompt is None and self.video_profile is None:
-            raise ValueError("change the prompt or the model")
-        return self
 
 
 class FilmLinks(DomainModel):

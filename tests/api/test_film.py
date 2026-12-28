@@ -1,17 +1,19 @@
 """What a person does once the scenes are rendered: watch, change a scene that failed, or stop."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
-from tests.api.conftest import Desk
+from studio.gateways.catalog import DEFAULT_CATALOG
+from tests.api.conftest import Desk, OpenStudio
 from tests.api.test_runs import refusal
 
 
-def stuck_run(desk: Desk) -> str:
+def stuck_run(desk: Desk, word: str = "[blocked]") -> str:
     """The id of a run whose second scene the offline provider blocks."""
     run_id = desk.waiting_run()
-    scene = desk.client.get(f"/api/runs/{run_id}/scripts/1").json()["scenes"][1] | {"prompt": "A [blocked] road."}
+    scene = desk.client.get(f"/api/runs/{run_id}/scripts/1").json()["scenes"][1] | {"prompt": f"A {word} road."}
     desk.review(run_id, "edit", scenes=[scene])
     desk.dispatcher.drain()
     desk.review(run_id, "approve", script_version=2)
@@ -58,7 +60,7 @@ def test_a_blocked_scene_is_changed_and_the_run_goes_on(desk: Desk) -> None:
 @pytest.mark.parametrize(
     ("scene_id", "change", "status", "code", "field"),
     [
-        ("s02", {}, 422, "invalid_request", None),
+        ("s02", {}, 422, "nothing_changed", None),
         ("s02", {"prompt": " "}, 422, "invalid_request", "prompt"),
         ("s02", {"prompt": "A lot of gore."}, 422, "policy_denied", None),
         ("s02", {"video_profile": "mock"}, 422, "nothing_changed", None),
@@ -73,6 +75,22 @@ def test_a_change_that_cannot_be_made_is_refused(
     answer = desk.client.post(f"/api/runs/{run_id}/scenes/{scene_id}/resume", json=change)
     assert refusal(answer) == (status, code, field)
     assert desk.client.get(f"/api/runs/{run_id}").json()["run"]["status"] == "human_takeover"
+
+
+def test_empty_resume_for_answer_lost_succeeds(open_studio: OpenStudio, tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.yaml"
+    forgets = DEFAULT_CATALOG.read_text(encoding="utf-8").replace("    keeps_idempotency_key: true\n", "")
+    catalog.write_text(forgets, encoding="utf-8")
+    desk = open_studio(model_catalog=catalog)
+    run_id = stuck_run(desk, "[lost]")
+    view = desk.client.get(f"/api/runs/{run_id}").json()
+    lost = next(job for job in view["jobs"] if job["scene_id"] == "s02")
+    assert (lost["status"], lost["failure"]["kind"]) == ("human_takeover", "answer_lost")
+
+    assert desk.client.post(f"/api/runs/{run_id}/scenes/s02/resume", json={}).status_code == 202
+    newest = max(desk.container.store.list_jobs(run_id), key=lambda job: job.script_version)
+    assert (newest.scene_id, newest.script_version) == ("s02", lost["script_version"] + 1)
+    assert newest.idempotency_key != lost["idempotency_key"]
 
 
 def test_a_run_is_cancelled_once(desk: Desk) -> None:

@@ -40,6 +40,8 @@ POLL_SECONDS = 5.0
 TROUBLE_SECONDS = 30.0
 """How long to wait when a clip is under way and only the asking failed. That costs no attempt."""
 LONGEST_WAIT_SECONDS = 600.0
+ORDER_PATIENCE = timedelta(minutes=5)
+"""How long another worker may take to order a clip and to save the answer. It is longer than all tries together."""
 SAVE_PAUSES = (1.0, 2.0, 4.0, 8.0, 15.0, 30.0)
 """Seconds between the tries to save that a provider has taken a job: as long as a database needs to start again."""
 
@@ -102,13 +104,23 @@ class RenderService:
             early = (job.retry.next_attempt_at - self._clock()).total_seconds()
             if early > 0:
                 return early
+        if job.order_open:
+            return await self._wait_for_answer(job)
         try:
             video = self._video(job.video_model)
             if job.provider_job_id is None:
-                provider_job = await video.submit(await self._request(job))
+                request = await self._request(job)
+                if not job.video_model.keeps_idempotency_key:
+                    # Saved first, so that nobody orders again when this process dies before it has the answer.
+                    job = await self._save(evolve(job, order_open=True, provider_called=True), "render_ordered")
+                provider_job = await video.submit(request)
                 # From here on nobody hands it in again, even if this process dies before the clip is there.
                 submitted = evolve(
-                    job, status=JobStatus.SUBMITTED, provider_job_id=provider_job.id, provider_called=True
+                    job,
+                    status=JobStatus.SUBMITTED,
+                    provider_job_id=provider_job.id,
+                    provider_called=True,
+                    order_open=False,
                 )
                 job = await self._save_submitted(submitted)
             else:
@@ -118,11 +130,24 @@ class RenderService:
             if error.failure.kind.is_transient and job.provider_job_id is not None and not self._is_late(job):
                 log.warning("asking about job %s failed: %s", job.id, error)
                 return TROUBLE_SECONDS
-            await self._failed(evolve(job, provider_called=True), error.failure)
+            if job.order_open and error.answer_lost and error.failure.kind.is_transient:
+                await self._needs_a_person(job, _answer_lost(error.failure.message))
+                return None
+            await self._failed(evolve(job, provider_called=True, order_open=False), error.failure)
         except (UnknownProfile, MissingKey) as error:
             await self._failed(job, RenderFailure(kind=RenderErrorKind.PROVIDER_REJECTED, message=str(error)))
         except ArtifactStoreUnavailable as error:
             return await self._wait_for_storage(job, error)
+        return None
+
+    async def _wait_for_answer(self, job: RenderJob) -> float | None:
+        """Another worker has sent the order. When it is still open after a while, that worker is gone."""
+        left = (job.updated_at + ORDER_PATIENCE - self._clock()).total_seconds()
+        if left > 0:
+            return left
+        await self._needs_a_person(
+            job, _answer_lost("the order was sent but its answer was not saved within five minutes")
+        )
         return None
 
     async def _save_submitted(self, job: RenderJob) -> RenderJob:
@@ -230,8 +255,15 @@ class RenderService:
             await self._needs_a_person(job, failure)
 
     async def _needs_a_person(self, job: RenderJob, failure: RenderFailure) -> None:
-        await self._save(evolve(job, status=JobStatus.HUMAN_TAKEOVER, failure=failure), "human_takeover")
+        await self._save(
+            evolve(job, status=JobStatus.HUMAN_TAKEOVER, failure=failure, order_open=False), "human_takeover"
+        )
         await asyncio.to_thread(settle, self._store, self._dispatcher, job.run_id)
+
+
+def _answer_lost(why: str) -> RenderFailure:
+    message = f"{why}, so the clip may be ordered and paid already"
+    return RenderFailure(kind=RenderErrorKind.ANSWER_LOST, message=message)
 
 
 def _prompt(script: FilmScript, scene: SceneSpec) -> str:

@@ -71,6 +71,7 @@ def make_video_model(**fields: Any) -> VideoModelConfig:
         "model": "mock-video",
         "resolution": "1280x720",
         "cost_per_second_usd": Decimal("0.05"),
+        "keeps_idempotency_key": True,
     }
     return VideoModelConfig(**defaults | fields)
 

@@ -25,7 +25,7 @@ class Desk:
     def __init__(self, container: Container, dispatcher: InlineDispatcher) -> None:
         self.container = container
         self.dispatcher = dispatcher
-        self.client = TestClient(create_app(container), raise_server_exceptions=False)
+        self.client = TestClient(create_app(container), base_url="http://localhost", raise_server_exceptions=False)
 
     def start(self, files: Any = None, headers: Any = None, **fields: Any) -> Any:
         """Ask for a run. The answer comes before any work is done."""

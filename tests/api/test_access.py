@@ -74,3 +74,45 @@ def test_a_studio_that_can_not_work_says_so(desk: Desk) -> None:
 
 def _fail() -> None:
     raise ConnectionError("postgres://studio:hunter2@db")
+
+
+STRANGERS = ["evil.test", "", "localhost.evil", "10.0.0.7:8000", "evil.test:80@localhost", "x" * 200]
+
+
+@pytest.mark.parametrize("host", STRANGERS)
+def test_foreign_empty_and_lookalike_hosts_are_refused(desk: Desk, host: str, caplog: pytest.LogCaptureFixture) -> None:
+    """A website can point its own name at this computer. For the browser it is then the same site."""
+    answer = desk.start(auto_approve_script=True, headers={"Host": host, "Sec-Fetch-Site": "same-origin"})
+    assert refusal(answer) == (421, "unknown_host", None)
+    told = [record.getMessage() for record in caplog.records if record.name == "studio.api.access"]
+    assert told == [f"unknown host {host[:100]!r}"]
+    assert desk.client.get("/api/runs").json()["runs"] == []
+
+
+@pytest.mark.parametrize("host", STRANGERS)
+def test_health_open_to_any_host(desk: Desk, host: str) -> None:
+    for path in ("/healthz", "/readyz"):
+        answer = desk.client.get(path, headers={"Host": host})
+        assert (answer.status_code, answer.json()) == (200, {"status": "ok"})
+
+
+@pytest.mark.parametrize("host", ["LOCALHOST", "localhost:8000", "localhost.", "[::1]", "[::1]:8000", "127.0.0.1:80"])
+def test_configured_host_forms_are_not_refused(desk: Desk, host: str) -> None:
+    assert desk.client.get("/api/models", headers={"Host": host}).status_code == 200
+
+
+def test_a_configured_name_may_end_with_a_dot(open_studio: OpenStudio) -> None:
+    client = open_studio(allowed_hosts="studio.example.com.").client
+    for host in ("studio.example.com", "studio.example.com."):
+        assert client.get("/api/models", headers={"Host": host}).status_code == 200
+
+
+def test_only_the_names_that_are_configured_are_known(open_studio: OpenStudio) -> None:
+    client = open_studio(allowed_hosts="Studio.example.com").client
+    assert client.get("/api/models", headers={"Host": "studio.example.com"}).status_code == 200
+    assert refusal(client.get("/api/models")) == (421, "unknown_host", None)
+
+
+def test_a_request_with_two_hosts_is_refused(desk: Desk) -> None:
+    hosts = [("Host", "localhost"), ("Host", "evil.test")]
+    assert refusal(desk.client.get("/api/models", headers=hosts)) == (421, "unknown_host", None)

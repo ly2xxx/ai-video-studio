@@ -1,6 +1,9 @@
 """Who may ask, and who is asking."""
 
+import logging
+import re
 import secrets
+from collections.abc import Iterable
 from http import HTTPStatus
 from typing import Annotated
 from urllib.parse import unquote
@@ -13,8 +16,11 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from studio.api.errors import Refusal, answer_with
 from studio.domain import Text
 
+log = logging.getLogger(__name__)
+
 NAME: TypeAdapter[str] = TypeAdapter(Text)
 LONGEST_NAME = 100
+HEALTH_PATHS = frozenset({"/healthz", "/readyz"})
 describe_token = HTTPBearer(auto_error=False, description="Needed when the studio has STUDIO_API_TOKEN.")
 """It only puts the token into the API's description. `TokenCheck` asks for it."""
 
@@ -39,6 +45,30 @@ class TokenCheck:
             return True
         scheme, _, token = dict(scope["headers"]).get(b"authorization", b"").partition(b" ")
         return scheme.lower() == b"bearer" and secrets.compare_digest(token.strip(), self._expected)
+
+
+class KnownHostsOnly:
+    """Refuses a request for a name that isn't the studio's. A website can point its own name at a studio on somebody's
+    computer; the browser then takes the two for one, and `OwnPagesOnly` sees nothing wrong."""
+
+    def __init__(self, app: ASGIApp, hosts: Iterable[str]) -> None:
+        self._app = app
+        self._hosts = frozenset(_without_port(host) for host in hosts)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        # Kubernetes asks after the pod's health by its address. The answer says nothing about anybody's films.
+        if scope["type"] == "http" and scope["path"] not in HEALTH_PATHS:
+            named = [value.decode("latin-1") for name, value in scope["headers"] if name == b"host"]
+            if len(named) != 1 or _without_port(named[0]) not in self._hosts:
+                log.warning("unknown host %r", ", ".join(named)[:100])
+                answer = answer_with(HTTPStatus.MISDIRECTED_REQUEST, "unknown_host", "unknown host")
+                await answer(scope, receive, send)
+                return
+        await self._app(scope, receive, send)
+
+
+def _without_port(host: str) -> str:
+    return re.sub(r":[0-9]*$", "", host.strip()).removesuffix(".").lower()
 
 
 class OwnPagesOnly:

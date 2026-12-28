@@ -532,7 +532,7 @@ export interface components {
          * RenderErrorKind
          * @enum {string}
          */
-        readonly RenderErrorKind: "timeout" | "rate_limited" | "server_error" | "content_moderation" | "conflict" | "provider_rejected";
+        readonly RenderErrorKind: "timeout" | "rate_limited" | "server_error" | "content_moderation" | "conflict" | "provider_rejected" | "answer_lost";
         /** RenderFailure */
         readonly RenderFailure: {
             readonly kind: components["schemas"]["RenderErrorKind"];
@@ -556,6 +556,11 @@ export interface components {
             readonly id: string;
             /** Idempotency Key */
             readonly idempotency_key: string;
+            /**
+             * Order Open
+             * @default false
+             */
+            readonly order_open: boolean;
             /**
              * Provider Called
              * @default false
@@ -586,7 +591,7 @@ export interface components {
         };
         /**
          * ResumeScene
-         * @description What a person changes so that a scene that failed can work.
+         * @description What a person changes so that a scene that failed can work. Nothing, when only the provider's answer was lost.
          */
         readonly ResumeScene: {
             /** Prompt */
@@ -726,6 +731,11 @@ export interface components {
             readonly clip_seconds: readonly number[];
             /** Cost Per Second Usd */
             readonly cost_per_second_usd: string;
+            /**
+             * Keeps Idempotency Key
+             * @default false
+             */
+            readonly keeps_idempotency_key: boolean;
             /** Model */
             readonly model: string;
             /** Profile */

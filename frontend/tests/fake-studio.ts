@@ -11,6 +11,7 @@ const MODEL = {
   resolution: "1280x720",
   cost_per_second_usd: "0.05",
   clip_seconds: [],
+  keeps_idempotency_key: true,
 } as const;
 
 export const MODELS: ModelChoices = {
@@ -50,6 +51,7 @@ export function makeJob(scene: string, status: RenderJob["status"], more: Partia
     retry: null,
     failure: null,
     provider_called: true,
+    order_open: false,
     revision: 1,
     created_at: AT,
     updated_at: AT,

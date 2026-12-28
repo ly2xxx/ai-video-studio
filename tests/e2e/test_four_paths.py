@@ -27,6 +27,7 @@ CATALOG: dict[str, Any] = {
             "api_key_env": "HOUSE_KEY",
             "resolution": "160x90",
             "cost_per_second_usd": 0.05,
+            "keeps_idempotency_key": True,
         }
     ],
 }
@@ -38,13 +39,23 @@ def house() -> Iterator[FilmHouse]:
         yield house
 
 
-@pytest.fixture
-def desk(house: FilmHouse, open_studio: OpenStudio, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Desk:
+@pytest.fixture(params=[True])
+def desk(
+    house: FilmHouse,
+    open_studio: OpenStudio,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+) -> Desk:
+    """`param`: whether the film house keeps keys."""
     monkeypatch.setattr(RetryPolicy, "delay", lambda *_: 0)
-    video = CATALOG["video"][0] | {"base_url": house.address}
+    video = CATALOG["video"][0] | {"base_url": house.address, "keeps_idempotency_key": request.param}
     catalog = tmp_path / "catalog.yaml"
     catalog.write_text(yaml.safe_dump(CATALOG | {"video": [video]}), encoding="utf-8")
     return open_studio({"HOUSE_KEY": "not-a-real-key"}, model_catalog=catalog)
+
+
+forgets_keys = pytest.mark.parametrize("desk", [False], indirect=True)
 
 
 def start(desk: Desk, **fields: Any) -> str:
@@ -117,6 +128,31 @@ def test_a_clip_that_is_asked_for_twice_is_paid_once(desk: Desk, house: FilmHous
     assert (len(house.asked), len(house.ledger)) == (4, 3)
     assert "retry_with_same_idempotency_key" in events(desk, run_id)
     assert plays(desk, run_id)
+
+
+@forgets_keys
+def test_non_key_provider_lost_path(desk: Desk, house: FilmHouse) -> None:
+    run_id = start(desk)
+    approve_with(desk, run_id, "A road. [lost]")
+    assert ending(desk, run_id) == ("human_takeover", "human_takeover")
+    assert (len(house.asked), len(house.ledger)) == (3, 3)
+    assert "retry_with_same_idempotency_key" not in events(desk, run_id)
+    assert set(clips(desk, run_id)) == {"s01", "s03"}
+    stuck = next(job for job in get(desk, run_id)["jobs"] if job["scene_id"] == "s02")
+    assert stuck["failure"]["kind"] == "answer_lost"
+
+    # Somebody looked there, and the clip doesn't exist: the scene may be ordered again as it is.
+    assert desk.client.post(f"/api/runs/{run_id}/scenes/s02/resume", json={}).status_code == 202
+    desk.dispatcher.drain()
+    assert (len(house.asked), len(house.ledger)) == (4, 4)
+
+
+@forgets_keys
+def test_non_key_provider_busy_path(desk: Desk, house: FilmHouse) -> None:
+    run_id = start(desk)
+    approve_with(desk, run_id, "A road. [busy]")
+    assert ending(desk, run_id) == ("completed", "success")
+    assert (len(house.asked), len(house.ledger)) == (4, 3)
 
 
 def test_a_blocked_scene_waits_for_a_person_and_the_others_stay(desk: Desk, house: FilmHouse) -> None:

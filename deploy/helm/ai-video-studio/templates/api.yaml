@@ -27,6 +27,8 @@ spec:
           ports:
             - { name: http, containerPort: 8000 }
           env: {{- include "studio.env" . | nindent 12 }}
+            - name: STUDIO_ALLOWED_HOSTS
+              value: {{ include "studio.hosts" . | quote }}
           {{- include "studio.modelKeys" . | nindent 10 }}
           {{- include "studio.probes" . | nindent 10 }}
           lifecycle:

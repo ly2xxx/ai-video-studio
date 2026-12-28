@@ -45,9 +45,15 @@ def succeed(studio: Studio, run: FilmRun, *scenes: str) -> None:
         settle(studio.store, studio.queue, run.id)
 
 
-def fail(studio: Studio, run: FilmRun, *scenes: str, provider_called: bool = True) -> None:
+def fail(
+    studio: Studio,
+    run: FilmRun,
+    *scenes: str,
+    provider_called: bool = True,
+    kind: RenderErrorKind = RenderErrorKind.CONTENT_MODERATION,
+) -> None:
     for scene_id in scenes:
-        failure = RenderFailure(kind=RenderErrorKind.CONTENT_MODERATION, message="blocked")
+        failure = RenderFailure(kind=kind, message="blocked")
         stuck = evolve(newest(studio, run, scene_id), status=JobStatus.HUMAN_TAKEOVER, failure=failure)
         stuck = evolve(stuck, provider_called=provider_called)
         studio.store.update_job(stuck, STEP)

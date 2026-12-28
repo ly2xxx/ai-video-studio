@@ -62,7 +62,8 @@ frontend:
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { memory: 64Mi }
-  # The names by which the studio may be reached; the Ingress's host is added. Any other is refused, so
+  # The names by which the studio may be reached; the Ingress's host is added. The web server and the API
+  # refuse any other, so
   # that no website can point its own name at the studio.
   hosts: [localhost, 127.0.0.1]
   service:

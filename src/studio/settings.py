@@ -1,10 +1,20 @@
 """Every setting, read from the environment once. Nothing else in the studio reads environment variables."""
 
+from ipaddress import IPv6Address
 from pathlib import Path
 from typing import Annotated, Self
 
-from pydantic import AfterValidator, BeforeValidator, HttpUrl, RedisDsn, SecretStr, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import (
+    AfterValidator,
+    BeforeValidator,
+    Field,
+    HttpUrl,
+    RedisDsn,
+    SecretStr,
+    StringConstraints,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from studio.gateways.catalog import DEFAULT_CATALOG
 from studio.policy.rules import DEFAULT_RULES
@@ -22,6 +32,24 @@ def _absent_when_empty(value: object) -> object:
     return None if isinstance(value, str) and not value.strip() else value
 
 
+def _split(names: object) -> object:
+    return tuple(names.split()) if isinstance(names, str) else names
+
+
+def _is_an_address(host: str) -> str:
+    if host.startswith("["):
+        IPv6Address(host[1:-1])
+    return host
+
+
+HostName = Annotated[
+    str,
+    StringConstraints(to_lower=True, pattern=r"^([A-Za-z0-9][A-Za-z0-9.-]*|\[[0-9A-Fa-f:.]+\])$"),
+    AfterValidator(_is_an_address),
+]
+"""A name or an address, without a port."""
+
+
 type Optional[T] = Annotated[T | None, BeforeValidator(_absent_when_empty)]
 
 
@@ -36,6 +64,12 @@ class Settings(BaseSettings):
     """When it is set, every request to `/api` must bring it."""
     api_host: str = "127.0.0.1"
     api_port: int = 8000
+    allowed_hosts: Annotated[tuple[HostName, ...], NoDecode, BeforeValidator(_split), Field(min_length=1)] = (
+        "localhost",
+        "127.0.0.1",
+        "[::1]",
+    )
+    """The names by which the API may be reached, with spaces between them. Any other is refused."""
 
     model_catalog: Path = DEFAULT_CATALOG
     policy_file: Path = DEFAULT_RULES

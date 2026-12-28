@@ -1523,7 +1523,8 @@
           "server_error",
           "content_moderation",
           "conflict",
-          "provider_rejected"
+          "provider_rejected",
+          "answer_lost"
         ],
         "title": "RenderErrorKind"
       },
@@ -1624,6 +1625,11 @@
             "title": "Provider Called",
             "default": false
           },
+          "order_open": {
+            "type": "boolean",
+            "title": "Order Open",
+            "default": false
+          },
           "revision": {
             "type": "integer",
             "minimum": 1.0,
@@ -1656,6 +1662,7 @@
           "retry",
           "failure",
           "provider_called",
+          "order_open",
           "revision",
           "created_at",
           "updated_at"
@@ -1692,7 +1699,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ResumeScene",
-        "description": "What a person changes so that a scene that failed can work."
+        "description": "What a person changes so that a scene that failed can work. Nothing, when only the provider's answer was lost."
       },
       "RetryState": {
         "properties": {
@@ -2062,6 +2069,11 @@
             "type": "array",
             "title": "Clip Seconds",
             "default": []
+          },
+          "keeps_idempotency_key": {
+            "type": "boolean",
+            "title": "Keeps Idempotency Key",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -2072,7 +2084,8 @@
           "model",
           "resolution",
           "cost_per_second_usd",
-          "clip_seconds"
+          "clip_seconds",
+          "keeps_idempotency_key"
         ],
         "title": "VideoModelConfig",
         "description": "The video model a run renders with. It is part of every scene's idempotency key."
