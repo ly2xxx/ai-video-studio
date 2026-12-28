@@ -1,7 +1,12 @@
-import { type RefObject, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 
 import { useCaptions, useDownload, useFilmLinks } from "../api/queries";
 import { Problem } from "./problem";
+
+/** A second stop this near to the last one, in seconds of the film and in milliseconds, means that a new link doesn't
+ *  help. */
+const SAME_PLACE = 5;
+const SAME_TIME = 60_000;
 
 interface Props {
   readonly runId: string;
@@ -14,23 +19,38 @@ export function Player({ runId, player, onTime }: Props) {
   const captions = useCaptions(runId);
   const download = useDownload(runId);
   const [broken, setBroken] = useState(false);
+  const renewed = useRef<{ readonly place: number; readonly time: number } | null>(null);
+  /** Where to go on once the new film is there. Until then the browser says 0. */
+  const goOnAt = useRef<number | null>(null);
+  const asking = useRef(false);
 
   if (links.isPending) return <p role="status">Opening the film</p>;
   if (links.isError) {
     return <Problem error={links.error} what="The film can't be played" onRetry={() => void links.refetch()} />;
   }
 
-  /** The link lasts an hour. After that a new one takes its place, and the film goes on where it was. */
+  /** The link lasts an hour, or less when the studio's own credentials end sooner. Then a new one takes its place, and
+   *  the film goes on where it was. */
   async function renew() {
     const video = player.current;
-    if (!video || !links.data || Date.parse(links.data.expires_at) > Date.now()) {
+    if (!video || !links.data || asking.current) return;
+    const [place, time, last] = [goOnAt.current ?? video.currentTime, Date.now(), renewed.current];
+    if (last && Math.abs(place - last.place) < SAME_PLACE && time - last.time < SAME_TIME) {
       setBroken(true);
       return;
     }
-    const at = video.currentTime;
-    const { isSuccess } = await links.refetch();
+    renewed.current = { place, time };
+    goOnAt.current = place;
+    asking.current = true;
+    const { data, isSuccess } = await links.refetch();
+    asking.current = false;
     if (!isSuccess) setBroken(true);
-    else video.addEventListener("loadedmetadata", () => (video.currentTime = at), { once: true });
+    else if (data.video_url === links.data.video_url) video.load(); // signed in the same second: the page sees no change
+  }
+
+  function goOn(video: HTMLVideoElement) {
+    if (goOnAt.current !== null) video.currentTime = goOnAt.current;
+    goOnAt.current = null;
   }
 
   return (
@@ -41,6 +61,7 @@ export function Player({ runId, player, onTime }: Props) {
         preload="metadata"
         src={links.data.video_url}
         onTimeUpdate={(event) => onTime(event.currentTarget.currentTime)}
+        onLoadedMetadata={(event) => goOn(event.currentTarget)}
         onError={() => void renew()}
       >
         <track
