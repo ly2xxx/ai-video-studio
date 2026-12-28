@@ -31,7 +31,7 @@ from studio.gateways.catalog import UnknownProfile
 from studio.gateways.factory import MissingKey
 from studio.gateways.video import ProviderJob, VideoGateway, VideoGatewayError, VideoRequest
 from studio.graph.dispatcher import RenderDispatcher
-from studio.store.run_store import AlreadyRecorded, RunStore, StaleJob
+from studio.store.run_store import AlreadyRecorded, RunCancelled, RunStore, StaleJob
 from studio.worker.recovery import UNFINISHED_JOBS, by_worker, settle
 
 log = logging.getLogger(__name__)
@@ -98,7 +98,7 @@ class RenderService:
             return None  # an old message
         run = await asyncio.to_thread(self._store.get_run, job.run_id)
         if run.status is RunStatus.CANCELLED:
-            await self._save(evolve(job, status=JobStatus.CANCELLED), "render_cancelled")
+            await self._cancelled(job)
             return None
         if job.status is JobStatus.RETRY_SCHEDULED and job.retry is not None:
             early = (job.retry.next_attempt_at - self._clock()).total_seconds()
@@ -110,9 +110,7 @@ class RenderService:
             video = self._video(job.video_model)
             if job.provider_job_id is None:
                 request = await self._request(job)
-                if not job.video_model.keeps_idempotency_key:
-                    # Saved first, so that nobody orders again when this process dies before it has the answer.
-                    job = await self._save(evolve(job, order_open=True, provider_called=True), "render_ordered")
+                job = await self._save_order(job)
                 provider_job = await video.submit(request)
                 # From here on nobody hands it in again, even if this process dies before the clip is there.
                 submitted = evolve(
@@ -126,6 +124,9 @@ class RenderService:
             else:
                 provider_job = await video.poll(job.provider_job_id)
             return await self._go_on(video, job, provider_job)
+        except RunCancelled:
+            await self._cancelled(job)
+            return None
         except VideoGatewayError as error:
             if error.failure.kind.is_transient and job.provider_job_id is not None and not self._is_late(job):
                 log.warning("asking about job %s failed: %s", job.id, error)
@@ -139,6 +140,16 @@ class RenderService:
         except ArtifactStoreUnavailable as error:
             return await self._wait_for_storage(job, error)
         return None
+
+    async def _cancelled(self, job: RenderJob) -> None:
+        await self._save(evolve(job, status=JobStatus.CANCELLED), "render_cancelled")
+
+    async def _save_order(self, job: RenderJob) -> RenderJob:
+        """Just before the order is sent. Raises `RunCancelled` when nobody wants the clip any more. An open order isn't
+        sent again when this process dies before it has the answer, unless the provider knows its key."""
+        ordered = evolve(job, order_open=not job.video_model.keeps_idempotency_key, provider_called=True)
+        step = by_worker("render_ordered")
+        return await asyncio.to_thread(self._store.update_job, ordered, step, before_order=True)
 
     async def _wait_for_answer(self, job: RenderJob) -> float | None:
         """Another worker has sent the order. When it is still open after a while, that worker is gone."""

@@ -1,6 +1,7 @@
 """The ways a run can go before anything is rendered. On SQLite, and on Postgres when there is one."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import Engine
@@ -14,13 +15,16 @@ from studio.domain import (
     ReviseScript,
     RunStatus,
     evolve,
+    utc_now,
 )
 from studio.gateways.catalog import UnknownProfile
-from studio.gateways.errors import ModelUnavailable, ScriptRejected
+from studio.gateways.errors import ModelRefused, ModelUnavailable, ScriptRejected
 from studio.gateways.factory import MissingKey
+from studio.graph.runner import MODEL_PATIENCE, WorkflowRunner
 from studio.graph.service import SourceFile
 from studio.policy import load_rules
-from studio.store.run_store import AlreadyRecorded, StaleReview
+from studio.store.run_store import AlreadyRecorded, StaleReview, Step
+from studio.worker.recovery import recover_stalled_work
 from tests.graph.studio import SNAILS, Studio, approve, assert_rendering
 
 
@@ -123,13 +127,112 @@ def test_a_run_without_files_has_nothing_to_write_about(studio: Studio) -> None:
 
 def test_a_writer_that_fails_ends_the_run_and_what_it_cost_is_kept(studio: Studio) -> None:
     usage = ModelUsage(model="m", prompt_tokens=9, completion_tokens=1, estimated_cost_usd="0.01")
-    studio.writer.error = ModelUnavailable("direct answered 503", usage)
+    studio.writer.error = ModelRefused("direct answered 401", usage)
     run = studio.start()
-    assert (run.status, run.stop_reason) == (RunStatus.FAILED, "direct answered 503")
+    assert (run.status, run.stop_reason) == (RunStatus.FAILED, "direct answered 401")
     last = studio.store.list_events(run.id)[-1]
     assert (last.node, last.usage) == ("draft_or_revise_script", usage)
     studio.runner.advance(run.id)
     assert studio.events(run)[-1] == "run_failed"
+
+
+OUT = ModelUnavailable("the model can't be reached")
+
+
+class Clock:
+    """The runner's own. What is written down has the real time, which is `start` as good as exactly."""
+
+    def __init__(self, studio: Studio) -> None:
+        self.now = self.start = utc_now()
+        self.restart(studio)
+
+    def restart(self, studio: Studio) -> None:
+        studio.runner = WorkflowRunner(studio.store, studio.lock, studio.graph, lambda: self.now)
+
+
+def test_model_unavailable_records_event_and_keeps_run_status(studio: Studio, caplog: pytest.LogCaptureFixture) -> None:
+    usage = ModelUsage(model="m", prompt_tokens=9, completion_tokens=1, estimated_cost_usd="0.01")
+    studio.writer.error = ModelUnavailable("direct answered 503", usage)
+    run = studio.start()
+    assert (run.status, run.stop_reason) == (RunStatus.DRAFTING, None)
+    last = studio.store.list_events(run.id)[-1]
+    assert (last.event, last.node, last.usage) == ("model_unavailable", "draft_or_revise_script", usage)
+    assert "waits for a model: direct answered 503" in caplog.text
+
+
+def test_recovery_queues_a_run_with_model_unavailable(studio: Studio) -> None:
+    studio.writer.error = OUT
+    run = studio.start()
+    studio.queue.runs.clear()
+    assert recover_stalled_work(studio.store, studio.queue) == 1
+    assert studio.queue.runs == [run.id]
+    studio.writer.error = None
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.AWAITING_APPROVAL
+
+
+def test_model_unavailable_after_revise_script_keeps_waiting_within_patience(studio: Studio) -> None:
+    run, clock = studio.start(), Clock(studio)
+    studio.writer.error = OUT
+    waits = studio.review(run, ReviseScript(script_version=1, feedback="Shorter."))
+    clock.now += MODEL_PATIENCE - timedelta(minutes=1)
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is waits.status
+    assert studio.events(run)[-2:] == ["model_unavailable"] * 2
+    assert recover_stalled_work(studio.store, studio.queue) == 1
+    studio.writer.error = None
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).script_version == 2
+
+
+def fails_after_patience(studio: Studio) -> None:
+    clock = Clock(studio)
+    run = studio.start()
+    clock.now += MODEL_PATIENCE - timedelta(minutes=1)
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.DRAFTING
+    clock.now += timedelta(minutes=2)
+    studio.runner.advance(run.id)
+    ended = studio.store.get_run(run.id)
+    assert (ended.status, ended.stop_reason) == (RunStatus.FAILED, str(OUT))
+    assert studio.events(run)[-3:] == ["model_unavailable", "model_unavailable", "run_failed"]
+
+
+def test_model_unavailable_fails_after_thirty_minutes_at_a_writer(studio: Studio) -> None:
+    studio.writer.error = OUT
+    fails_after_patience(studio)
+
+
+def test_model_unavailable_fails_after_thirty_minutes_at_ingest(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def ingest(*_: object) -> None:
+        raise OUT
+
+    monkeypatch.setattr(studio.index, "ingest", ingest)
+    fails_after_patience(studio)
+
+
+def test_a_different_event_restarts_model_patience(studio: Studio) -> None:
+    studio.writer.error = OUT
+    clock = Clock(studio)
+    run = studio.start()
+    studio.store.record_event(run.id, Step(actor="test", node="test", event="progress"))
+    clock.now += 2 * MODEL_PATIENCE
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.DRAFTING
+    assert studio.events(run)[-2:] == ["progress", "model_unavailable"]
+
+
+def test_restart_reads_patience_from_stored_events(studio: Studio) -> None:
+    studio.writer.error = OUT
+    clock = Clock(studio)
+    run = studio.start()
+    studio.restart()
+    clock.restart(studio)
+    clock.now += MODEL_PATIENCE + timedelta(minutes=1)
+    studio.runner.advance(run.id)
+    assert studio.store.get_run(run.id).status is RunStatus.FAILED
 
 
 @pytest.mark.parametrize(

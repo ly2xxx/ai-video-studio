@@ -129,7 +129,7 @@ def test_a_scene_is_handed_in_once_and_its_clip_is_kept(site: Site) -> None:
     (result,) = site.store.list_results(run.id)
     assert (result.clip_key, str(result.cost_usd)) == (clip_key(run.id, site.job().idempotency_key), "0.40")
     assert site.artifacts.get(result.clip_key).startswith(b"clip ")
-    assert site.events(run) == ["render_submitted", "clip_stored", "render_succeeded"]
+    assert site.events(run) == ["render_ordered", "render_submitted", "clip_stored", "render_succeeded"]
     assert video.billed == [site.job().idempotency_key]
 
 
@@ -178,7 +178,7 @@ def test_a_passing_error_is_tried_again_under_the_same_key(site: Site, failure: 
     assert site.finish(worker).status is JobStatus.SUCCEEDED
     assert video.submitted == {job.idempotency_key: 2}
     assert video.billed == [job.idempotency_key]
-    assert site.events(run)[0] == "retry_with_same_idempotency_key"
+    assert site.events(run)[:2] == ["render_ordered", "retry_with_same_idempotency_key"]
     assert len(site.store.list_results(run.id)) == 1
 
 
@@ -351,10 +351,10 @@ def test_a_database_that_starts_again_does_not_lose_a_job_that_is_paid(
     site.film("A road.")
     video, save, broken = Video(), site.store.update_job, iter([True, True])
 
-    def update_job(job: RenderJob, step: Step) -> RenderJob:
-        if next(broken, False):
+    def update_job(job: RenderJob, step: Step, *, before_order: bool = False) -> RenderJob:
+        if not before_order and next(broken, False):
             raise OperationalError("UPDATE", {}, ConnectionError())
-        return save(job, step)
+        return save(job, step, before_order=before_order)
 
     monkeypatch.setattr(render_service, "SAVE_PAUSES", (0, 0))
     monkeypatch.setattr(site.store, "update_job", update_job)
@@ -386,6 +386,31 @@ def test_the_slower_of_two_workers_gives_way(site: Site) -> None:
 
     assert site.step(site.worker(Slow())) is None
     assert site.job().provider_job_id == "theirs"
+
+
+@pytest.mark.parametrize("keeps", [True, False])
+@pytest.mark.parametrize("trouble", [{}, {"busy": MockFailure(KIND.RATE_LIMITED)}])
+def test_a_cancel_during_an_order_is_final(
+    site: Site, monkeypatch: pytest.MonkeyPatch, keeps: bool, trouble: dict[str, MockFailure]
+) -> None:
+    run = site.film("A [busy] road.", video_model=make_video_model(keeps_idempotency_key=keeps))
+    video = Video(**trouble)
+    worker = site.worker(video)
+    if trouble:  # the cancel comes before the second order
+        site.now += timedelta(seconds=site.step(worker) or 60)
+    sent = video.submitted.total()
+    ask = worker._request
+
+    async def cancelled_meanwhile(job: RenderJob) -> VideoRequest:
+        site.store.transition(run.id, RunStatus.CANCELLED, STEP)
+        return await ask(job)
+
+    monkeypatch.setattr(worker, "_request", cancelled_meanwhile)
+    assert site.step(worker) is None
+    assert (video.submitted.total(), video.billed) == (sent, [])
+    assert (site.job().status, site.job().order_open) == (JobStatus.CANCELLED, False)
+    assert site.job().provider_called is bool(trouble)
+    assert site.events(run)[-2:] == ["prepared", "render_cancelled"]  # the cancel of the run, then its job
 
 
 # A provider that bills every order, whatever its key
@@ -438,7 +463,7 @@ def test_order_open_waits_then_takes_over_without_second_order(site: Site) -> No
 
 
 @pytest.mark.parametrize("keeps", [True, False])
-def test_order_open_saved_before_submit_only_without_key_provider(site: Site, keeps: bool) -> None:
+def test_an_order_is_saved_before_it_is_sent_and_stays_open_only_without_a_key(site: Site, keeps: bool) -> None:
     run = site.film("A road.", video_model=make_video_model(keeps_idempotency_key=keeps))
     during: list[RenderJob] = []
 
@@ -448,8 +473,8 @@ def test_order_open_saved_before_submit_only_without_key_provider(site: Site, ke
             return await super().submit(request)
 
     site.step(site.worker(Looks()))
-    assert [(job.order_open, job.provider_called) for job in during] == [(not keeps, not keeps)]
-    assert ("render_ordered" in site.events(run)) is not keeps
+    assert [(job.order_open, job.provider_called) for job in during] == [(not keeps, True)]
+    assert site.events(run) == ["render_ordered", "render_submitted"]
     job = site.job()  # and the answer closes it
     assert (job.status, job.order_open, job.provider_job_id is None) == (JobStatus.SUBMITTED, False, False)
 

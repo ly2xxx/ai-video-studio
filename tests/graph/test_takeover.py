@@ -254,10 +254,11 @@ def test_a_storage_that_is_away_is_tidied_up_later(studio: Studio, monkeypatch: 
     assert studio.store.list_pending_compensations() == ()
 
 
-def test_answer_lost_scene_resumes_empty_change_with_new_version_and_key(studio: Studio) -> None:
+@pytest.mark.parametrize("kind", [kind for kind in RenderErrorKind if not kind.needs_a_change])
+def test_a_scene_goes_on_as_it_is_when_nothing_was_wrong_with_it(studio: Studio, kind: RenderErrorKind) -> None:
     run = rendering(studio)
     first = newest(studio, run, "s02")
-    fail(studio, run, "s02", kind=RenderErrorKind.ANSWER_LOST)
+    fail(studio, run, "s02", kind=kind)
     studio.service.take_over(run.id, "s02", SceneChange(), "mara")
     again = newest(studio, run, "s02")
     assert (again.status, again.script_version) == (JobStatus.PENDING, 2)
@@ -265,3 +266,19 @@ def test_answer_lost_scene_resumes_empty_change_with_new_version_and_key(studio:
     assert again.video_model == first.video_model
     before, after = (studio.store.get_script(run.id, version).scenes[1] for version in (1, 2))
     assert after == before
+
+
+def test_an_unchanged_scene_with_content_moderation_still_needs_a_change(studio: Studio) -> None:
+    run = rendering(studio)
+    fail(studio, run, "s02", kind=RenderErrorKind.CONTENT_MODERATION)
+    with pytest.raises(NothingChanged):
+        studio.service.take_over(run.id, "s02", SceneChange(), "mara")
+    assert studio.store.get_run(run.id).script_version == 1
+
+
+def test_an_unchanged_scene_with_no_known_failure_still_needs_a_change(studio: Studio) -> None:
+    run = rendering(studio)
+    fail(studio, run, "s02")
+    studio.store.update_job(evolve(newest(studio, run, "s02"), failure=None), STEP)
+    with pytest.raises(NothingChanged):
+        studio.service.take_over(run.id, "s02", SceneChange(), "mara")

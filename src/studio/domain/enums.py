@@ -46,8 +46,13 @@ class RenderErrorKind(StrEnum):
 
     @property
     def is_transient(self) -> bool:
-        """Whether the same request may work later. The others need a person to change something first."""
+        """Whether the same request may work later. The others need a person first."""
         return self in {RenderErrorKind.TIMEOUT, RenderErrorKind.RATE_LIMITED, RenderErrorKind.SERVER_ERROR}
+
+    @property
+    def needs_a_change(self) -> bool:
+        """Whether the same scene would surely fail again. What else goes wrong may be over, or mended elsewhere."""
+        return self is RenderErrorKind.CONTENT_MODERATION
 
 
 class ApprovalDecision(StrEnum):

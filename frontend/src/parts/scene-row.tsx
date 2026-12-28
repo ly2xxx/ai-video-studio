@@ -1,7 +1,7 @@
 import { type SyntheticEvent, useId } from "react";
 
 import { useModels, useResumeScene } from "../api/queries";
-import type { RenderJob } from "../api/schema";
+import type { RenderErrorKind, RenderJob } from "../api/schema";
 import type { PlacedScene } from "../lib/scenes";
 import { minutes, SCENE_WORDS, sentence, timeOfDay } from "../lib/words";
 import { Mark } from "./mark";
@@ -51,7 +51,6 @@ function TakeOver({ runId, placed: { scene, number }, job }: TakeOverProps) {
   const id = useId();
   const models = useModels();
   const resume = useResumeScene(runId);
-  const lost = job.failure?.kind === "answer_lost";
   const used = job.video_model.profile;
 
   function send(event: SyntheticEvent<HTMLFormElement>) {
@@ -69,14 +68,7 @@ function TakeOver({ runId, placed: { scene, number }, job }: TakeOverProps) {
   return (
     <form className="takeover" onSubmit={send}>
       {job.failure && <p>{sentence(job.failure.message)}</p>}
-      {lost ? (
-        <p>
-          Look in the provider's account first. If the clip isn't there, render the scene again, changed or as it is. The
-          clips that are finished stay as they are.
-        </p>
-      ) : (
-        <p>Change what is seen, or the model. The clips that are finished stay as they are.</p>
-      )}
+      <p>{whatToDo(job.failure?.kind)} The clips that are finished stay as they are.</p>
       <label htmlFor={`${id}-prompt`}>What is seen in scene {number}</label>
       <textarea id={`${id}-prompt`} name="prompt" rows={3} defaultValue={scene.prompt} required />
       {models.data && models.data.video.length > 1 && (
@@ -97,4 +89,12 @@ function TakeOver({ runId, placed: { scene, number }, job }: TakeOverProps) {
       </button>
     </form>
   );
+}
+
+function whatToDo(kind: RenderErrorKind | undefined) {
+  if (kind === "answer_lost") {
+    return "Look in the provider's account first. If the clip isn't there, render the scene again, changed or as it is.";
+  }
+  if (kind === undefined || kind === "content_moderation") return "Change what is seen, or the model.";
+  return "The provider may have billed an earlier order, and a new one is billed again. Render the scene again as it is, or change what is seen or the model.";
 }

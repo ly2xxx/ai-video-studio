@@ -52,9 +52,7 @@ def next_step(run: FilmRun, jobs: Sequence[RenderJob]) -> NextStep:
             return step(headline, "The film is put together when all of them are there.", NextAction.CANCEL)
         case RunStatus.HUMAN_TAKEOVER:
             why = _sentence(takeover_reason(jobs) or run.stop_reason)
-            lost = any(job.failure and job.failure.kind is RenderErrorKind.ANSWER_LOST for job in newest)
-            what = "Look for the clip in the provider's account, then render the scene again, changed or as it is."
-            detail = f"{why} {kept} {what if lost else 'Change the prompt or the model to go on.'}"
+            detail = f"{why} {kept} {_what_to_do(newest)}"
             return step("A scene needs you", detail, NextAction.RESUME_SCENE, NextAction.CANCEL)
         case RunStatus.ASSEMBLING:
             return step("The film is being put together", kept, NextAction.CANCEL)
@@ -68,6 +66,16 @@ def next_step(run: FilmRun, jobs: Sequence[RenderJob]) -> NextStep:
             return step("The run failed", f"{_sentence(run.stop_reason)} {kept}")
         case _:
             assert_never(run.status)
+
+
+def _what_to_do(jobs: Sequence[RenderJob]) -> str:
+    failures = [job.failure for job in jobs if job.status is JobStatus.HUMAN_TAKEOVER]
+    if any(failure and failure.kind is RenderErrorKind.ANSWER_LOST for failure in failures):
+        return "Look for the clip in the provider's account, then render the scene again, changed or as it is."
+    if not failures or any(failure is None or failure.kind.needs_a_change for failure in failures):
+        return "Change the prompt or the model to go on."
+    billed = "The provider may have billed an earlier order, and a new one is billed again."
+    return f"{billed} Render the scene again, as it is or changed."
 
 
 def _sentence(reason: str | None) -> str:

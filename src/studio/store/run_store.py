@@ -76,6 +76,14 @@ class StaleJob(RuntimeError):
         self.job_id = job_id
 
 
+class RunCancelled(RuntimeError):
+    """Nothing may be ordered for this run any more."""
+
+    def __init__(self, run_id: str) -> None:
+        super().__init__(f"run {run_id} was cancelled")
+        self.run_id = run_id
+
+
 class NotStuck(RuntimeError):
     """Somebody wants to take over a scene that doesn't need it, or that another person has taken over just now."""
 
@@ -238,12 +246,16 @@ class RunStore:
         """Of all runs."""
         return self._read(select(RenderJobRow.body).where(RenderJobRow.status.in_(statuses)), RenderJob)
 
-    def update_job(self, job: RenderJob, step: Step) -> RenderJob:
-        """Save a changed job. It must have the revision it was read with, so that two workers can't undo each other."""
-        with self._locked(job.run_id) as (session, _):
+    def update_job(self, job: RenderJob, step: Step, *, before_order: bool = False) -> RenderJob:
+        """Save a changed job. It must have the revision it was read with, so that two workers can't undo each other.
+        With `before_order` it raises `RunCancelled` for a run that was cancelled. A cancel waits for the same lock, so
+        it comes either before the order, which is then never sent, or after it."""
+        with self._locked(job.run_id) as (session, run):
             row = _find(session, RenderJobRow, job.id, f"job {job.id}")
             if row.revision != job.revision:
                 raise StaleJob(job.id)
+            if before_order and run.status is RunStatus.CANCELLED:
+                raise RunCancelled(run.id)
             before = RenderJob.model_validate(row.body)
             saved = evolve(job, revision=job.revision + 1, updated_at=self._clock())
             row.status, row.revision, row.body = saved.status, saved.revision, _body(saved)
