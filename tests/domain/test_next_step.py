@@ -92,7 +92,10 @@ def test_answer_lost_waiting_detail() -> None:
 
 LOOK = "Look for the clip in the provider's account, then render the scene again, changed or as it is."
 CHANGE = "Change the prompt or the model to go on."
-AS_IT_IS = "Render the scene again, as it is or changed."
+AS_IT_IS = (
+    "The provider may have billed an earlier order, and a new one is billed again."
+    " Render the scene again, as it is or changed."
+)
 
 
 def advice(*kinds: str | None) -> str:

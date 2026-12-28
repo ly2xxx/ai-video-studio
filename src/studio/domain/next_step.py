@@ -74,7 +74,8 @@ def _what_to_do(jobs: Sequence[RenderJob]) -> str:
         return "Look for the clip in the provider's account, then render the scene again, changed or as it is."
     if not failures or any(failure is None or failure.kind.needs_a_change for failure in failures):
         return "Change the prompt or the model to go on."
-    return "Render the scene again, as it is or changed."
+    billed = "The provider may have billed an earlier order, and a new one is billed again."
+    return f"{billed} Render the scene again, as it is or changed."
 
 
 def _sentence(reason: str | None) -> str:
