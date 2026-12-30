@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How the worker renders one scene",
+    "subtitle": "A step at a time, saved as it goes, so any worker can take the next",
+    "locale": "en",
+    "output": "src/studio/worker/docs/worker-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "60b24be9074f34531bcbe7841e0f66ad51e47fd2"
+    }
+  },
+  "participants": [
+    {
+      "id": "producer",
+      "type": "backend",
+      "label": "Whoever queues",
+      "sublabel": "steps, API, sweeps",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 168, "end_line": 180, "label": "render_scene per scene" },
+        { "path": "src/studio/graph/service.py", "line": 104, "end_line": 110, "label": "advance_run after a review" },
+        { "path": "src/studio/worker/recovery.py", "line": 42, "end_line": 61, "label": "a sweep" }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "The queue",
+      "sublabel": "Arq over Redis",
+      "sources": [
+        { "path": "src/studio/worker/arq_dispatcher.py", "line": 22, "label": "three names" },
+        { "path": "src/studio/worker/arq_dispatcher.py", "line": 53, "end_line": 58, "label": "the three verbs" },
+        { "path": "src/studio/worker/arq_dispatcher.py", "line": 70, "end_line": 78, "label": "the name is the job id" }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "The worker",
+      "sublabel": "process.py",
+      "sources": [
+        { "path": "src/studio/worker/process.py", "line": 33, "end_line": 60, "label": "the functions and the cron" },
+        { "path": "src/studio/worker/process.py", "line": 92, "end_line": 107, "label": "Redis may come back" },
+        { "path": "src/studio/worker/process.py", "line": 45, "end_line": 48, "label": "a step says when to ask again" }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "WorkflowRunner",
+      "sublabel": "advance, settle",
+      "sources": [
+        { "path": "src/studio/worker/recovery.py", "line": 24, "end_line": 39, "label": "settle" },
+        { "path": "src/studio/graph/runner.py", "line": 87, "end_line": 110, "label": "advance" }
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "RenderService",
+      "sublabel": "one step at a time",
+      "sources": [
+        { "path": "src/studio/worker/render_service.py", "line": 88, "end_line": 95, "label": "render_scene" },
+        { "path": "src/studio/worker/render_service.py", "line": 187, "end_line": 201, "label": "what the answer means" },
+        { "path": "src/studio/worker/render_service.py", "line": 251, "end_line": 264, "label": "a retry, same key" }
+      ]
+    },
+    {
+      "id": "video",
+      "type": "external",
+      "label": "VideoGateway",
+      "sublabel": "LiteLLM, or direct",
+      "sources": [
+        { "path": "src/studio/gateways/video.py", "line": 41, "end_line": 46, "label": "submit, poll, fetch" },
+        { "path": "src/studio/gateways/http_video.py", "line": 58, "label": "the key in a header" }
+      ]
+    },
+    {
+      "id": "artifacts",
+      "type": "database",
+      "label": "ArtifactStore",
+      "sublabel": "the clip",
+      "sources": [
+        { "path": "src/studio/worker/render_service.py", "line": 223, "end_line": 228, "label": "one key, one file" },
+        { "path": "src/studio/artifacts/keys.py", "line": 22, "end_line": 24, "label": "clip_key" }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "RunStore",
+      "sublabel": "Postgres",
+      "sources": [
+        { "path": "src/studio/store/run_store.py", "line": 225, "end_line": 235, "label": "jobs, keyed once" },
+        { "path": "src/studio/store/run_store.py", "line": 237, "end_line": 241, "label": "one job, then all of them" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 300, "label": "A job is queued" },
+    { "from": 315, "to": 540, "label": "Ordered" },
+    { "from": 550, "to": 720, "label": "Polled, then kept" },
+    { "from": 730, "to": 820, "label": "The graph goes on" }
+  ],
+  "messages": [
+    { "id": "queue-work", "from": "producer", "to": "queue", "y": 175, "label": "advance_run, render_scene", "variant": "emphasis" },
+    { "id": "pick", "from": "queue", "to": "worker", "y": 205, "label": "a name, and arguments", "variant": "emphasis" },
+    { "id": "step", "from": "worker", "to": "service", "y": 325, "label": "render_scene(job, attempt)", "variant": "emphasis" },
+    { "id": "look", "from": "service", "to": "store", "y": 355, "label": "get_job, get_run, get_script" },
+    { "id": "found", "from": "store", "to": "service", "y": 385, "label": "the job and its scene", "variant": "return" },
+    { "id": "submit", "from": "service", "to": "video", "y": 415, "label": "submit(VideoRequest)", "variant": "emphasis" },
+    { "id": "ordered", "from": "video", "to": "service", "y": 445, "label": "a provider job id", "variant": "return" },
+    { "id": "submitted", "from": "service", "to": "store", "y": 475, "label": "SUBMITTED, and the id", "variant": "emphasis" },
+    { "id": "seconds", "from": "service", "to": "worker", "y": 505, "label": "5 seconds", "variant": "return" },
+    { "id": "again", "from": "queue", "to": "worker", "y": 585, "label": "the same job, again", "variant": "emphasis" },
+    { "id": "poll", "from": "service", "to": "video", "y": 615, "label": "poll(provider_job_id)" },
+    { "id": "succeeded", "from": "video", "to": "service", "y": 645, "label": "succeeded", "variant": "return" },
+    { "id": "clip", "from": "service", "to": "artifacts", "y": 675, "label": "fetch, then put_file", "variant": "emphasis" },
+    { "id": "result", "from": "service", "to": "store", "y": 705, "label": "the result, and its cost", "variant": "emphasis" },
+    { "id": "settle", "from": "worker", "to": "runner", "y": 735, "label": "settle(run_id)", "variant": "emphasis" },
+    { "id": "clips", "from": "runner", "to": "store", "y": 765, "label": "jobs and results" },
+    { "id": "advance", "from": "runner", "to": "queue", "y": 795, "label": "advance_run: assemble", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "producer", "from": 170, "to": 182 },
+    { "participant": "queue", "from": 170, "to": 210 },
+    { "participant": "queue", "from": 578, "to": 592 },
+    { "participant": "queue", "from": 788, "to": 802 },
+    { "participant": "worker", "from": 200, "to": 215 },
+    { "participant": "worker", "from": 320, "to": 330 },
+    { "participant": "worker", "from": 500, "to": 515 },
+    { "participant": "worker", "from": 580, "to": 595 },
+    { "participant": "worker", "from": 730, "to": 740 },
+    { "participant": "runner", "from": 730, "to": 802 },
+    { "participant": "service", "from": 322, "to": 510 },
+    { "participant": "service", "from": 583, "to": 710 },
+    { "participant": "video", "from": 410, "to": 452 },
+    { "participant": "video", "from": 610, "to": 652 },
+    { "participant": "artifacts", "from": 668, "to": 682 },
+    { "participant": "store", "from": 350, "to": 392 },
+    { "participant": "store", "from": 470, "to": 482 },
+    { "participant": "store", "from": 698, "to": 712 },
+    { "participant": "store", "from": 758, "to": 772 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Three ways the work gets done",
+      "items": [
+        "The worker takes a job from Arq and calls RenderService: process.py lines 42 to 51 hand the three queue names to runner.advance, service.render_scene and compensator.carry_out",
+        "Without Redis, the API process does the same work in a thread of its own: InlineDispatcher puts items in a heap, one worker thread takes them, and connect() hands it the four things it may call",
+        "A cron every minute re-queues what the database says is unfinished, so the queue only makes it quick: losing Redis loses no work",
+        "For a provider that keeps idempotency keys, the key is the job id in Redis too, so the same clip is never queued twice while one copy waits"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "A step, never a whole job",
+      "items": [
+        "render_scene does the next thing and answers with how many seconds until the next one: None means there is nothing left to do",
+        "Every step saves what it learned before it answers, so any worker can take the next step of the same job: an order, an answer, a retry",
+        "A transient failure is saved as RETRY_SCHEDULED with the same idempotency key and a delay that grows, and then render_scene is queued again",
+        "An attempt whose number is no longer the job's is dropped at once, which is how two workers that both took the same message stay harmless",
+        "A step that has been under way longer than the policy's patience is a timeout, and the job goes to a person instead of being paid for again"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "What the worker refuses to lose",
+      "items": [
+        "The provider's job id is saved with six pauses of up to 30 seconds, because the clip is paid for and only the database knows its id",
+        "A clip that is made but cannot be stored costs no attempt: it waits, then asks a person after six hours",
+        "An order whose answer was lost, from a provider that does not keep the key, is never sent again: a person decides",
+        "Health comes from a thread of its own, so /healthz still answers when the event loop hangs, and /readyz turns false while the worker is stopping",
+        "SIGTERM stops taking work, finishes what it can in the grace period, and leaves the rest in the queue"
+      ]
+    }
+  ]
+}
