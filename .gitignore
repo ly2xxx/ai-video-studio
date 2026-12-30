@@ -11,6 +11,8 @@ node_modules/
 # ...except this one, which the store keeps on purpose
 !src/studio/store/book-by-the-door-cartoon.mp4
 !src/studio/policy/four-rules-on-the-wall-cartoon.mp4
+!src/studio/gateways/004-one-hatch-for-every-writer-cartoon.mp4
+!src/studio/rag/005-where-does-it-say-so-cartoon.mp4
 dist/
 
 # keys and settings of this computer

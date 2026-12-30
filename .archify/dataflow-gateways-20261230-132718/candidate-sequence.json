@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How data moves through the gateways",
+    "locale": "en",
+    "output": "src/studio/gateways/docs/gateways-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "9a46be9a19aaccb81bc7f97afde39513e3447c50"
+    }
+  },
+  "participants": [
+    {
+      "id": "studio",
+      "type": "backend",
+      "label": "The studio",
+      "sublabel": "graph, worker, index",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 101, "label": "asks for a script" },
+        { "path": "src/studio/worker/render_service.py", "line": 110, "label": "asks for a clip" },
+        { "path": "src/studio/container.py", "line": 76, "label": "asks for numbers" }
+      ]
+    },
+    {
+      "id": "catalog",
+      "type": "backend",
+      "label": "Model catalog",
+      "sublabel": "catalog.yaml",
+      "sources": [
+        { "path": "src/studio/gateways/catalog.py", "line": 149, "end_line": 175, "label": "profile lookups" },
+        { "path": "src/studio/gateways/catalog.py", "line": 166, "end_line": 171, "label": "a run keeps its model" }
+      ]
+    },
+    {
+      "id": "factory",
+      "type": "backend",
+      "label": "Gateway factory",
+      "sublabel": "kind to adapter",
+      "sources": [
+        { "path": "src/studio/gateways/factory.py", "line": 39, "end_line": 58, "label": "one maker per kind" }
+      ]
+    },
+    {
+      "id": "env",
+      "type": "security",
+      "label": "Environment",
+      "sublabel": "api_key_env",
+      "sources": [
+        { "path": "src/studio/gateways/factory.py", "line": 68, "end_line": 72, "label": "find_key" },
+        { "path": "src/studio/gateways/catalog.yaml", "line": 2, "label": "the catalog names it" }
+      ]
+    },
+    {
+      "id": "mock",
+      "type": "backend",
+      "label": "Mock gateways",
+      "sublabel": "no key, no network",
+      "sources": [
+        { "path": "src/studio/gateways/mock_scripting.py", "line": 13, "end_line": 16 },
+        { "path": "src/studio/gateways/mock_video.py", "line": 42, "end_line": 55 }
+      ]
+    },
+    {
+      "id": "openai",
+      "type": "backend",
+      "label": "OpenAI gateway",
+      "sublabel": "chat, embeddings",
+      "sources": [
+        { "path": "src/studio/gateways/openai_scripting.py", "line": 20, "end_line": 47, "label": "asks, repairs once" },
+        { "path": "src/studio/rag/embeddings.py", "line": 59, "end_line": 77, "label": "asks for vectors" },
+        { "path": "src/studio/gateways/openai_client.py", "line": 16, "end_line": 18, "label": "the client" }
+      ]
+    },
+    {
+      "id": "video",
+      "type": "backend",
+      "label": "LiteLLM video",
+      "sublabel": "submit, poll, fetch",
+      "sources": [
+        { "path": "src/studio/gateways/litellm_video.py", "line": 37, "end_line": 44, "label": "the dialect" },
+        { "path": "src/studio/gateways/http_video.py", "line": 57, "end_line": 75, "label": "the three calls" }
+      ]
+    },
+    {
+      "id": "proxy",
+      "type": "external",
+      "label": "LiteLLM proxy",
+      "sublabel": "litellm:4000/v1",
+      "sources": [
+        { "path": "src/studio/gateways/catalog.yaml", "line": 18, "end_line": 25, "label": "scripting" },
+        { "path": "deploy/helm/ai-video-studio/files/litellm.yaml", "line": 6, "end_line": 10, "label": "the model behind it" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 340, "label": "Which model" },
+    { "from": 350, "to": 500, "label": "Offline or a model" },
+    { "from": 510, "to": 760, "label": "Through the proxy" }
+  ],
+  "messages": [
+    { "id": "ask-profile", "from": "studio", "to": "catalog", "y": 175, "label": "profile id", "variant": "emphasis" },
+    { "id": "profile", "from": "catalog", "to": "studio", "y": 205, "label": "kind, model, address", "variant": "return" },
+    { "id": "build", "from": "studio", "to": "factory", "y": 235, "label": "the profile", "variant": "emphasis" },
+    { "id": "read-key", "from": "factory", "to": "env", "y": 265, "label": "read api_key_env", "variant": "security" },
+    { "id": "key", "from": "env", "to": "factory", "y": 295, "label": "the key", "variant": "return" },
+    { "id": "gateway", "from": "factory", "to": "studio", "y": 325, "label": "a gateway", "variant": "return" },
+    { "id": "mock-write", "from": "studio", "to": "mock", "y": 355, "label": "write, or submit" },
+    { "id": "mock-reply", "from": "mock", "to": "studio", "y": 385, "label": "a script, or clips", "variant": "return" },
+    { "id": "ask-script", "from": "studio", "to": "openai", "y": 415, "label": "ScriptRequest, texts", "variant": "emphasis" },
+    { "id": "chat", "from": "openai", "to": "proxy", "y": 445, "label": "POST /chat/completions", "variant": "emphasis" },
+    { "id": "completion", "from": "proxy", "to": "openai", "y": 475, "label": "the completion", "variant": "return" },
+    { "id": "reply", "from": "openai", "to": "studio", "y": 505, "label": "ScriptReply, usage", "variant": "return" },
+    { "id": "ask-clip", "from": "studio", "to": "video", "y": 535, "label": "VideoRequest, key", "variant": "emphasis" },
+    { "id": "submit", "from": "video", "to": "proxy", "y": 565, "label": "POST /videos" },
+    { "id": "job", "from": "proxy", "to": "video", "y": 595, "label": "job id, running", "variant": "return" },
+    { "id": "job-back", "from": "video", "to": "studio", "y": 625, "label": "ProviderJob", "variant": "return" },
+    { "id": "fetch", "from": "studio", "to": "video", "y": 655, "label": "fetch the clip" },
+    { "id": "content", "from": "video", "to": "proxy", "y": 685, "label": "GET /videos/content" },
+    { "id": "bytes", "from": "proxy", "to": "video", "y": 715, "label": "clip bytes", "variant": "return" },
+    { "id": "clip", "from": "video", "to": "studio", "y": 745, "label": "the clip on disk", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "studio", "from": 170, "to": 750 },
+    { "participant": "catalog", "from": 170, "to": 210 },
+    { "participant": "factory", "from": 230, "to": 330 },
+    { "participant": "env", "from": 260, "to": 300 },
+    { "participant": "mock", "from": 350, "to": 390 },
+    { "participant": "openai", "from": 410, "to": 510 },
+    { "participant": "video", "from": 530, "to": 750 },
+    { "participant": "proxy", "from": 440, "to": 480 },
+    { "participant": "proxy", "from": 560, "to": 720 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "What comes back",
+      "items": [
+        "Scripting returns ScriptReply: the film script and a ModelUsage whose cost is worked out from the profile's prices",
+        "Video returns ProviderJob (an id, running or failed) and then writes the clip to a path; a failure carries a RenderErrorKind",
+        "Embeddings return one vector per text, refused unless every vector has the profile's own count of numbers"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The key stops at the factory",
+      "items": [
+        "The catalog holds only the variable's name; find_key reads it and strips a newline that a file left behind",
+        "A missing variable is MissingKey, which names the variable and not the key",
+        "A vendor's sentence that repeats the key has it replaced with [key] before anyone reads it"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Who tries again",
+      "items": [
+        "The OpenAI client asks twice more by itself after a timeout, a 429 or a 5xx",
+        "The video adapter never tries again; the worker does, under the same idempotency key",
+        "A script that does not parse is sent back once with what is wrong, and both answers are paid for"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "e29f0b39-ac1e-4f7e-99a3-96f533249ff2",
+  "input": "H:\\code\\yl\\ai-video-studio\\.archify\\dataflow-gateways-20261230-132718\\candidate.json",
+  "output": "H:\\code\\yl\\ai-video-studio\\src\\studio\\gateways\\docs\\gateways-data-flow.html"
+}
