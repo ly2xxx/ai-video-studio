@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How a file moves through the artifact store",
+    "subtitle": "Keys made in one place, one protocol, and two stores behind it",
+    "locale": "en",
+    "output": "src/studio/artifacts/docs/artifacts-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "1adc93ea357efdf80e9a3eec13e455c7916ae336"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "The page",
+      "sublabel": "client.ts",
+      "sources": [
+        { "path": "frontend/src/api/client.ts", "line": 31, "end_line": 53, "label": "one way to ask" }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "The API",
+      "sublabel": "app.py",
+      "sources": [
+        { "path": "src/studio/api/app.py", "line": 64, "end_line": 80, "label": "start a run" },
+        { "path": "src/studio/api/app.py", "line": 118, "end_line": 128, "label": "the film, the captions" },
+        { "path": "src/studio/api/app.py", "line": 21, "label": "a link lasts an hour" }
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "RunService",
+      "sublabel": "service.py",
+      "sources": [
+        { "path": "src/studio/graph/service.py", "line": 77, "end_line": 89, "label": "start" },
+        { "path": "src/studio/graph/service.py", "line": 91, "end_line": 102, "label": "files of a run that was not saved" }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "The steps",
+      "sublabel": "ingest, assemble",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 79, "end_line": 86, "label": "reading the sources" },
+        { "path": "src/studio/film/assembler.py", "line": 18, "end_line": 30, "label": "the film" }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "RenderService",
+      "sublabel": "the worker",
+      "sources": [
+        { "path": "src/studio/worker/render_service.py", "line": 223, "end_line": 228, "label": "one paid clip, one file" }
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "backend",
+      "label": "keys.py",
+      "sublabel": "where names are made",
+      "sources": [
+        { "path": "src/studio/artifacts/keys.py", "line": 12, "end_line": 19, "label": "source_key" },
+        { "path": "src/studio/artifacts/keys.py", "line": 22, "end_line": 32, "label": "clip, film, captions" }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "ArtifactStore",
+      "sublabel": "one protocol",
+      "sources": [
+        { "path": "src/studio/artifacts/base.py", "line": 18, "end_line": 53, "label": "the protocol" },
+        { "path": "src/studio/artifacts/factory.py", "line": 19, "end_line": 30, "label": "which store" }
+      ]
+    },
+    {
+      "id": "bucket",
+      "type": "external",
+      "label": "S3 or MinIO",
+      "sublabel": "s3.py",
+      "sources": [
+        { "path": "src/studio/artifacts/s3.py", "line": 55, "end_line": 65, "label": "put and get" },
+        { "path": "src/studio/artifacts/s3.py", "line": 93, "end_line": 98, "label": "the signed link" },
+        { "path": "src/studio/artifacts/s3.py", "line": 104, "end_line": 115, "label": "the library's errors" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 330, "label": "A person's file" },
+    { "from": 345, "to": 510, "label": "A step reads it" },
+    { "from": 525, "to": 690, "label": "What the studio writes" },
+    { "from": 720, "to": 820, "label": "What the page gets" }
+  ],
+  "messages": [
+    { "id": "upload", "from": "browser", "to": "api", "y": 175, "label": "POST /api/runs, files", "variant": "emphasis" },
+    { "id": "read", "from": "api", "to": "service", "y": 205, "label": "read_sources, SourceFile" },
+    { "id": "source-key", "from": "service", "to": "keys", "y": 235, "label": "source_key(run_id, name)" },
+    { "id": "put", "from": "service", "to": "store", "y": 265, "label": "put, octet-stream", "variant": "emphasis" },
+    { "id": "put-s3", "from": "store", "to": "bucket", "y": 295, "label": "PutObject" },
+    { "id": "list", "from": "graph", "to": "store", "y": 355, "label": "list_keys(sources_prefix)", "variant": "emphasis" },
+    { "id": "keys", "from": "store", "to": "graph", "y": 385, "label": "the keys, in order", "variant": "return" },
+    { "id": "get", "from": "graph", "to": "store", "y": 415, "label": "get(key)" },
+    { "id": "bytes", "from": "store", "to": "graph", "y": 445, "label": "the document's bytes", "variant": "return" },
+    { "id": "name", "from": "graph", "to": "keys", "y": 475, "label": "source_name(key)" },
+    { "id": "clip-key", "from": "worker", "to": "keys", "y": 535, "label": "clip_key(run_id, key)" },
+    { "id": "clip", "from": "worker", "to": "store", "y": 565, "label": "put_file, video/mp4", "variant": "emphasis" },
+    { "id": "clips", "from": "graph", "to": "store", "y": 595, "label": "download_to each clip", "variant": "emphasis" },
+    { "id": "film", "from": "graph", "to": "store", "y": 625, "label": "film, then captions", "variant": "emphasis" },
+    { "id": "sign", "from": "api", "to": "store", "y": 745, "label": "presign_get(key, 3600)", "variant": "emphasis" },
+    { "id": "address", "from": "store", "to": "api", "y": 775, "label": "a signed address", "variant": "return" },
+    { "id": "links", "from": "api", "to": "browser", "y": 805, "label": "two links, an hour", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "browser", "from": 168, "to": 182 },
+    { "participant": "browser", "from": 798, "to": 812 },
+    { "participant": "api", "from": 168, "to": 212 },
+    { "participant": "api", "from": 738, "to": 810 },
+    { "participant": "service", "from": 200, "to": 278 },
+    { "participant": "graph", "from": 350, "to": 482 },
+    { "participant": "graph", "from": 588, "to": 632 },
+    { "participant": "worker", "from": 528, "to": 572 },
+    { "participant": "keys", "from": 230, "to": 245 },
+    { "participant": "keys", "from": 468, "to": 482 },
+    { "participant": "keys", "from": 528, "to": 542 },
+    { "participant": "store", "from": 258, "to": 300 },
+    { "participant": "store", "from": 350, "to": 450 },
+    { "participant": "store", "from": 558, "to": 632 },
+    { "participant": "store", "from": 738, "to": 782 },
+    { "participant": "bucket", "from": 290, "to": 302 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Keys are made in one place",
+      "items": [
+        "keys.py line 1 says why: so that no name from outside can leave its run's folder. Every key starts with runs/<run id>/",
+        "source_key percent-encodes the whole name into one part, so a/notes.md and b/notes.md stay apart and ../x goes nowhere; it refuses an empty name, one over 800 bytes, and the names . and ..",
+        "clip_key uses the job's idempotency key, so rendering again after a lost answer finds the same file instead of paying twice",
+        "film_key and captions_key are the script's version, so a revised script writes beside the old film and never over it",
+        "temporary_prefix names tmp/<run id>/ for scratch, and nothing calls it today"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What the store says when it can't",
+      "items": [
+        "Two errors carry the whole contract: ArtifactNotFound for a key that isn't there, ArtifactStoreUnavailable for a store that didn't answer or refused",
+        "The S3 store turns a library's error into one of those two; only the error's code is kept, because the library's message quotes key ids",
+        "A HEAD that answers 404 is tried again as a question about the bucket, because S3 answers the same 404 for a missing file and a missing bucket",
+        "delete answers 200 even when it kept some keys, so the store still reads the errors in the answer and raises",
+        "download_to leaves no half of a file: S3 downloads under another name, the in-memory store writes a .part file and renames it"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "One protocol, two stores, three clients",
+      "items": [
+        "Without STUDIO_S3_BUCKET the factory hands back InMemoryArtifactStore and warns: the files live in that process and another worker would never find them",
+        "With a bucket it builds three clients: one for uploading and reading, one that knows the address a browser can reach for signing links, and an impatient one that only asks whether the bucket is there",
+        "A presigned link lasts an hour and is not checked for existence when it is made, so the page can hold a link to a film that was deleted",
+        "captions are not a link: the API returns the file itself, because a browser refuses a track from another address"
+      ]
+    }
+  ]
+}
