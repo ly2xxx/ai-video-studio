@@ -37,21 +37,21 @@ One run, end to end, with the class that does each thing:
 
 ```mermaid
 flowchart TD
-    page["The page<br/>React, client.ts"]
-    api["create_app<br/>FastAPI routes"]
-    svc["RunService<br/>saves, then queues"]
-    queue["RenderDispatcher<br/>Inline, or Arq over Redis"]
-    runner["WorkflowRunner.advance<br/>one lock, one loop"]
-    checkpoint[("Checkpointer<br/>a bookmark: run_id")]
-    store[("RunStore<br/>Postgres")]
-    artifacts[("ArtifactStore<br/>S3 or disk")]
-    evidence[("EvidenceIndex<br/>pgvector")]
-    rules["YamlPolicyEngine<br/>policy/rules.yaml"]
-    catalog["ModelCatalog<br/>a profile, then a gateway"]
-    worker["RenderService<br/>the render worker"]
-    assembler["FilmAssembler<br/>and FfmpegJoiner"]
+    page["The page<br/>React, client.ts<br/>(frontend)"]
+    api["create_app<br/>FastAPI routes<br/>(api)"]
+    svc["RunService<br/>saves, then queues<br/>(api)"]
+    queue["RenderDispatcher<br/>Arq over Redis<br/>(api and redis)"]
+    runner["WorkflowRunner.advance<br/>one lock, one loop<br/>(worker)"]
+    checkpoint[("Checkpointer<br/>a bookmark: run_id<br/>(postgres)")]
+    store[("RunStore<br/>Postgres<br/>(postgres)")]
+    artifacts[("ArtifactStore<br/>S3 or disk<br/>(storage)")]
+    evidence[("EvidenceIndex<br/>pgvector<br/>(postgres)")]
+    rules["YamlPolicyEngine<br/>policy/rules.yaml<br/>(api and worker)"]
+    catalog["ModelCatalog<br/>a profile, then a gateway<br/>(api, worker, litellm)"]
+    worker["RenderService<br/>the render worker<br/>(worker)"]
+    assembler["FilmAssembler<br/>and FfmpegJoiner<br/>(worker)"]
 
-    subgraph workflow["StudioNodes: nine steps, each safe to run twice"]
+    subgraph workflow["StudioNodes (worker): nine steps, each safe to run twice"]
         direction TB
         ingest["ingest_sources"] --> retrieve["retrieve_evidence"]
         retrieve --> draft["draft_or_revise_script"]
@@ -92,6 +92,23 @@ flowchart TD
 The numbered line is the request and the worker waking the graph; the rest is a step reaching for the one thing it needs.
 Every step asks the store first, so a lost bookmark costs a re-read and not a second bill, and `approval_gate` is the only
 step that waits for a person.
+
+Each box ends with the compose service that runs it, in parentheses, from [`docker-compose.yml`](docker-compose.yml):
+
+| Compose service | The blocks it runs | Why there |
+| :-- | :-- | :-- |
+| `frontend` | The page | nginx serves the build and forwards `/api` to `api` ([studio.conf.template](docker/studio.conf.template#L62-L63)) |
+| `api` | `create_app`, `RunService` | It only saves and queues; with a queue it never runs a step ([api/__main__.py](src/studio/api/__main__.py#L24-L27)) |
+| `redis` | the arrow between `api` and `worker` | The queue holds names only: what work is, and whether it is done, is in Postgres ([arq_dispatcher.py](src/studio/worker/arq_dispatcher.py#L1)) |
+| `worker` | `WorkflowRunner`, the nine `StudioNodes` steps, `RenderService`, `FilmAssembler` | With a queue, the graph itself runs here, because `advance_run` calls the runner ([process.py](src/studio/worker/process.py#L42-L43)) |
+| `postgres` | `RunStore`, `Checkpointer`, `EvidenceIndex` | One database, the pgvector image, for rows, bookmarks and vectors ([docker-compose.yml](docker-compose.yml#L47-L49)) |
+| `storage` | `ArtifactStore` | Garage speaks S3, and the studio signs its links ([docker-compose.yml](docker-compose.yml#L77-L88)) |
+| `litellm` (profile) | where `ModelCatalog`'s gateways point | Off unless `--profile litellm`; the studio reaches it as one address for many providers ([docker-compose.yml](docker-compose.yml#L160-L167)) |
+| `traces` (profile) | not drawn | Jaeger receives spans when `STUDIO_OTLP_ENDPOINT` is set ([docker-compose.yml](docker-compose.yml#L194-L202)) |
+| `migrate` | not drawn | Runs once before `api` and creates the tables, LangGraph's checkpoints included ([docker-compose.yml](docker-compose.yml#L98-L105)) |
+
+Without Redis the diagram collapses into one box: the API process runs the steps, the renders and the film itself, which
+is what `python -m studio.api` does for a first look.
 
 | What happens | The run ends or waits as | What is kept |
 | :-- | :-- | :-- |
