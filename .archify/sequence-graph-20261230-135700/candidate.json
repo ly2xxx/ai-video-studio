@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How a run moves through the graph",
+    "subtitle": "One request, nine steps, and the places it stops",
+    "locale": "en",
+    "output": "src/studio/graph/docs/graph-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "bbc5d91f592bfe23657c6c4dd1590e23459602b9"
+    }
+  },
+  "participants": [
+    {
+      "id": "service",
+      "type": "frontend",
+      "label": "RunService",
+      "sublabel": "start, review, cancel",
+      "sources": [
+        { "path": "src/studio/graph/service.py", "line": 77, "end_line": 89, "label": "start" },
+        { "path": "src/studio/graph/service.py", "line": 104, "end_line": 110, "label": "review" }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "WorkflowRunner",
+      "sublabel": "one lock, one loop",
+      "sources": [
+        { "path": "src/studio/graph/runner.py", "line": 87, "end_line": 95, "label": "advance" },
+        { "path": "src/studio/graph/runner.py", "line": 97, "end_line": 110, "label": "the loop" },
+        { "path": "src/studio/graph/runner.py", "line": 118, "end_line": 128, "label": "when to go on" }
+      ]
+    },
+    {
+      "id": "checkpoint",
+      "type": "security",
+      "label": "Checkpointer",
+      "sublabel": "a bookmark only",
+      "sources": [
+        { "path": "src/studio/graph/checkpointer.py", "line": 19, "end_line": 34, "label": "opened per process" }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "The steps",
+      "sublabel": "nodes.py, one at a time",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 79, "end_line": 86, "label": "ingest_sources" },
+        { "path": "src/studio/graph/nodes.py", "line": 120, "end_line": 138, "label": "evaluate_policy" },
+        { "path": "src/studio/graph/nodes.py", "line": 140, "end_line": 166, "label": "approval_gate" }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "RunStore",
+      "sublabel": "runs, scripts, jobs",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 54, "end_line": 58, "label": "all a checkpoint holds" },
+        { "path": "src/studio/graph/nodes.py", "line": 203, "end_line": 208, "label": "is it over" }
+      ]
+    },
+    {
+      "id": "artifacts",
+      "type": "database",
+      "label": "ArtifactStore",
+      "sublabel": "sources and films",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 82, "end_line": 86, "label": "the source files" },
+        { "path": "src/studio/graph/nodes.py", "line": 182, "end_line": 187, "label": "the film" }
+      ]
+    },
+    {
+      "id": "models",
+      "type": "external",
+      "label": "Models and workers",
+      "sublabel": "writing, rendering",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 96, "end_line": 102, "label": "the script" },
+        { "path": "src/studio/graph/nodes.py", "line": 168, "end_line": 180, "label": "one render per scene" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 300, "label": "A person asks" },
+    { "from": 310, "to": 520, "label": "Step after step" },
+    { "from": 530, "to": 640, "label": "Until somebody decides" },
+    { "from": 650, "to": 760, "label": "Clips, then the film" }
+  ],
+  "messages": [
+    { "id": "files", "from": "service", "to": "artifacts", "y": 175, "label": "the brief's files", "variant": "emphasis" },
+    { "id": "create", "from": "service", "to": "store", "y": 205, "label": "create_run", "variant": "emphasis" },
+    { "id": "advance", "from": "service", "to": "runner", "y": 235, "label": "advance_run(run_id)", "variant": "emphasis" },
+    { "id": "snapshot", "from": "runner", "to": "checkpoint", "y": 265, "label": "get_state(thread_id)" },
+    { "id": "bookmark", "from": "checkpoint", "to": "runner", "y": 295, "label": "where it stopped", "variant": "return" },
+    { "id": "invoke", "from": "runner", "to": "graph", "y": 325, "label": "invoke, under its lock", "variant": "emphasis" },
+    { "id": "saved", "from": "graph", "to": "store", "y": 355, "label": "what is already saved?" },
+    { "id": "state", "from": "store", "to": "graph", "y": 385, "label": "run_id, script, jobs", "variant": "return" },
+    { "id": "sources", "from": "graph", "to": "artifacts", "y": 415, "label": "read the sources", "variant": "emphasis" },
+    { "id": "write", "from": "graph", "to": "models", "y": 445, "label": "ScriptRequest", "variant": "emphasis" },
+    { "id": "draft", "from": "models", "to": "graph", "y": 475, "label": "a script, and its cost", "variant": "return" },
+    { "id": "save-script", "from": "graph", "to": "store", "y": 505, "label": "save_script, evaluate", "variant": "emphasis" },
+    { "id": "interrupt", "from": "graph", "to": "runner", "y": 535, "label": "interrupt(version)", "variant": "return" },
+    { "id": "review", "from": "service", "to": "store", "y": 565, "label": "Approve, Revise, Reject", "variant": "emphasis" },
+    { "id": "again", "from": "service", "to": "runner", "y": 595, "label": "advance_run again", "variant": "emphasis" },
+    { "id": "resume", "from": "runner", "to": "graph", "y": 625, "label": "invoke(Command(resume))", "variant": "emphasis" },
+    { "id": "renders", "from": "graph", "to": "models", "y": 655, "label": "a render per scene", "variant": "emphasis" },
+    { "id": "clips", "from": "graph", "to": "store", "y": 685, "label": "every clip counted" },
+    { "id": "assemble", "from": "graph", "to": "artifacts", "y": 715, "label": "join the clips", "variant": "emphasis" },
+    { "id": "done", "from": "graph", "to": "store", "y": 745, "label": "COMPLETED, film_key", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "service", "from": 170, "to": 242 },
+    { "participant": "service", "from": 558, "to": 602 },
+    { "participant": "runner", "from": 228, "to": 332 },
+    { "participant": "runner", "from": 588, "to": 634 },
+    { "participant": "checkpoint", "from": 258, "to": 300 },
+    { "participant": "graph", "from": 320, "to": 540 },
+    { "participant": "graph", "from": 618, "to": 752 },
+    { "participant": "store", "from": 198, "to": 214 },
+    { "participant": "store", "from": 348, "to": 392 },
+    { "participant": "store", "from": 498, "to": 515 },
+    { "participant": "store", "from": 680, "to": 754 },
+    { "participant": "artifacts", "from": 168, "to": 186 },
+    { "participant": "artifacts", "from": 408, "to": 424 },
+    { "participant": "artifacts", "from": 708, "to": 724 },
+    { "participant": "models", "from": 438, "to": 482 },
+    { "participant": "models", "from": 648, "to": 670 }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "What a step leaves behind",
+      "items": [
+        "Every step looks in the store before it works: evidence, a script and render jobs each have their own question, and a step that runs a second time after a crash changes nothing",
+        "A checkpoint holds only run_id. If the bookmarks are lost the run starts at the first step, and each step finds its work done instead of paying again",
+        "The film is not in the checkpoint either: finalize writes COMPLETED and a film_key, and the file itself sits in the artifact store"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Where a run stops",
+      "items": [
+        "evaluate_policy answers with a Command: approval_gate, dispatch_scene_renders, or stop_without_render when a rule says no",
+        "A person's Reject also ends at stop_without_render, with the reason kept in stop_reason; both that and END leave the film unrendered",
+        "NoEvidence, ArtifactNotFound, SourceError, ModelError and AssemblyFailed stop the run and name the step. Any other error leaves it where it is for the next try",
+        "A model that cannot be reached is waited for 30 minutes, one model_unavailable event a minute, and only then does the run fail"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Why the clips come first",
+      "items": [
+        "The graph is compiled with interrupt_before assemble_film, so the runner's loop declines to go on while any scene is still waiting for its clip",
+        "The step itself runs once, so a second invoke finds the jobs already planned and queues only the ones still PENDING",
+        "A scene a person takes over becomes a new job at a new script version, so the old attempt no longer counts towards the film"
+      ]
+    }
+  ]
+}

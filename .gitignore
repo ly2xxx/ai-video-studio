@@ -13,6 +13,8 @@ node_modules/
 !src/studio/policy/four-rules-on-the-wall-cartoon.mp4
 !src/studio/gateways/004-one-hatch-for-every-writer-cartoon.mp4
 !src/studio/rag/005-where-does-it-say-so-cartoon.mp4
+!src/studio/graph/006-the-chair-by-the-last-door-cartoon.mp4
+!src/studio/api/007-any-window-will-do-cartoon.mp4
 dist/
 
 # keys and settings of this computer

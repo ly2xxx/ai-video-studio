@@ -33,10 +33,65 @@ Real models cost money. `src/studio/policy/rules.yaml` holds the limits, and [do
 
 ## What happens to a film
 
-```text
-ingest_sources → retrieve_evidence → draft_or_revise_script → evaluate_policy → approval_gate
-      → dispatch_scene_renders → [scenes render in the worker] → assemble_film → finalize
+One run, end to end, with the class that does each thing:
+
+```mermaid
+flowchart TD
+    page["The page<br/>React, client.ts"]
+    api["create_app<br/>FastAPI routes"]
+    svc["RunService<br/>saves, then queues"]
+    queue["RenderDispatcher<br/>Inline, or Arq over Redis"]
+    runner["WorkflowRunner.advance<br/>one lock, one loop"]
+    checkpoint[("Checkpointer<br/>a bookmark: run_id")]
+    store[("RunStore<br/>Postgres")]
+    artifacts[("ArtifactStore<br/>S3 or disk")]
+    evidence[("EvidenceIndex<br/>pgvector")]
+    rules["YamlPolicyEngine<br/>policy/rules.yaml"]
+    catalog["ModelCatalog<br/>a profile, then a gateway"]
+    worker["RenderService<br/>the render worker"]
+    assembler["FilmAssembler<br/>and FfmpegJoiner"]
+
+    subgraph workflow["StudioNodes: nine steps, each safe to run twice"]
+        direction TB
+        ingest["ingest_sources"] --> retrieve["retrieve_evidence"]
+        retrieve --> draft["draft_or_revise_script"]
+        draft --> policy["evaluate_policy"]
+        policy --> gate["approval_gate<br/>waits here, for days if need be"]
+        gate -->|"approve"| dispatch["dispatch_scene_renders"]
+        gate -->|"revise"| draft
+        gate -->|"reject"| stop["stop_without_render"]
+        dispatch --> assemble["assemble_film"]
+        assemble --> finalize["finalize"]
+    end
+
+    page -->|"1 POST /api/runs"| api
+    api -->|"2 start"| svc
+    svc -->|"3 the source files"| artifacts
+    svc -->|"4 create_run"| store
+    svc -->|"5 advance_run"| queue
+    queue -->|"6 advance"| runner
+    runner -->|"7 invoke"| ingest
+    svc -.->|"8 a person's answer: Approve, Revise, Reject"| gate
+
+    ingest -->|"the documents"| evidence
+    evidence -.->|"the best passages"| retrieve
+    draft -->|"ScriptRequest"| catalog
+    catalog -.->|"a script, and what it cost"| draft
+    policy -->|"PolicyInput"| rules
+    dispatch -->|"one job per scene"| store
+    dispatch -->|"render_scene"| worker
+    worker -->|"submit, poll, fetch"| catalog
+    worker -->|"the clip"| artifacts
+    worker -.->|"settle: every clip is in"| runner
+    assemble -->|"the clips"| assembler
+    assembler -->|"the film and its captions"| artifacts
+    finalize -->|"COMPLETED, film_key"| store
+    runner -.->|"after each step"| checkpoint
 ```
+
+The numbered line is the request and the worker waking the graph; the rest is a step reaching for the one thing it needs.
+Every step asks the store first, so a lost bookmark costs a re-read and not a second bill, and `approval_gate` is the only
+step that waits for a person.
 
 | What happens | The run ends or waits as | What is kept |
 | :-- | :-- | :-- |
