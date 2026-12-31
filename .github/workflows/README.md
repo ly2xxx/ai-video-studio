@@ -57,7 +57,7 @@ aws s3api put-bucket-versioning --bucket my-terraform-state --versioning-configu
 | :-- | :-- |
 | `AWS_ACCESS_KEY_ID` | An IAM user that may make clusters, buckets, roles and ECR repositories. |
 | `AWS_SECRET_ACCESS_KEY` | Its key. |
-| `PUBLIC_ACCESS_CIDRS` | Required, unless typed at each run: comma separated networks that may reach the Kubernetes API, for example `203.0.113.7/32`. There is no default on purpose: an API open to the world is how a lab becomes somebody else's miner. |
+| `PUBLIC_ACCESS_CIDRS` | Required, unless typed at each run: comma separated networks that may reach the Kubernetes API, for example `203.0.113.7/32`. There is no default on purpose: an API open to the world is how a lab becomes somebody else's miner. `0.0.0.0/0` is accepted — the destroy job needs it when the runner's address is one of GitHub's — and then IAM is the only thing refusing strangers. |
 
 The two AWS keys are read by every job. With `AWS_ROLE_ARN` set instead, neither is needed and nothing long-lived
 is stored.

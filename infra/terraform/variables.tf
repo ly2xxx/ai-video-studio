@@ -35,12 +35,12 @@ variable "kubernetes_version" {
 }
 
 variable "public_access_cidrs" {
-  description = "Who may reach the Kubernetes API from outside, for example [\"203.0.113.7/32\"]. There is no default, so that nobody opens it to the world by accident."
+  description = "Who may reach the Kubernetes API from outside, for example [\"203.0.113.7/32\"]. There is no default, so that nobody opens it to the world by accident. [\"0.0.0.0/0\"] is allowed for an address that changes, such as a runner's, and then IAM alone refuses strangers."
   type        = list(string)
 
   validation {
-    condition     = length(var.public_access_cidrs) > 0 && alltrue([for cidr in var.public_access_cidrs : can(cidrnetmask(cidr)) && try(tonumber(split("/", cidr)[1]) >= 8, false)])
-    error_message = "public_access_cidrs needs at least one IPv4 network, for example [\"203.0.113.7/32\"], and none wider than /8."
+    condition     = length(var.public_access_cidrs) > 0 && alltrue([for cidr in var.public_access_cidrs : can(cidrnetmask(cidr))])
+    error_message = "public_access_cidrs needs at least one IPv4 network, for example [\"203.0.113.7/32\"]. [\"0.0.0.0/0\"] opens the API to every address."
   }
 }
 
