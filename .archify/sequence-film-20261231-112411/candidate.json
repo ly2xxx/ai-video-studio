@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How the clips become a film",
+    "subtitle": "FFmpeg joins them, and any failure it makes is saved as a state a person can act on",
+    "locale": "en",
+    "output": "src/studio/film/docs/film-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ly2xxx/ai-video-studio.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "39a75acf6255042c58e150ed29265c8e79b62260"
+    }
+  },
+  "participants": [
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "assemble_film",
+      "sublabel": "(nodes.py:182)",
+      "sources": [
+        { "path": "src/studio/graph/nodes.py", "line": 182, "end_line": 187, "label": "assemble_film" }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "WorkflowRunner",
+      "sublabel": "(runner.py:97)",
+      "sources": [
+        { "path": "src/studio/graph/runner.py", "line": 27, "label": "what stops a run" },
+        { "path": "src/studio/graph/runner.py", "line": 97, "end_line": 110, "label": "advance, and the catch" },
+        { "path": "src/studio/graph/runner.py", "line": 134, "end_line": 137, "label": "_fail" }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "NextStep",
+      "sublabel": "(next_step.py:65)",
+      "sources": [
+        { "path": "src/studio/api/views.py", "line": 17, "end_line": 26, "label": "RunView.next_step" },
+        { "path": "src/studio/domain/next_step.py", "line": 65, "end_line": 66, "label": "FAILED, plus the reason" }
+      ]
+    },
+    {
+      "id": "assembler",
+      "type": "backend",
+      "label": "FilmAssembler",
+      "sublabel": "(assembler.py:18)",
+      "sources": [
+        { "path": "src/studio/film/assembler.py", "line": 18, "end_line": 27, "label": "assemble" },
+        { "path": "src/studio/film/assembler.py", "line": 29, "end_line": 31, "label": "fetching one clip" }
+      ]
+    },
+    {
+      "id": "artifacts",
+      "type": "database",
+      "label": "ArtifactStore",
+      "sublabel": "(assembler.py:26)",
+      "sources": [
+        { "path": "src/studio/film/assembler.py", "line": 30, "label": "download_to" },
+        { "path": "src/studio/film/assembler.py", "line": 26, "end_line": 27, "label": "put_file, then put" }
+      ]
+    },
+    {
+      "id": "disk",
+      "type": "database",
+      "label": "Temp folder",
+      "sublabel": "(assembler.py:21)",
+      "sources": [
+        { "path": "src/studio/film/assembler.py", "line": 21, "end_line": 25, "label": "the workspace" }
+      ]
+    },
+    {
+      "id": "joiner",
+      "type": "backend",
+      "label": "FfmpegJoiner",
+      "sublabel": "(joiner.py:33)",
+      "sources": [
+        { "path": "src/studio/film/joiner.py", "line": 33, "end_line": 45, "label": "join" },
+        { "path": "src/studio/film/joiner.py", "line": 48, "end_line": 61, "label": "one clip's new shape" }
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "type": "external",
+      "label": "FFmpeg",
+      "sublabel": "(ffmpeg.py:25)",
+      "sources": [
+        { "path": "src/studio/ffmpeg.py", "line": 25, "end_line": 51, "label": "run" },
+        { "path": "src/studio/ffmpeg.py", "line": 8, "end_line": 13, "label": "failed, or stopped" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 260, "label": "The step starts with a folder" },
+    { "from": 275, "to": 470, "label": "The clips come back, and are joined" },
+    { "from": 485, "to": 620, "label": "The film and its words are kept" },
+    { "from": 635, "to": 720, "label": "What a person is told" }
+  ],
+  "messages": [
+    { "id": "start", "from": "graph", "to": "assembler", "y": 175, "label": "assemble(run, script, clips)", "variant": "emphasis" },
+    { "id": "folder", "from": "assembler", "to": "disk", "y": 205, "label": "a temporary folder" },
+    { "id": "each", "from": "assembler", "to": "artifacts", "y": 285, "label": "download_to(clip_key)" },
+    { "id": "local", "from": "artifacts", "to": "assembler", "y": 315, "label": "one clip on disk", "variant": "return" },
+    { "id": "join", "from": "assembler", "to": "joiner", "y": 345, "label": "join(clips, resolution)", "variant": "emphasis" },
+    { "id": "run", "from": "joiner", "to": "ffmpeg", "y": 375, "label": "one run per clip, then concat", "variant": "emphasis" },
+    { "id": "exit", "from": "ffmpeg", "to": "joiner", "y": 405, "label": "exit 0, or its last words", "variant": "return" },
+    { "id": "result", "from": "joiner", "to": "assembler", "y": 435, "label": "film.mp4, or AssemblyFailed", "variant": "emphasis" },
+    { "id": "film", "from": "assembler", "to": "artifacts", "y": 495, "label": "put_file(film_key)", "variant": "emphasis" },
+    { "id": "words", "from": "assembler", "to": "artifacts", "y": 525, "label": "put(captions_key, WebVTT)" },
+    { "id": "gone", "from": "assembler", "to": "disk", "y": 555, "label": "the folder is deleted" },
+    { "id": "back", "from": "assembler", "to": "graph", "y": 585, "label": "the step returns", "variant": "return" },
+    { "id": "raised", "from": "graph", "to": "runner", "y": 645, "label": "AssemblyFailed", "variant": "emphasis" },
+    { "id": "saved", "from": "runner", "to": "api", "y": 675, "label": "FAILED, and the reason", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "graph", "from": 170, "to": 182 },
+    { "participant": "graph", "from": 580, "to": 592 },
+    { "participant": "graph", "from": 640, "to": 650 },
+    { "participant": "runner", "from": 640, "to": 682 },
+    { "participant": "api", "from": 668, "to": 685 },
+    { "participant": "assembler", "from": 172, "to": 590 },
+    { "participant": "artifacts", "from": 280, "to": 320 },
+    { "participant": "artifacts", "from": 490, "to": 530 },
+    { "participant": "disk", "from": 200, "to": 215 },
+    { "participant": "disk", "from": 308, "to": 325 },
+    { "participant": "disk", "from": 550, "to": 563 },
+    { "participant": "joiner", "from": 340, "to": 440 },
+    { "participant": "ffmpeg", "from": 370, "to": 410 }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "A failure that is a state, not a traceback",
+      "items": [
+        "FFmpeg ending by itself, with a bad file or a full disk, is FfmpegFailed and its last thousand characters are kept",
+        "Never getting to the end, because it could not start or was too slow, is FfmpegStopped: another time it may work",
+        "The joiner turns the first into AssemblyFailed, and lets the second through untouched, because the run can try again later",
+        "AssemblyFailed is in STOPS_THE_RUN, so the run ends as FAILED with that sentence as its reason, and any other error leaves the run where it is",
+        "next_step reads the status and the reason back, which is how a stale run and a broken one look different to a person"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One clip after the other, so memory stays flat",
+      "items": [
+        "Each clip is reshaped into the film's box: scaled, padded, one sample aspect ratio, 24 frames, yuv420p",
+        "A clip without sound gets silence, because the concatenation needs every part to have both streams",
+        "A clip that came back a little short stands still at its end, so the film is exactly as long as it was paid for",
+        "H.264 wants even numbers, which is why both sides of the resolution are rounded down to an even number",
+        "The concat demuxer copies the streams instead of re-encoding them, so a long film costs no more memory than a short one"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Nothing paid twice, nothing left behind",
+      "items": [
+        "Each assembly works in a TemporaryDirectory whose name starts with film-, so a crash leaves no half-written film",
+        "The film and the captions are stored under keys made from the run and the script version, so assembling twice leaves the same two files",
+        "The captions come from the narration and the duration of each clip, escaped, because an empty line would end a caption early",
+        "FFmpeg is started without a shell, in its own session, with a five minute limit, so a file name cannot become a command and Ctrl-C does not reach it",
+        "A killed or timed-out FFmpeg is stopped and waited for, so no child process outlives the step that started it"
+      ]
+    }
+  ]
+}
