@@ -122,11 +122,26 @@ run "the_kubernetes_api_is_opened_to_somebody_by_name" {
   expect_failures = [var.public_access_cidrs]
 }
 
-run "the_whole_world_is_refused" {
+run "the_whole_world_is_allowed_when_nobody_has_a_fixed_address" {
   command = plan
 
   variables {
     public_access_cidrs = ["203.0.113.7/32", "0.0.0.0/0"]
+  }
+
+  # A runner's address is not the same twice, so the destroy job cannot name it. What is left is IAM: the API
+  # answers an unsigned request with a refusal, not with a cluster.
+  assert {
+    condition     = aws_eks_cluster.cluster.vpc_config[0].public_access_cidrs == toset(["203.0.113.7/32", "0.0.0.0/0"])
+    error_message = "0.0.0.0/0 must be accepted, so that a runner can reach the API."
+  }
+}
+
+run "something_that_is_not_a_network_is_refused" {
+  command = plan
+
+  variables {
+    public_access_cidrs = ["203.0.113.7"]
   }
 
   expect_failures = [var.public_access_cidrs]
