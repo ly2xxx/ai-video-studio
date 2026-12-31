@@ -20,6 +20,10 @@ node_modules/
 !src/studio/worker/010-the-night-shift-cartoon.mp4
 !src/studio/film/011-scene-two-says-no-cartoon.mp4
 !src/studio/telemetry/012-one-long-yellow-thread-cartoon.mp4
+!frontend/docs/013-a-desk-for-mara-cartoon.mp4
+!docs/014-the-studio-in-a-suitcase-cartoon.mp4
+!infra/terraform/docs/015-the-hall-on-paper-cartoon.mp4
+!deploy/helm/016-opening-night-cartoon.mp4
 dist/
 
 # keys and settings of this computer
