@@ -285,12 +285,20 @@ jobs:
   destroy:
     name: Destroy (requires confirmation)
     needs: [apply]
-    if: always() && inputs.action == 'destroy' && inputs.confirm == 'destroy'
+    # Only the action is read here. A wrong confirmation must show as a failure with a reason, not as a job that
+    # never started: a skipped job has no log, and somebody looking for their cluster finds nothing at all.
+    if: always() && inputs.action == 'destroy'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: aws-destroy
 
     steps:
+      - name: Was it really meant
+        run: |
+          if [ "$(printf '%s' "${{ inputs.confirm }}" | tr '[:upper:]' '[:lower:]')" != "destroy" ]; then
+            echo "::error::Type destroy in the confirm box — the word only, in any case. Nothing was touched."
+            exit 1
+          fi
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

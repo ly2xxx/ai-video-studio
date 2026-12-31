@@ -100,7 +100,7 @@ stops at the job and waits instead of provisioning or deleting on its own.
 | Input | Default | What it does |
 | :-- | :-- | :-- |
 | `action` | `apply` | `apply` plans and applies; `destroy` removes everything |
-| `confirm` | — | Must be exactly `destroy`, or the destroy job does not start |
+| `confirm` | — | Must be `destroy`, in any case, or the destroy job stops at its first step with that as the error. A job that never starts leaves no log, so the check is inside the job rather than in its `if:`. |
 | `public_access_cidrs` | the `PUBLIC_ACCESS_CIDRS` setting | This run's networks, for a laptop on a new address |
 | `destroy_films` | `no` | `yes` adds `force_destroy_artifacts`, so the bucket with the films goes too. Otherwise a bucket that still holds films stops the destroy. |
 
