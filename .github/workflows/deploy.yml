@@ -189,7 +189,8 @@ jobs:
     if: inputs.action == 'apply'
     needs: [plan]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Long enough for a node group that has to be replaced rather than updated: 20 minutes to go and 30 to come.
+    timeout-minutes: 90
     environment: aws-setup
 
     steps:

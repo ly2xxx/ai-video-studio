@@ -104,10 +104,12 @@ resource "aws_eks_node_group" "default" {
   }
 
   # Nodes that can't launch make Terraform fail, and write it into the state, in good time.
+  # A first node takes longer than a replacement: it pulls the VPC CNI image and waits for the add-ons' start
+  # taints to lift. 15 minutes was enough to plan and not enough to wait.
   timeouts {
-    create = "15m"
-    update = "20m"
-    delete = "15m"
+    create = "30m"
+    update = "30m"
+    delete = "20m"
   }
 
   # What nodes need before they can join, and until the last one is gone: their way out, and the
