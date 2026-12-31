@@ -58,7 +58,9 @@ env:
   # The bucket holding the state. It must exist already, and it is not the studio's bucket.
   TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
   TF_STATE_KEY: ${{ vars.TF_STATE_KEY || 'ai-video-studio/terraform.tfstate' }}
-  PUBLIC_ACCESS_CIDRS: ${{ inputs.public_access_cidrs || vars.PUBLIC_ACCESS_CIDRS }}
+  # A secret is masked wherever GitHub prints a step's output; a variable is printed as it is. Either is read
+  # here, and so is an input, which wins: a laptop on a new address needs no change to the repository.
+  PUBLIC_ACCESS_CIDRS: ${{ inputs.public_access_cidrs || vars.PUBLIC_ACCESS_CIDRS || secrets.PUBLIC_ACCESS_CIDRS }}
   TF_IN_AUTOMATION: "1"
 
 jobs:
@@ -111,7 +113,7 @@ jobs:
         run: |
           # There is no default: an API open to the world is how a lab becomes somebody else's miner.
           if [ -z "$PUBLIC_ACCESS_CIDRS" ]; then
-            echo "::error::Give public_access_cidrs — for example 203.0.113.7/32 — as an input, or set the PUBLIC_ACCESS_CIDRS variable."
+            echo "::error::Give public_access_cidrs — for example 203.0.113.7/32 — as an input, or set the PUBLIC_ACCESS_CIDRS secret (or variable)."
             exit 1
           fi
           cidrs=$(printf '%s' "$PUBLIC_ACCESS_CIDRS" | tr ',' '\n' | tr -d '[:space:]' | sed '/^$/d; s/.*/"&"/' | paste -sd, -)
@@ -119,10 +121,12 @@ jobs:
             echo "::error::public_access_cidrs came out empty."
             exit 1
           fi
+          # Through the environment rather than a file: GitHub masks a secret in the log, and the tfvars file
+          # travels in the artifact, where nothing is masked.
+          echo "TF_VAR_public_access_cidrs=[$cidrs]" >> "$GITHUB_ENV"
           cat > infra/terraform/ci.tfvars <<EOF
-          app_name            = "$APP_NAME"
-          aws_region          = "$AWS_REGION"
-          public_access_cidrs = [$cidrs]
+          app_name   = "$APP_NAME"
+          aws_region = "$AWS_REGION"
           EOF
 
       - name: Terraform init
@@ -137,19 +141,32 @@ jobs:
       - name: Publish the plan
         run: |
           set -euo pipefail
-          {
-            echo "### Terraform plan"
-            echo ""
-            echo '```'
-            terraform -chdir=infra/terraform show -no-color tfplan
-            echo '```'
-            echo ""
-            terraform -chdir=infra/terraform show -json tfplan | jq -r '
-              [(.resource_changes // [])[]
-                | select(((.change.actions // []) | index("delete")) != null and ((.change.actions // []) | index("create")) != null)
-                | "**Will be replaced (disruptive):** \(.address)"
-              ][]'
-          } >> "$GITHUB_STEP_SUMMARY"
+          # Addresses and actions only, never values: the plan repeats the cluster's `public_access_cidrs`, and a
+          # step summary is a file, where GitHub masks nothing. The whole plan is in the tfplan artifact.
+          terraform -chdir=infra/terraform show -json tfplan | jq -r '
+            (.resource_changes // []) as $c
+            | ([$c[] | select((.change.actions // []) == ["create"])]) as $adds
+            | ([$c[] | select((.change.actions // []) == ["update"])]) as $updates
+            | ([$c[] | select((.change.actions // []) == ["delete"])]) as $deletes
+            | ([$c[] | select(((.change.actions // []) | index("delete")) != null
+                             and ((.change.actions // []) | index("create")) != null)]) as $replaced
+            | "### Terraform plan",
+              "",
+              "| Action | Resources |",
+              "| :-- | --: |",
+              "| add | \($adds | length) |",
+              "| change | \($updates | length) |",
+              "| destroy | \($deletes | length) |",
+              "| replace | \($replaced | length) |",
+              "",
+              "#### Add", "",
+              (if ($adds | length) == 0 then "_nothing_" else ($adds[] | "- `\(.address)`") end),
+              "",
+              "#### Replace (disruptive)", "",
+              (if ($replaced | length) == 0 then "_nothing_" else ($replaced[] | "- `\(.address)`") end),
+              "",
+              "_Values are not shown. The whole plan is the `tfplan` artifact of this run._"
+          ' >> "$GITHUB_STEP_SUMMARY"
 
       # The plan applies only with the provider versions it was made with, and the lock file isn't committed.
       - name: Upload the plan
@@ -307,13 +324,13 @@ jobs:
           encrypt      = true
           use_lockfile = true
           EOF
-          # public_access_cidrs has no default, so destroy needs it too. A value that differs from the
-          # applied one is harmless here: nothing is planned, only removed.
+          # public_access_cidrs has no default, so destroy needs it too. Through the environment, as in the plan
+          # job; a value that differs from the applied one is harmless here, for nothing is planned, only removed.
           cidrs=$(printf '%s' "${PUBLIC_ACCESS_CIDRS:-127.0.0.1/32}" | tr ',' '\n' | tr -d '[:space:]' | sed '/^$/d; s/.*/"&"/' | paste -sd, -)
+          echo "TF_VAR_public_access_cidrs=[$cidrs]" >> "$GITHUB_ENV"
           cat > infra/terraform/ci.tfvars <<EOF
-          app_name            = "$APP_NAME"
-          aws_region          = "$AWS_REGION"
-          public_access_cidrs = [$cidrs]
+          app_name   = "$APP_NAME"
+          aws_region = "$AWS_REGION"
           EOF
           terraform -chdir=infra/terraform init -backend-config=backend.hcl
 

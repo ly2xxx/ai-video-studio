@@ -36,7 +36,6 @@ with its password, and `api-token` as soon as the studio is reachable from outsi
 | Variable | Required | Default | What it is |
 | :-- | :-- | :-- | :-- |
 | `TF_STATE_BUCKET` | **yes** | — | The bucket that holds the state, for example `my-terraform-state`. It must exist already, and it must **not** be the studio's own bucket: that one goes with `terraform destroy`. |
-| `PUBLIC_ACCESS_CIDRS` | **yes**, unless typed at each run | — | Comma separated networks that may reach the Kubernetes API, for example `203.0.113.7/32`. There is no default on purpose: an API open to the world is how a lab becomes somebody else's miner. |
 | `AWS_REGION` | no | `eu-west-1` | Region of every resource. Also the region of the state bucket. |
 | `APP_NAME` | no | `ai-video-studio` | Beginning of every name, and the cluster's name. 3 to 32 lowercase letters, digits and hyphens. |
 | `TF_STATE_KEY` | no | `ai-video-studio/terraform.tfstate` | Where inside that bucket the state lives. |
@@ -58,8 +57,31 @@ aws s3api put-bucket-versioning --bucket my-terraform-state --versioning-configu
 | :-- | :-- |
 | `AWS_ACCESS_KEY_ID` | An IAM user that may make clusters, buckets, roles and ECR repositories. |
 | `AWS_SECRET_ACCESS_KEY` | Its key. |
+| `PUBLIC_ACCESS_CIDRS` | Required, unless typed at each run: comma separated networks that may reach the Kubernetes API, for example `203.0.113.7/32`. There is no default on purpose: an API open to the world is how a lab becomes somebody else's miner. |
 
-Both are read by every job. With `AWS_ROLE_ARN` set instead, neither is needed and nothing long-lived is stored.
+The two AWS keys are read by every job. With `AWS_ROLE_ARN` set instead, neither is needed and nothing long-lived
+is stored.
+
+`PUBLIC_ACCESS_CIDRS` is the one setting a repository owner may prefer not to publish, and a secret is the better
+home for it: GitHub prints a masked secret as `***` wherever a step happens to echo it, and a variable it prints
+as it is. [deploy.yml](deploy.yml) reads all three places — the run's input first, then the variable, then the
+secret — so a value already in a variable keeps working, and the input still wins for a laptop on a new address.
+
+### What a secret does not hide
+
+A secret keeps the value out of the log. Three places still hold it, all of them readable by anyone who can read
+this repository or its state bucket:
+
+| Where | Why |
+| :-- | :-- |
+| The `tfplan` artifact | A saved plan carries the values it was made with. The cluster's `public_access_cidrs` is among them. |
+| The state in `TF_STATE_BUCKET` | The state records every attribute of every resource. |
+| The plan itself, if it were printed | The reason `plan` shows counts and resource addresses in the summary, never values. |
+
+So if the networks must stay out of sight of everybody, the answer is not a secret: it is a cluster whose API is
+private (`endpoint_public_access = false`), reached through a VPN or a bastion. That is a change to
+[kubernetes-cluster.tf](../../infra/terraform/kubernetes-cluster.tf#L27) and a way into the VPC, not a repository
+setting.
 
 ### Environments
 
@@ -79,16 +101,19 @@ stops at the job and waits instead of provisioning or deleting on its own.
 | :-- | :-- | :-- |
 | `action` | `apply` | `apply` plans and applies; `destroy` removes everything |
 | `confirm` | — | Must be exactly `destroy`, or the destroy job does not start |
-| `public_access_cidrs` | the `PUBLIC_ACCESS_CIDRS` variable | This run's networks, for a laptop on a new address |
+| `public_access_cidrs` | the `PUBLIC_ACCESS_CIDRS` setting | This run's networks, for a laptop on a new address |
 | `destroy_films` | `no` | `yes` adds `force_destroy_artifacts`, so the bucket with the films goes too. Otherwise a bucket that still holds films stops the destroy. |
 
 ### What a run leaves behind
 
 | Job | Artifact | Job summary |
 | :-- | :-- | :-- |
-| `plan` | `tfplan` — the plan, plus the provider lock file and the variables it was made with | The whole plan, and every resource that would be **replaced** (the disruptive ones) |
+| `plan` | `tfplan` — the saved plan, plus the provider lock file it was made with | How many resources are added, changed, destroyed or replaced, and the address of each addition and each replacement. Values are never printed; see [What a secret does not hide](#what-a-secret-does-not-hide). |
 | `apply` | `helm-values` — `deploy/helm/values-eks.yaml`, made by [scripts/helm_values.py](../../scripts/helm_values.py) | Every output, and the four commands of the next step |
 | `destroy` | — | What is left: the state, empty, and whether the films were kept |
+
+`app_name` and `aws_region` reach Terraform in `ci.tfvars`; `public_access_cidrs` reaches it through
+`TF_VAR_public_access_cidrs` in the environment, so the value stays out of every file the run writes.
 
 ### After apply, on a computer with these credentials
 
