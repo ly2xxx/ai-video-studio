@@ -1,0 +1,348 @@
+name: Infrastructure (EKS)
+
+#
+# The infrastructure, and only the infrastructure:
+#
+#   plan ──► apply (paused for approval)        makes the cluster, the bucket, the registries
+#   destroy (manual + confirm, paused)          takes all of it away again
+#
+# apply ends by writing deploy/helm/values-eks.yaml and uploading it, so that the next step — installing
+# deploy/helm/ai-video-studio — has the values only Terraform knows. It does not install the chart: the
+# studio needs Secrets (studio-postgres, and api-token if it is reachable) that no workflow should invent.
+#
+# destroy takes the studio off the cluster (helm uninstall, then the volumes, which the EBS driver deletes
+# after the claims are gone) before `terraform destroy`, because a namespace that still holds a claim makes
+# the destroy fail with a volume that will not go.
+#
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        default: apply
+        type: choice
+        options:
+          - apply
+          - destroy
+      confirm:
+        description: 'Type "destroy" to confirm the destroy action'
+        required: false
+        type: string
+      public_access_cidrs:
+        description: "Who may reach the Kubernetes API, comma separated (203.0.113.7/32). Default: the PUBLIC_ACCESS_CIDRS variable"
+        required: false
+        type: string
+      destroy_films:
+        description: "Destroy: also delete the bucket with every film in it. Otherwise a non-empty bucket stops the destroy."
+        required: false
+        default: "no"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+# The state and the cluster are shared: never two of these at once. Queue the newer run rather than cancel
+# the one that is half way through an apply.
+concurrency:
+  group: eks-infrastructure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-1' }}
+  APP_NAME: ${{ vars.APP_NAME || 'ai-video-studio' }}
+  # The bucket holding the state. It must exist already, and it is not the studio's bucket.
+  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+  TF_STATE_KEY: ${{ vars.TF_STATE_KEY || 'ai-video-studio/terraform.tfstate' }}
+  PUBLIC_ACCESS_CIDRS: ${{ inputs.public_access_cidrs || vars.PUBLIC_ACCESS_CIDRS }}
+  TF_IN_AUTOMATION: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 0) plan — nothing is created here. It says exactly what apply will do, so
+  #    whoever approves `aws-setup` approves a known list of resources.
+  # ---------------------------------------------------------------------------
+  plan:
+    name: Plan the infrastructure (Terraform)
+    if: inputs.action == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          # For an OIDC role instead of these two keys: put its ARN in the AWS_ROLE_ARN variable,
+          # add `id-token: write` under `permissions`, and use `role-to-assume: ${{ vars.AWS_ROLE_ARN }}`.
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: Name the state, which is in S3 already
+        run: |
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "::error::Set a repository variable TF_STATE_BUCKET: a bucket that exists already, and that is not the studio's."
+            exit 1
+          fi
+          cat > infra/terraform/backend.hcl <<EOF
+          bucket       = "$TF_STATE_BUCKET"
+          key          = "$TF_STATE_KEY"
+          region       = "$AWS_REGION"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+
+      - name: Say who may reach the cluster's API
+        run: |
+          # There is no default: an API open to the world is how a lab becomes somebody else's miner.
+          if [ -z "$PUBLIC_ACCESS_CIDRS" ]; then
+            echo "::error::Give public_access_cidrs — for example 203.0.113.7/32 — as an input, or set the PUBLIC_ACCESS_CIDRS variable."
+            exit 1
+          fi
+          cidrs=$(printf '%s' "$PUBLIC_ACCESS_CIDRS" | tr ',' '\n' | tr -d '[:space:]' | sed '/^$/d; s/.*/"&"/' | paste -sd, -)
+          if [ -z "$cidrs" ]; then
+            echo "::error::public_access_cidrs came out empty."
+            exit 1
+          fi
+          cat > infra/terraform/ci.tfvars <<EOF
+          app_name            = "$APP_NAME"
+          aws_region          = "$AWS_REGION"
+          public_access_cidrs = [$cidrs]
+          EOF
+
+      - name: Terraform init
+        run: terraform -chdir=infra/terraform init -backend-config=backend.hcl
+
+      - name: Terraform validate
+        run: terraform -chdir=infra/terraform validate
+
+      - name: Terraform plan
+        run: terraform -chdir=infra/terraform plan -var-file=ci.tfvars -out=tfplan
+
+      - name: Publish the plan
+        run: |
+          set -euo pipefail
+          {
+            echo "### Terraform plan"
+            echo ""
+            echo '```'
+            terraform -chdir=infra/terraform show -no-color tfplan
+            echo '```'
+            echo ""
+            terraform -chdir=infra/terraform show -json tfplan | jq -r '
+              [(.resource_changes // [])[]
+                | select(((.change.actions // []) | index("delete")) != null and ((.change.actions // []) | index("create")) != null)
+                | "**Will be replaced (disruptive):** \(.address)"
+              ][]'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The plan applies only with the provider versions it was made with, and the lock file isn't committed.
+      - name: Upload the plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: |
+            infra/terraform/tfplan
+            infra/terraform/.terraform.lock.hcl
+            infra/terraform/ci.tfvars
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 1) apply — on the `aws-setup` environment. Configure required reviewers
+  #    there, and the job waits for a person instead of provisioning on its own.
+  # ---------------------------------------------------------------------------
+  apply:
+    name: Apply the infrastructure (Terraform)
+    if: inputs.action == 'apply'
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: aws-setup
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Download the plan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: infra/terraform
+
+      - name: Terraform init
+        run: |
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "::error::Set a repository variable TF_STATE_BUCKET: a bucket that exists already, and that is not the studio's."
+            exit 1
+          fi
+          cat > infra/terraform/backend.hcl <<EOF
+          bucket       = "$TF_STATE_BUCKET"
+          key          = "$TF_STATE_KEY"
+          region       = "$AWS_REGION"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+          terraform -chdir=infra/terraform init -backend-config=backend.hcl
+
+      - name: Terraform apply
+        run: terraform -chdir=infra/terraform apply -auto-approve tfplan
+
+      # What Terraform knows and the chart needs: image repositories, the bucket, the service account.
+      # The chart itself is installed next, by a person who has made the Secrets.
+      - name: Write the chart's values
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          terraform -chdir=infra/terraform output -json | uv run --no-sync python scripts/helm_values.py deploy/helm/values-eks.yaml
+
+      - name: What was made, and what to do next
+        run: |
+          set -euo pipefail
+          namespace=$(terraform -chdir=infra/terraform output -raw app_namespace)
+          cluster=$(terraform -chdir=infra/terraform output -raw cluster_name)
+          {
+            echo "### Infrastructure ready"
+            echo ""
+            echo "Cluster \`$cluster\`, region \`$AWS_REGION\`, namespace \`$namespace\`."
+            echo ""
+            echo '```'
+            terraform -chdir=infra/terraform output -no-color
+            echo '```'
+            echo "### The next step, on a computer with these credentials"
+            echo ""
+            echo '```bash'
+            echo "make helm-values   # or use the helm-values artifact this run left"
+            echo "make connect       # writes the way to this cluster into deploy/kubeconfig"
+            echo "make push          # builds this commit's three images and sends them to ECR"
+            echo "make deploy        # installs the chart; make the Secrets first (see docs/deploy-eks.md)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the chart's values
+        uses: actions/upload-artifact@v4
+        with:
+          name: helm-values
+          path: deploy/helm/values-eks.yaml
+          if-no-files-found: error
+          retention-days: 90
+
+  # ---------------------------------------------------------------------------
+  # 2) destroy — manual only (action=destroy and confirm=destroy), on the
+  #    `aws-destroy` environment. `always()` lets it run when plan and apply
+  #    were skipped for this action.
+  # ---------------------------------------------------------------------------
+  destroy:
+    name: Destroy (requires confirmation)
+    needs: [apply]
+    if: always() && inputs.action == 'destroy' && inputs.confirm == 'destroy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: aws-destroy
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Name the state, and the variables it was applied with
+        run: |
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "::error::Set a repository variable TF_STATE_BUCKET: a bucket that exists already, and that is not the studio's."
+            exit 1
+          fi
+          cat > infra/terraform/backend.hcl <<EOF
+          bucket       = "$TF_STATE_BUCKET"
+          key          = "$TF_STATE_KEY"
+          region       = "$AWS_REGION"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+          # public_access_cidrs has no default, so destroy needs it too. A value that differs from the
+          # applied one is harmless here: nothing is planned, only removed.
+          cidrs=$(printf '%s' "${PUBLIC_ACCESS_CIDRS:-127.0.0.1/32}" | tr ',' '\n' | tr -d '[:space:]' | sed '/^$/d; s/.*/"&"/' | paste -sd, -)
+          cat > infra/terraform/ci.tfvars <<EOF
+          app_name            = "$APP_NAME"
+          aws_region          = "$AWS_REGION"
+          public_access_cidrs = [$cidrs]
+          EOF
+          terraform -chdir=infra/terraform init -backend-config=backend.hcl
+
+      # The chart first: its volumes live in the cluster, and the volumes must be gone before their class
+      # and the nodes can be. `scripts/eks.sh undeploy` uninstalls, deletes the claims, and waits for the
+      # EBS driver to delete the disks.
+      - name: Take the studio off the cluster
+        run: |
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$(terraform -chdir=infra/terraform output -raw cluster_name 2>/dev/null || echo "$APP_NAME")" \
+            --kubeconfig deploy/kubeconfig 2>/dev/null || echo "::warning::The cluster is not reachable; there may be nothing to remove."
+          KUBECONFIG=deploy/kubeconfig scripts/eks.sh undeploy \
+            || echo "::warning::The studio was not removed from the cluster; the destroy goes on, because a stuck destroy keeps billing."
+
+      - name: Terraform destroy
+        run: |
+          extra=""
+          if [ "${{ inputs.destroy_films }}" = "yes" ]; then
+            extra="-var=force_destroy_artifacts=true"
+          fi
+          terraform -chdir=infra/terraform destroy -auto-approve -var-file=ci.tfvars $extra
+
+      - name: What is left
+        if: always()
+        run: |
+          {
+            echo "### Infrastructure destroyed"
+            echo ""
+            echo "The state in \`$TF_STATE_BUCKET/$TF_STATE_KEY\` is kept, empty."
+            if [ "${{ inputs.destroy_films }}" != "yes" ]; then
+              echo "The bucket with the films was kept: it was not empty, or \`destroy_films\` was \`no\`."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
