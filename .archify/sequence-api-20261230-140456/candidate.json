@@ -1,148 +1,362 @@
 {
-  "schema_version": 1,
-  "diagram_type": "sequence",
-  "meta": {
-    "title": "How a request moves through the API",
-    "subtitle": "Four gates, a handler in a thread, and one shape for every no",
-    "locale": "en",
-    "output": "src/studio/api/docs/api-data-flow.html",
-    "quality_profile": "showcase",
-    "repository": {
-      "url": "https://github.com/ly2xxx/ai-video-studio.git",
-      "provider": "github",
-      "link_mode": "web",
-      "revision": "bbc5d91f592bfe23657c6c4dd1590e23459602b9"
-    }
-  },
-  "participants": [
-    {
-      "id": "page",
-      "type": "frontend",
-      "label": "The web app",
-      "sublabel": "client.ts, same origin",
-      "sources": [
-        { "path": "frontend/src/api/client.ts", "line": 31, "end_line": 53, "label": "one way to ask" },
-        { "path": "frontend/src/api/client.ts", "line": 34, "label": "the actor header" }
-      ]
-    },
-    {
-      "id": "gates",
-      "type": "security",
-      "label": "The four gates",
-      "sublabel": "host, site, token, size",
-      "sources": [
-        { "path": "src/studio/api/access.py", "line": 28, "end_line": 47, "label": "the token" },
-        { "path": "src/studio/api/access.py", "line": 50, "end_line": 88, "label": "a known host, our pages" },
-        { "path": "src/studio/api/uploads.py", "line": 28, "end_line": 43, "label": "the body's size" }
-      ]
-    },
-    {
-      "id": "routes",
-      "type": "backend",
-      "label": "The routes",
-      "sublabel": "app.py, in threads",
-      "sources": [
-        { "path": "src/studio/api/app.py", "line": 56, "end_line": 141, "label": "the routes" },
-        { "path": "src/studio/api/app.py", "line": 64, "end_line": 80, "label": "start a run" },
-        { "path": "src/studio/api/app.py", "line": 86, "end_line": 96, "label": "one run" }
-      ]
-    },
-    {
-      "id": "service",
-      "type": "backend",
-      "label": "RunService",
-      "sublabel": "saves, then queues",
-      "sources": [
-        { "path": "src/studio/graph/service.py", "line": 77, "end_line": 89, "label": "start" },
-        { "path": "src/studio/graph/service.py", "line": 104, "end_line": 110, "label": "review" }
-      ]
-    },
-    {
-      "id": "store",
-      "type": "database",
-      "label": "RunStore",
-      "sublabel": "runs, jobs, events",
-      "sources": [
-        { "path": "src/studio/api/app.py", "line": 82, "end_line": 84, "label": "a page of runs" },
-        { "path": "src/studio/api/app.py", "line": 130, "end_line": 139, "label": "audit and trace" }
-      ]
-    },
-    {
-      "id": "artifacts",
-      "type": "database",
-      "label": "ArtifactStore",
-      "sublabel": "files, presigned links",
-      "sources": [
-        { "path": "src/studio/api/app.py", "line": 118, "end_line": 128, "label": "the film, the captions" },
-        { "path": "src/studio/graph/service.py", "line": 80, "end_line": 84, "label": "the uploaded files" }
-      ]
-    }
-  ],
-  "segments": [
-    { "from": 160, "to": 310, "label": "Before a handler" },
-    { "from": 330, "to": 560, "label": "A handler, and what it touches" },
-    { "from": 575, "to": 700, "label": "Reading it back" }
-  ],
-  "messages": [
-    { "id": "post", "from": "page", "to": "gates", "y": 175, "label": "POST /api/runs", "variant": "emphasis" },
-    { "id": "refused", "from": "gates", "to": "page", "y": 215, "label": "401, 403, or 413", "variant": "dashed" },
-    { "id": "let-in", "from": "gates", "to": "routes", "y": 255, "label": "the body, unread", "variant": "emphasis" },
-    { "id": "start", "from": "routes", "to": "service", "y": 335, "label": "NewRun, sources, actor", "variant": "emphasis" },
-    { "id": "files", "from": "service", "to": "artifacts", "y": 365, "label": "the brief's files" },
-    { "id": "create", "from": "service", "to": "store", "y": 395, "label": "create_run" },
-    { "id": "run", "from": "service", "to": "routes", "y": 425, "label": "the run, at once", "variant": "return" },
-    { "id": "read", "from": "routes", "to": "store", "y": 455, "label": "run, jobs, events" },
-    { "id": "view", "from": "store", "to": "routes", "y": 485, "label": "newest jobs, next_step", "variant": "return" },
-    { "id": "presign", "from": "routes", "to": "artifacts", "y": 515, "label": "sign the film's address", "variant": "emphasis" },
-    { "id": "links", "from": "artifacts", "to": "routes", "y": 545, "label": "two links, an hour", "variant": "return" },
-    { "id": "poll", "from": "page", "to": "routes", "y": 585, "label": "GET /api/runs/{id}", "variant": "emphasis" },
-    { "id": "again", "from": "routes", "to": "store", "y": 615, "label": "the run, its jobs" },
-    { "id": "answer", "from": "store", "to": "routes", "y": 645, "label": "and what comes next", "variant": "return" },
-    { "id": "back", "from": "routes", "to": "page", "y": 675, "label": "a view, or 202", "variant": "return" }
-  ],
-  "activations": [
-    { "participant": "page", "from": 170, "to": 260 },
-    { "participant": "page", "from": 578, "to": 682 },
-    { "participant": "gates", "from": 168, "to": 250 },
-    { "participant": "routes", "from": 248, "to": 690 },
-    { "participant": "service", "from": 330, "to": 430 },
-    { "participant": "store", "from": 388, "to": 492 },
-    { "participant": "store", "from": 608, "to": 652 },
-    { "participant": "artifacts", "from": 358, "to": 552 }
-  ],
-  "cards": [
-    {
-      "dot": "emerald",
-      "title": "The four gates, in the order they are asked",
-      "items": [
-        "Middleware is added in the reverse of the order it runs: KnownHostsOnly is last added and asked first, so a request for a name the studio does not answer to never reaches a handler",
-        "KnownHostsOnly reads the one Host header, minus its port. /healthz and /readyz are exempt, because Kubernetes asks after a pod by its address and the answer says nothing about anybody's films",
-        "OwnPagesOnly wants Sec-Fetch-Site to be same-origin or none. A studio on somebody's own computer often has no token, and without this any page they open could start films in it",
-        "TokenCheck asks only under /api, compares with secrets.compare_digest before the body is read, and does nothing when STUDIO_API_TOKEN is unset",
-        "BodyLimit allows 1 MB of JSON or 50 MB of form uploads, and stops reading rather than waiting for the rest"
-      ]
-    },
-    {
-      "dot": "rose",
-      "title": "One shape for every no",
-      "items": [
-        "Every refusal is the same JSON: a code, a message, and the field it was about when there is one. api/errors.py is the only place that decides which status a domain error becomes",
-        "A run that is not there is 404 run_not_found, an old review 409 stale_script, a run already over 409 run_is_over, a policy that said no 422 policy_denied",
-        "A body that does not validate is 422 invalid_request, and only the first field is reported, so the answer does not become a list of everything sent",
-        "A crash is logged with its traceback and answered internal_error: the message never carries the inside of the studio",
-        "Messages can repeat what a stranger sent, so they go through storable, which replaces NUL and half a surrogate pair: Postgres and JSON accept them"
-      ]
-    },
-    {
-      "dot": "orange",
-      "title": "Threads, statuses and links",
-      "items": [
-        "Handlers are plain functions, so FastAPI runs them in threads: a psycopg call that waits for a lock holds one thread, not the event loop",
-        "A request that only saves and queues answers 202 with the run; the work happens in the worker, and the page polls the run for what happens next",
-        "X-Studio-Actor is percent-decoded and kept to 1 to 100 characters, and it is taken on trust: the token says who may ask, not who it is",
-        "The film leaves as two presigned links that work without a token for an hour; the captions come back inline as text/vtt, because a browser refuses a <track> from another address",
-        "The route reads an upload only when a handler asks for it, and refuses a file by name, of the wrong kind, or over 10 MB before storing anything"
-      ]
-    }
-  ]
+    "schema_version":  1,
+    "diagram_type":  "sequence",
+    "meta":  {
+                 "title":  "How a request moves through the API",
+                 "subtitle":  "Four gates, a handler in a thread, and one shape for every no",
+                 "locale":  "en",
+                 "output":  "src/studio/api/docs/api-data-flow.html",
+                 "quality_profile":  "showcase",
+                 "repository":  {
+                                    "url":  "https://github.com/ly2xxx/ai-video-studio.git",
+                                    "provider":  "github",
+                                    "link_mode":  "web",
+                                    "revision":  "bbc5d91f592bfe23657c6c4dd1590e23459602b9"
+                                }
+             },
+    "participants":  [
+                         {
+                             "id":  "page",
+                             "type":  "frontend",
+                             "label":  "The web app",
+                             "sublabel":  "(client.ts:31)",
+                             "sources":  [
+                                             {
+                                                 "path":  "frontend/src/api/client.ts",
+                                                 "line":  31,
+                                                 "end_line":  53,
+                                                 "label":  "one way to ask"
+                                             },
+                                             {
+                                                 "path":  "frontend/src/api/client.ts",
+                                                 "line":  34,
+                                                 "label":  "the actor header"
+                                             }
+                                         ]
+                         },
+                         {
+                             "id":  "gates",
+                             "type":  "security",
+                             "label":  "The four gates",
+                             "sublabel":  "(access.py:28)",
+                             "sources":  [
+                                             {
+                                                 "path":  "src/studio/api/access.py",
+                                                 "line":  28,
+                                                 "end_line":  47,
+                                                 "label":  "the token"
+                                             },
+                                             {
+                                                 "path":  "src/studio/api/access.py",
+                                                 "line":  50,
+                                                 "end_line":  88,
+                                                 "label":  "a known host, our pages"
+                                             },
+                                             {
+                                                 "path":  "src/studio/api/uploads.py",
+                                                 "line":  28,
+                                                 "end_line":  43,
+                                                 "label":  "the body\u0027s size"
+                                             }
+                                         ]
+                         },
+                         {
+                             "id":  "routes",
+                             "type":  "backend",
+                             "label":  "The routes",
+                             "sublabel":  "(app.py:56)",
+                             "sources":  [
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  56,
+                                                 "end_line":  141,
+                                                 "label":  "the routes"
+                                             },
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  64,
+                                                 "end_line":  80,
+                                                 "label":  "start a run"
+                                             },
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  86,
+                                                 "end_line":  96,
+                                                 "label":  "one run"
+                                             }
+                                         ]
+                         },
+                         {
+                             "id":  "service",
+                             "type":  "backend",
+                             "label":  "RunService",
+                             "sublabel":  "(service.py:77)",
+                             "sources":  [
+                                             {
+                                                 "path":  "src/studio/graph/service.py",
+                                                 "line":  77,
+                                                 "end_line":  89,
+                                                 "label":  "start"
+                                             },
+                                             {
+                                                 "path":  "src/studio/graph/service.py",
+                                                 "line":  104,
+                                                 "end_line":  110,
+                                                 "label":  "review"
+                                             }
+                                         ]
+                         },
+                         {
+                             "id":  "store",
+                             "type":  "database",
+                             "label":  "RunStore",
+                             "sublabel":  "(app.py:82)",
+                             "sources":  [
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  82,
+                                                 "end_line":  84,
+                                                 "label":  "a page of runs"
+                                             },
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  130,
+                                                 "end_line":  139,
+                                                 "label":  "audit and trace"
+                                             }
+                                         ]
+                         },
+                         {
+                             "id":  "artifacts",
+                             "type":  "database",
+                             "label":  "ArtifactStore",
+                             "sublabel":  "(app.py:118)",
+                             "sources":  [
+                                             {
+                                                 "path":  "src/studio/api/app.py",
+                                                 "line":  118,
+                                                 "end_line":  128,
+                                                 "label":  "the film, the captions"
+                                             },
+                                             {
+                                                 "path":  "src/studio/graph/service.py",
+                                                 "line":  80,
+                                                 "end_line":  84,
+                                                 "label":  "the uploaded files"
+                                             }
+                                         ]
+                         }
+                     ],
+    "segments":  [
+                     {
+                         "from":  160,
+                         "to":  310,
+                         "label":  "Before a handler"
+                     },
+                     {
+                         "from":  330,
+                         "to":  560,
+                         "label":  "A handler, and what it touches"
+                     },
+                     {
+                         "from":  575,
+                         "to":  700,
+                         "label":  "Reading it back"
+                     }
+                 ],
+    "messages":  [
+                     {
+                         "id":  "post",
+                         "from":  "page",
+                         "to":  "gates",
+                         "y":  175,
+                         "label":  "POST /api/runs",
+                         "variant":  "emphasis"
+                     },
+                     {
+                         "id":  "refused",
+                         "from":  "gates",
+                         "to":  "page",
+                         "y":  215,
+                         "label":  "401, 403, or 413",
+                         "variant":  "dashed"
+                     },
+                     {
+                         "id":  "let-in",
+                         "from":  "gates",
+                         "to":  "routes",
+                         "y":  255,
+                         "label":  "the body, unread",
+                         "variant":  "emphasis"
+                     },
+                     {
+                         "id":  "start",
+                         "from":  "routes",
+                         "to":  "service",
+                         "y":  335,
+                         "label":  "NewRun, sources, actor",
+                         "variant":  "emphasis"
+                     },
+                     {
+                         "id":  "files",
+                         "from":  "service",
+                         "to":  "artifacts",
+                         "y":  365,
+                         "label":  "the brief\u0027s files"
+                     },
+                     {
+                         "id":  "create",
+                         "from":  "service",
+                         "to":  "store",
+                         "y":  395,
+                         "label":  "create_run"
+                     },
+                     {
+                         "id":  "run",
+                         "from":  "service",
+                         "to":  "routes",
+                         "y":  425,
+                         "label":  "the run, at once",
+                         "variant":  "return"
+                     },
+                     {
+                         "id":  "read",
+                         "from":  "routes",
+                         "to":  "store",
+                         "y":  455,
+                         "label":  "run, jobs, events"
+                     },
+                     {
+                         "id":  "view",
+                         "from":  "store",
+                         "to":  "routes",
+                         "y":  485,
+                         "label":  "newest jobs, next_step",
+                         "variant":  "return"
+                     },
+                     {
+                         "id":  "presign",
+                         "from":  "routes",
+                         "to":  "artifacts",
+                         "y":  515,
+                         "label":  "sign the film\u0027s address",
+                         "variant":  "emphasis"
+                     },
+                     {
+                         "id":  "links",
+                         "from":  "artifacts",
+                         "to":  "routes",
+                         "y":  545,
+                         "label":  "two links, an hour",
+                         "variant":  "return"
+                     },
+                     {
+                         "id":  "poll",
+                         "from":  "page",
+                         "to":  "routes",
+                         "y":  585,
+                         "label":  "GET /api/runs/{id}",
+                         "variant":  "emphasis"
+                     },
+                     {
+                         "id":  "again",
+                         "from":  "routes",
+                         "to":  "store",
+                         "y":  615,
+                         "label":  "the run, its jobs"
+                     },
+                     {
+                         "id":  "answer",
+                         "from":  "store",
+                         "to":  "routes",
+                         "y":  645,
+                         "label":  "and what comes next",
+                         "variant":  "return"
+                     },
+                     {
+                         "id":  "back",
+                         "from":  "routes",
+                         "to":  "page",
+                         "y":  675,
+                         "label":  "a view, or 202",
+                         "variant":  "return"
+                     }
+                 ],
+    "activations":  [
+                        {
+                            "participant":  "page",
+                            "from":  170,
+                            "to":  260
+                        },
+                        {
+                            "participant":  "page",
+                            "from":  578,
+                            "to":  682
+                        },
+                        {
+                            "participant":  "gates",
+                            "from":  168,
+                            "to":  250
+                        },
+                        {
+                            "participant":  "routes",
+                            "from":  248,
+                            "to":  690
+                        },
+                        {
+                            "participant":  "service",
+                            "from":  330,
+                            "to":  430
+                        },
+                        {
+                            "participant":  "store",
+                            "from":  388,
+                            "to":  492
+                        },
+                        {
+                            "participant":  "store",
+                            "from":  608,
+                            "to":  652
+                        },
+                        {
+                            "participant":  "artifacts",
+                            "from":  358,
+                            "to":  552
+                        }
+                    ],
+    "cards":  [
+                  {
+                      "dot":  "emerald",
+                      "title":  "The four gates, in the order they are asked",
+                      "items":  [
+                                    "Middleware is added in the reverse of the order it runs: KnownHostsOnly is last added and asked first, so a request for a name the studio does not answer to never reaches a handler",
+                                    "KnownHostsOnly reads the one Host header, minus its port. /healthz and /readyz are exempt, because Kubernetes asks after a pod by its address and the answer says nothing about anybody\u0027s films",
+                                    "OwnPagesOnly wants Sec-Fetch-Site to be same-origin or none. A studio on somebody\u0027s own computer often has no token, and without this any page they open could start films in it",
+                                    "TokenCheck asks only under /api, compares with secrets.compare_digest before the body is read, and does nothing when STUDIO_API_TOKEN is unset",
+                                    "BodyLimit allows 1 MB of JSON or 50 MB of form uploads, and stops reading rather than waiting for the rest"
+                                ]
+                  },
+                  {
+                      "dot":  "rose",
+                      "title":  "One shape for every no",
+                      "items":  [
+                                    "Every refusal is the same JSON: a code, a message, and the field it was about when there is one. api/errors.py is the only place that decides which status a domain error becomes",
+                                    "A run that is not there is 404 run_not_found, an old review 409 stale_script, a run already over 409 run_is_over, a policy that said no 422 policy_denied",
+                                    "A body that does not validate is 422 invalid_request, and only the first field is reported, so the answer does not become a list of everything sent",
+                                    "A crash is logged with its traceback and answered internal_error: the message never carries the inside of the studio",
+                                    "Messages can repeat what a stranger sent, so they go through storable, which replaces NUL and half a surrogate pair: Postgres and JSON accept them"
+                                ]
+                  },
+                  {
+                      "dot":  "orange",
+                      "title":  "Threads, statuses and links",
+                      "items":  [
+                                    "Handlers are plain functions, so FastAPI runs them in threads: a psycopg call that waits for a lock holds one thread, not the event loop",
+                                    "A request that only saves and queues answers 202 with the run; the work happens in the worker, and the page polls the run for what happens next",
+                                    "X-Studio-Actor is percent-decoded and kept to 1 to 100 characters, and it is taken on trust: the token says who may ask, not who it is",
+                                    "The film leaves as two presigned links that work without a token for an hour; the captions come back inline as text/vtt, because a browser refuses a \u003ctrack\u003e from another address",
+                                    "The route reads an upload only when a handler asks for it, and refuses a file by name, of the wrong kind, or over 10 MB before storing anything"
+                                ]
+                  }
+              ]
 }
