@@ -47,11 +47,11 @@ variable "public_access_cidrs" {
 variable "node_instance_type" {
   description = "EC2 instance type of the nodes. FFmpeg and Postgres need the 8 GB of the default."
   type        = string
-  default     = "t3.large"
+  default     = "c7i-flex.large"
 
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]*\\.[a-z0-9]+$", var.node_instance_type))
-    error_message = "node_instance_type must be a valid EC2 instance type name, for example t3.large."
+    error_message = "node_instance_type must be a valid EC2 instance type name, for example c7i-flex.large"
   }
 }
 
