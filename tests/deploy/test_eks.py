@@ -42,8 +42,8 @@ class Eks:
         answers = "\n".join(f"{name}) echo '{value}' ;;" for name, value in outputs.items())
         self.stand_in("terraform", f'case "${{@: -1}}" in\n{answers}\n*) exit 1 ;;\nesac')
 
-    def run(self, command: str, tag: str = "v1") -> tuple[int, list[str]]:
-        outside = {"PATH": f"{self.folder}:{os.environ['PATH']}", "TAG": tag}
+    def run(self, command: str, tag: str = "v1", **more: str) -> tuple[int, list[str]]:
+        outside = {"PATH": f"{self.folder}:{os.environ['PATH']}", "TAG": tag, **more}
         done = subprocess.run([str(SCRIPT), command], env=outside, capture_output=True, check=False)  # noqa: S603  # our own script
         said = self.diary.read_text(encoding="utf-8").splitlines()
         self.told = done.stderr.decode()
@@ -87,6 +87,24 @@ def test_deploy_installs_what_was_pushed_where_the_role_is(eks: Eks) -> None:
     assert code == 0
     assert "--namespace films" in said
     assert "--set-string images.tag=v1" in said
+
+
+def test_a_public_studio_learns_the_address_that_aws_gives_it(eks: Eks) -> None:
+    """AWS makes the address up while Helm installs, so the studio hears of it in a second round."""
+    eks.stand_in("helm", f"touch {eks.folder}/installed")
+    eks.stand_in("kubectl", f"[ ! -e {eks.folder}/installed ] || printf studio.elb.amazonaws.com")
+    code, said = eks.run("deploy", PUBLIC="yes", ALLOWED_CIDRS="203.0.113.7/32, 198.51.100.0/24")
+    assert code == 0
+    first, second = (line for line in said if line.startswith("helm"))
+    for line in (first, second):
+        assert "--values deploy/helm/public.yaml" in line
+        assert "--set frontend.service.allowedCidrs={203.0.113.7/32,198.51.100.0/24}" in line
+    assert "frontend.hosts" not in first
+    assert "--set frontend.hosts={localhost,127.0.0.1,studio.elb.amazonaws.com}" in second
+
+    code, said = eks.run("deploy", PUBLIC="yes")
+    assert code == 0
+    assert len([line for line in said if line.startswith("helm")]) == 3, "the address is known by now"
 
 
 def test_undeploy_waits_for_its_own_disks_only(eks: Eks) -> None:

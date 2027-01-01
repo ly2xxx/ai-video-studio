@@ -70,6 +70,8 @@ frontend:
     # LoadBalancer opens the studio to the world: over plain HTTP, and only with auth.existingSecret.
     type: ClusterIP
     annotations: {}
+    # Only for a LoadBalancer: the networks that it lets in, such as 203.0.113.7/32. Empty is everybody.
+    allowedCidrs: []
 
 ingress:
   enabled: false

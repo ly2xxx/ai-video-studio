@@ -7,6 +7,7 @@
 #   scripts/eks.sh undeploy    takes the studio away, with its database
 #
 # The images' tag is the commit; TAG=... names another one.
+# PUBLIC=yes deploys with a public address. ALLOWED_CIDRS=203.0.113.7/32,... lets in only those networks.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -46,8 +47,31 @@ deploy() {
   namespace=$(output app_namespace)
   files=(--values deploy/helm/eks.yaml --values deploy/helm/values-eks.yaml)
   [ ! -e deploy/helm/values-mine.yaml ] || files+=(--values deploy/helm/values-mine.yaml)
-  helm upgrade --install studio deploy/helm/ai-video-studio --namespace "$namespace" "${files[@]}" \
+  [ "${PUBLIC:-}" != yes ] || files+=(--values deploy/helm/public.yaml)
+  [ -z "${ALLOWED_CIDRS:-}" ] || files+=(--set "frontend.service.allowedCidrs={${ALLOWED_CIDRS// /}}")
+  host=""
+  [ "${PUBLIC:-}" != yes ] || host=$(address)
+  install_chart
+  # AWS makes up the address with the first installation, and the studio answers only to names that it knows.
+  # Helm has waited for the address, so it is there now.
+  if [ "${PUBLIC:-}" = yes ] && [ -z "$host" ]; then
+    host=$(address)
+    [ -n "$host" ] || { echo "AWS gave the studio no address" >&2; exit 1; }
+    install_chart
+  fi
+  [ -z "$host" ] || echo "http://$host"
+}
+
+install_chart() {
+  names=()
+  [ -z "$host" ] || names=(--set "frontend.hosts={localhost,127.0.0.1,$host}")
+  helm upgrade --install studio deploy/helm/ai-video-studio --namespace "$namespace" "${files[@]}" "${names[@]}" \
     --set-string "images.tag=$tag" --wait --timeout 10m
+}
+
+address() {
+  kubectl --namespace "$namespace" get service studio-frontend --ignore-not-found \
+    --output 'jsonpath={.status.loadBalancer.ingress[0].hostname}'
 }
 
 undeploy() {
@@ -63,5 +87,5 @@ undeploy() {
 tag=${TAG:-$(git rev-parse --short=12 HEAD)}
 case ${1:-} in
   connect | push | deploy | undeploy) "$1" ;;
-  *) sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
