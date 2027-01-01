@@ -365,6 +365,10 @@ jobs:
               -var=force_destroy_artifacts=true -target=terraform_data.artifacts_guard
           fi
 
+      # A run that was cancelled leaves things that are in AWS and not in the state.
+      - name: Delete what a cancelled run left behind
+        run: scripts/eks-leftovers.sh
+
       - name: Terraform destroy
         env:
           FILMS_TOO: ${{ inputs.destroy_films == 'yes' }}
