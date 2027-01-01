@@ -1,7 +1,8 @@
 # On AWS, and away again
 
 From nothing to a film on a cluster of your own, and back to nothing. Terraform makes the infrastructure, Helm installs the studio, and neither knows
-the other: you can take the studio away and keep the cluster. Nothing here runs by itself, and CI never touches AWS.
+the other: you can take the studio away and keep the cluster. Nothing here runs by itself. Steps 2 to 5 are also one manual workflow,
+[Studio (Helm)](../.github/workflows/studio.yml), for a cluster that the workflow Infrastructure (EKS) made.
 
 It takes about half an hour, most of it waiting. **From the first step on it costs money, about $0.20 per hour**, also when nobody makes films:
 
