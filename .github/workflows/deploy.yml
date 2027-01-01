@@ -353,22 +353,41 @@ jobs:
           KUBECONFIG=deploy/kubeconfig scripts/eks.sh undeploy \
             || echo "::warning::The studio was not removed from the cluster; the destroy goes on, because a stuck destroy keeps billing."
 
-      - name: Terraform destroy
+      # The guard of the bucket, and the bucket itself, go by what was applied and not by what `destroy` is told.
+      # So the permission is applied first, and to nothing but them: the rest may be gone already.
+      - name: Let the films go, too
+        if: inputs.destroy_films == 'yes'
         run: |
-          extra=""
-          if [ "${{ inputs.destroy_films }}" = "yes" ]; then
-            extra="-var=force_destroy_artifacts=true"
+          set -euo pipefail
+          known=$(terraform -chdir=infra/terraform state list)
+          if grep --quiet '^terraform_data.artifacts_guard$' <<< "$known"; then
+            terraform -chdir=infra/terraform apply -auto-approve -var-file=ci.tfvars \
+              -var=force_destroy_artifacts=true -target=terraform_data.artifacts_guard
           fi
-          terraform -chdir=infra/terraform destroy -auto-approve -var-file=ci.tfvars $extra
+
+      - name: Terraform destroy
+        env:
+          FILMS_TOO: ${{ inputs.destroy_films == 'yes' }}
+        run: terraform -chdir=infra/terraform destroy -auto-approve -var-file=ci.tfvars "-var=force_destroy_artifacts=$FILMS_TOO"
 
       - name: What is left
         if: always()
+        env:
+          RESULT: ${{ job.status }}
         run: |
           {
-            echo "### Infrastructure destroyed"
-            echo ""
-            echo "The state in \`$TF_STATE_BUCKET/$TF_STATE_KEY\` is kept, empty."
-            if [ "${{ inputs.destroy_films }}" != "yes" ]; then
-              echo "The bucket with the films was kept: it was not empty, or \`destroy_films\` was \`no\`."
+            if [ "$RESULT" = success ]; then
+              echo "### Infrastructure destroyed"
+              echo ""
+              echo "The state in \`$TF_STATE_BUCKET/$TF_STATE_KEY\` is kept, empty."
+            else
+              echo "### The destroy did not finish"
+              echo ""
+              echo "The log says why. These are still there, and may cost money:"
+              echo ""
+              echo '```'
+              terraform -chdir=infra/terraform state list || echo "the state could not be read"
+              echo '```'
+              echo "When only the bucket is left, it has films in it: run destroy again with \`destroy_films\` = \`yes\` to delete them."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
