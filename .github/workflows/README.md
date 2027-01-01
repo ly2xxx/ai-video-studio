@@ -8,6 +8,7 @@ settings a caller needs live in this one, under **Settings → Secrets and varia
 | :-- | :-- | :-- |
 | [ci.yml](ci.yml) | Every change: ruff, mypy, pytest and the evals; the same against a real Postgres and Redis; the page (lint, types, tests, build, and `schema.ts` regenerated to match the API); one film through compose; the chart; the Terraform | Nothing |
 | [deploy.yml](deploy.yml) | The AWS infrastructure: `plan → apply`, and `destroy` | Two secrets, three variables, two environments — below |
+| [studio.yml](studio.yml) | The studio on that cluster: `deploy` builds the images and installs the chart, `undeploy` takes it away | Nothing more than deploy.yml |
 | [sdlc.yml](sdlc.yml) | One run of the SDLC Pipeline: idea → intent → spec → plan → build → review → pull request | `OLLAMA_API_KEY`, `LLM_API_KEY`, `SDLC_PR_TOKEN`; `OLLAMA_MODEL`, `OLLAMA_THINK`, `OLLAMA_HOST` |
 | [sdlc-phase.yml](sdlc-phase.yml) | Checks one phase's pull request against the plan before it merges | Nothing |
 | [sdlc-trace.yml](sdlc-trace.yml) | One page per feature: every run, what was refused, what stands behind each requirement | Nothing |
@@ -25,8 +26,7 @@ destroy          (environment aws-destroy: waits for a reviewer, and for confirm
 ```
 
 It makes the cluster, the bucket, the registries and the service account, and stops there: it does not install
-`deploy/helm/ai-video-studio`. The chart needs Secrets that a workflow should not invent — `studio-postgres`
-with its password, and `api-token` as soon as the studio is reachable from outside the cluster. See
+`deploy/helm/ai-video-studio`. [studio.yml](studio.yml) does that, or a person does, as in
 [docs/deploy-eks.md](../../docs/deploy-eks.md).
 
 ### Variables
@@ -127,6 +127,18 @@ make deploy        # installs the chart; make the Secrets first
 `make undeploy` takes the studio off the cluster without touching the infrastructure; `destroy` in the workflow
 does both, in that order. The order matters: the database's volume is deleted by the EBS driver after its claim
 is gone, so a destroy that starts with Terraform fails on a volume that will not go.
+
+## studio.yml: the studio on the cluster
+
+Manual only, after `deploy.yml` has applied. It uses the same secrets and variables, and never runs at the same
+time as `deploy.yml`. The runner must be able to reach the Kubernetes API, so `PUBLIC_ACCESS_CIDRS` must let it in.
+
+- `deploy` runs `scripts/eks.sh push` and `deploy` for the commit it is started on, makes `studio-postgres` with a
+  random password when there is none, and makes one film with the offline models.
+- `undeploy` wants the word `undeploy`, and deletes the database. Run it before `deploy.yml` destroys the cluster.
+
+It installs the offline models and gives the studio no public address. Keys for other models, and a way in for
+others, need Secrets and values of your own: see [docs/deploy-eks.md](../../docs/deploy-eks.md).
 
 ## A note on versions
 

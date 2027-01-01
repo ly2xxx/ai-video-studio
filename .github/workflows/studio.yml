@@ -1,0 +1,192 @@
+name: Studio (Helm)
+
+#
+# The studio on the cluster that deploy.yml made:
+#
+#   deploy     builds this commit's three images, sends them to ECR, installs the chart, and makes one film
+#   undeploy   takes the studio away with its database; the cluster, and the films in S3, stay
+#
+# The work is done by scripts/eks.sh, the same as `make push` and `make deploy` on a laptop. The studio gets no
+# way in from outside the cluster: the summary says how to open it through kubectl.
+#
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        default: deploy
+        type: choice
+        options:
+          - deploy
+          - undeploy
+      confirm:
+        description: 'Undeploy: type "undeploy" to confirm. It deletes the database.'
+        required: false
+        type: string
+      smoke:
+        description: "Deploy: make one film with the offline models afterwards"
+        required: false
+        default: true
+        type: boolean
+
+# The group of deploy.yml: nobody may install on a cluster that is being changed or destroyed.
+concurrency:
+  group: eks-infrastructure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-1' }}
+  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+  TF_STATE_KEY: ${{ vars.TF_STATE_KEY || 'ai-video-studio/terraform.tfstate' }}
+  TF_IN_AUTOMATION: "1"
+
+jobs:
+  studio:
+    name: ${{ inputs.action == 'undeploy' && 'Undeploy' || 'Deploy' }} the studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Was it really meant
+        if: inputs.action == 'undeploy'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "${CONFIRM,,}" != "undeploy" ]; then
+            echo "::error::Type undeploy in the confirm box. Nothing was touched."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      # Terraform is only read here, for what it knows of the cluster.
+      - name: Find the cluster
+        run: |
+          set -euo pipefail
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "::error::Set the repository variable TF_STATE_BUCKET, the same as for deploy.yml."
+            exit 1
+          fi
+          cat > infra/terraform/backend.hcl <<EOF
+          bucket       = "$TF_STATE_BUCKET"
+          key          = "$TF_STATE_KEY"
+          region       = "$AWS_REGION"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+          terraform -chdir=infra/terraform init -backend-config=backend.hcl
+          if ! namespace=$(terraform -chdir=infra/terraform output -raw app_namespace); then
+            echo "::error::There is no cluster in the state. Run Infrastructure (EKS) with apply first."
+            exit 1
+          fi
+          {
+            echo "NAMESPACE=$namespace"
+            echo "KUBECONFIG=$PWD/deploy/kubeconfig"
+            # Given by name, because `terraform init` may touch the lock file, and push refuses changed files.
+            echo "TAG=$(git rev-parse --short=12 HEAD)"
+          } >> "$GITHUB_ENV"
+          scripts/eks.sh connect
+
+      - name: Does the cluster answer
+        run: |
+          if ! kubectl get nodes --request-timeout=20s; then
+            echo "::error::The Kubernetes API gave no nodes. A timeout: PUBLIC_ACCESS_CIDRS leaves out this runner. Unauthorized: these AWS keys are not the ones that made the cluster."
+            exit 1
+          fi
+
+      - name: Undeploy
+        if: inputs.action == 'undeploy'
+        run: |
+          scripts/eks.sh undeploy
+          echo "The studio and its database are gone. The cluster is still there, and still costs money." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up uv
+        if: inputs.action == 'deploy'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Write the chart's values
+        if: inputs.action == 'deploy'
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          make helm-values
+
+      - name: Build and push the images
+        if: inputs.action == 'deploy'
+        run: scripts/eks.sh push
+
+      # Made once, and never printed or changed: a database that exists keeps the password it was made with.
+      - name: Make the database's password, if there is none
+        if: inputs.action == 'deploy'
+        run: |
+          set -euo pipefail
+          kubectl create namespace "$NAMESPACE" --dry-run=client --output yaml | kubectl apply --filename -
+          found=$(kubectl --namespace "$NAMESPACE" get secret studio-postgres --ignore-not-found --output name)
+          if [ -z "$found" ]; then
+            openssl rand -hex 24 | tr -d '\n' |
+              kubectl --namespace "$NAMESPACE" create secret generic studio-postgres --from-file=password=/dev/stdin
+          fi
+
+      - name: Install the chart
+        if: inputs.action == 'deploy'
+        run: scripts/eks.sh deploy
+
+      - name: Make one film
+        if: inputs.action == 'deploy' && inputs.smoke
+        run: |
+          kubectl --namespace "$NAMESPACE" port-forward service/studio-frontend 8090:80 &
+          forward=$!
+          trap 'kill "$forward"' EXIT
+          curl --silent --output /dev/null --retry 15 --retry-delay 1 --retry-connrefused http://localhost:8090/
+          scripts/smoke.sh
+
+      - name: What went wrong
+        if: failure() && inputs.action == 'deploy' && env.NAMESPACE != ''
+        run: |
+          kubectl --namespace "$NAMESPACE" get pods,persistentvolumeclaims --output wide || true
+          kubectl --namespace "$NAMESPACE" get events --sort-by=.lastTimestamp | tail -40 || true
+          for part in api worker; do
+            kubectl --namespace "$NAMESPACE" logs "deployment/studio-$part" --all-containers --tail=40 || true
+          done
+
+      - name: How to open it
+        if: inputs.action == 'deploy'
+        run: |
+          {
+            echo "### The studio is installed"
+            echo ""
+            echo "Commit \`$TAG\`, namespace \`$NAMESPACE\`. It has no public address. On a computer with the AWS keys"
+            echo "that made the cluster, and an address in \`PUBLIC_ACCESS_CIDRS\`:"
+            echo ""
+            echo '```bash'
+            terraform -chdir=infra/terraform output -raw kubeconfig_command
+            echo ""
+            echo "kubectl --namespace $NAMESPACE port-forward service/studio-frontend 8090:80"
+            echo '```'
+            echo ""
+            echo "Then open <http://localhost:8090>."
+          } >> "$GITHUB_STEP_SUMMARY"

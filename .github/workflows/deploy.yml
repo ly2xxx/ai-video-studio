@@ -7,8 +7,8 @@ name: Infrastructure (EKS)
 #   destroy (manual + confirm, paused)          takes all of it away again
 #
 # apply ends by writing deploy/helm/values-eks.yaml and uploading it, so that the next step — installing
-# deploy/helm/ai-video-studio — has the values only Terraform knows. It does not install the chart: the
-# studio needs Secrets (studio-postgres, and api-token if it is reachable) that no workflow should invent.
+# deploy/helm/ai-video-studio — has the values only Terraform knows. It does not install the chart: that is
+# studio.yml, or `make deploy` on a laptop.
 #
 # destroy takes the studio off the cluster (helm uninstall, then the volumes, which the EBS driver deletes
 # after the claims are gone) before `terraform destroy`, because a namespace that still holds a claim makes
