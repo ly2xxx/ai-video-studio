@@ -1,0 +1,14 @@
+# The studio at an address that AWS gives it, for everybody who has the token. `PUBLIC=yes make deploy` uses this
+# after values-eks.yaml, and adds the address to the names that the studio answers to.
+#
+# It is plain HTTP: who listens on the way reads the token and the films. For a lab. See docs/deploy-eks.md.
+auth:
+  # With the key `api-token`.
+  existingSecret: studio-auth
+
+frontend:
+  service:
+    type: LoadBalancer
+    annotations:
+      # The load balancer is in two zones, and the nodes are in one.
+      service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"

@@ -6,8 +6,8 @@ name: Studio (Helm)
 #   deploy     builds this commit's three images, sends them to ECR, installs the chart, and makes one film
 #   undeploy   takes the studio away with its database; the cluster, and the films in S3, stay
 #
-# The work is done by scripts/eks.sh, the same as `make push` and `make deploy` on a laptop. The studio gets no
-# way in from outside the cluster: the summary says how to open it through kubectl.
+# The work is done by scripts/eks.sh, the same as `make push` and `make deploy` on a laptop. With access=public the
+# studio gets a load balancer and asks for the token in STUDIO_API_TOKEN; with private, kubectl is the only way in.
 #
 
 on:
@@ -21,6 +21,14 @@ on:
         options:
           - deploy
           - undeploy
+      access:
+        description: "Deploy: public gives it a URL (plain HTTP, needs the STUDIO_API_TOKEN secret); private takes the URL away"
+        required: false
+        default: public
+        type: choice
+        options:
+          - public
+          - private
       confirm:
         description: 'Undeploy: type "undeploy" to confirm. It deletes the database.'
         required: false
@@ -59,6 +67,16 @@ jobs:
         run: |
           if [ "${CONFIRM,,}" != "undeploy" ]; then
             echo "::error::Type undeploy in the confirm box. Nothing was touched."
+            exit 1
+          fi
+
+      - name: Is there a token for a public studio
+        if: inputs.action == 'deploy' && inputs.access == 'public'
+        env:
+          STUDIO_API_TOKEN: ${{ secrets.STUDIO_API_TOKEN }}
+        run: |
+          if [ "${#STUDIO_API_TOKEN}" -lt 20 ]; then
+            echo "::error::Add the repository secret STUDIO_API_TOKEN, with 20 characters or more (openssl rand -hex 32 makes one), or deploy with access=private."
             exit 1
           fi
 
@@ -151,18 +169,68 @@ jobs:
               kubectl --namespace "$NAMESPACE" create secret generic studio-postgres --from-file=password=/dev/stdin
           fi
 
+      - name: Hand over the token
+        if: inputs.action == 'deploy' && inputs.access == 'public'
+        env:
+          STUDIO_API_TOKEN: ${{ secrets.STUDIO_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          said=$(printf '%s' "$STUDIO_API_TOKEN" |
+            kubectl --namespace "$NAMESPACE" create secret generic studio-auth --from-file=api-token=/dev/stdin \
+              --dry-run=client --output yaml | kubectl apply --filename -)
+          echo "$said"
+          # Pods read a secret only when they start.
+          case $said in *configured) echo "NEW_TOKEN=yes" >> "$GITHUB_ENV" ;; esac
+
       - name: Install the chart
         if: inputs.action == 'deploy'
-        run: scripts/eks.sh deploy
+        env:
+          PUBLIC: ${{ inputs.access == 'public' && 'yes' || '' }}
+          ALLOWED_CIDRS: ${{ inputs.access == 'public' && (vars.STUDIO_ALLOWED_CIDRS || secrets.STUDIO_ALLOWED_CIDRS) || '' }}
+        run: |
+          set -euo pipefail
+          scripts/eks.sh deploy
+          if [ "${NEW_TOKEN:-}" = yes ]; then
+            kubectl --namespace "$NAMESPACE" rollout restart deployment/studio-api deployment/studio-worker
+            kubectl --namespace "$NAMESPACE" rollout status deployment/studio-api --timeout=5m
+            kubectl --namespace "$NAMESPACE" rollout status deployment/studio-worker --timeout=5m
+          fi
+          if [ "$PUBLIC" = yes ]; then
+            host=$(kubectl --namespace "$NAMESPACE" get service studio-frontend --output 'jsonpath={.status.loadBalancer.ingress[0].hostname}')
+            echo "STUDIO_URL=http://$host" >> "$GITHUB_ENV"
+          fi
 
       - name: Make one film
         if: inputs.action == 'deploy' && inputs.smoke
+        env:
+          STUDIO_API_TOKEN: ${{ inputs.access == 'public' && secrets.STUDIO_API_TOKEN || '' }}
         run: |
           kubectl --namespace "$NAMESPACE" port-forward service/studio-frontend 8090:80 &
           forward=$!
           trap 'kill "$forward"' EXIT
           curl --silent --output /dev/null --retry 15 --retry-delay 1 --retry-connrefused http://localhost:8090/
           scripts/smoke.sh
+
+      # A new address takes some minutes until every name server knows it.
+      - name: Does the public address answer
+        if: inputs.action == 'deploy' && inputs.access == 'public'
+        env:
+          ALLOWED_CIDRS: ${{ vars.STUDIO_ALLOWED_CIDRS || secrets.STUDIO_ALLOWED_CIDRS }}
+        run: |
+          if [ -n "$ALLOWED_CIDRS" ]; then
+            echo "Only STUDIO_ALLOWED_CIDRS are let in, and this runner is not among them: not checked."
+            exit 0
+          fi
+          for _ in $(seq 40); do
+            page=$(curl --silent --fail --max-time 10 "$STUDIO_URL/" || true)
+            if [[ "$page" == *'id="root"'* ]]; then
+              echo "$STUDIO_URL answers"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$STUDIO_URL does not answer after ten minutes."
+          exit 1
 
       - name: What went wrong
         if: failure() && inputs.action == 'deploy' && env.NAMESPACE != ''
@@ -179,7 +247,15 @@ jobs:
           {
             echo "### The studio is installed"
             echo ""
-            echo "Commit \`$TAG\`, namespace \`$NAMESPACE\`. It has no public address. On a computer with the AWS keys"
+            echo "Commit \`$TAG\`, namespace \`$NAMESPACE\`."
+            echo ""
+            if [ -n "${STUDIO_URL:-}" ]; then
+              echo "**<$STUDIO_URL>** — it asks for the token, which is the secret \`STUDIO_API_TOKEN\`. The way is plain HTTP."
+            else
+              echo "It has no public address."
+            fi
+            echo ""
+            echo "Without the public address, on a computer with the AWS keys"
             echo "that made the cluster, and an address in \`PUBLIC_ACCESS_CIDRS\`:"
             echo ""
             echo '```bash'

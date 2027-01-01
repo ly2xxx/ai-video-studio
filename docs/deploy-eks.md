@@ -107,7 +107,18 @@ The database in the cluster is one pod with one disk, and nobody makes copies of
 
 ### Let others in
 
-Whoever reaches the studio can spend your money, so the chart insists on a token as soon as there is a way in. Terraform installs no Ingress controller: with one in the cluster, for example
+Whoever reaches the studio can spend your money, so the chart insists on a token as soon as there is a way in.
+
+**For a lab**, AWS gives it an address. Make the secret `studio-auth` as below, and then:
+
+```bash
+PUBLIC=yes make deploy                                     # prints http://….elb.amazonaws.com
+PUBLIC=yes ALLOWED_CIDRS=203.0.113.7/32 make deploy        # the same, for your address only
+```
+
+It is plain HTTP, and who listens on the way can read the token. The load balancer costs about $0.03 per hour. A `make deploy` without `PUBLIC=yes` takes the address away again.
+
+**For more than a lab**, use a name of your own and HTTPS. Terraform installs no Ingress controller: with one in the cluster, for example
 the AWS Load Balancer Controller, and a certificate for your name:
 
 ```bash
@@ -128,7 +139,7 @@ ingress:
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
 ```
 
-Don't open it over plain HTTP: the token would travel where others can read it.
+Don't use plain HTTP for anything but a lab: the token would travel where others can read it.
 
 ## Away again
 

@@ -3,6 +3,9 @@
 #   STUDIO_STORAGE_ORIGIN  the only other address that the page may play films from
 #   STUDIO_HOSTS           the names that people may reach the studio by; "~." is any
 
+# A name that AWS gives to a load balancer is too long for Nginx's own 64.
+server_names_hash_bucket_size 128;
+
 # The API's address is looked up again and again, because it changes when the API starts anew.
 resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
 upstream api {

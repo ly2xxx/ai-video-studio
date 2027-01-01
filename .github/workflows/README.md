@@ -8,7 +8,7 @@ settings a caller needs live in this one, under **Settings → Secrets and varia
 | :-- | :-- | :-- |
 | [ci.yml](ci.yml) | Every change: ruff, mypy, pytest and the evals; the same against a real Postgres and Redis; the page (lint, types, tests, build, and `schema.ts` regenerated to match the API); one film through compose; the chart; the Terraform | Nothing |
 | [deploy.yml](deploy.yml) | The AWS infrastructure: `plan → apply`, and `destroy` | Two secrets, three variables, two environments — below |
-| [studio.yml](studio.yml) | The studio on that cluster: `deploy` builds the images and installs the chart, `undeploy` takes it away | Nothing more than deploy.yml |
+| [studio.yml](studio.yml) | The studio on that cluster: `deploy` builds the images and installs the chart, `undeploy` takes it away | The same as deploy.yml, and `STUDIO_API_TOKEN` for a public URL |
 | [sdlc.yml](sdlc.yml) | One run of the SDLC Pipeline: idea → intent → spec → plan → build → review → pull request | `OLLAMA_API_KEY`, `LLM_API_KEY`, `SDLC_PR_TOKEN`; `OLLAMA_MODEL`, `OLLAMA_THINK`, `OLLAMA_HOST` |
 | [sdlc-phase.yml](sdlc-phase.yml) | Checks one phase's pull request against the plan before it merges | Nothing |
 | [sdlc-trace.yml](sdlc-trace.yml) | One page per feature: every run, what was refused, what stands behind each requirement | Nothing |
@@ -137,8 +137,18 @@ time as `deploy.yml`. The runner must be able to reach the Kubernetes API, so `P
   random password when there is none, and makes one film with the offline models.
 - `undeploy` wants the word `undeploy`, and deletes the database. Run it before `deploy.yml` destroys the cluster.
 
-It installs the offline models and gives the studio no public address. Keys for other models, and a way in for
-others, need Secrets and values of your own: see [docs/deploy-eks.md](../../docs/deploy-eks.md).
+With `access: public`, which is the default, AWS gives the studio a URL, and the run's summary shows it. With
+`private` there is none, and one that was there is taken away.
+
+| Setting | Required | What it is |
+| :-- | :-- | :-- |
+| secret `STUDIO_API_TOKEN` | for `public` | What people type to use the studio; 20 characters or more, for example from `openssl rand -hex 32`. Whoever has it can spend your money. |
+| secret or variable `STUDIO_ALLOWED_CIDRS` | no | Only these networks reach the URL, for example `203.0.113.7/32`. Without it, everybody reaches the page, and the token guards the rest. It is not `PUBLIC_ACCESS_CIDRS`, which is about the Kubernetes API. |
+
+The URL is plain HTTP, so the token travels where others on the way can read it. That is for a lab.
+
+It installs the offline models. Keys for other models, and a name of your own with HTTPS,
+need Secrets and values of your own: see [docs/deploy-eks.md](../../docs/deploy-eks.md).
 
 ## A note on versions
 

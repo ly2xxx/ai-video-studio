@@ -59,6 +59,9 @@ metadata:
   {{- end }}
 spec:
   type: {{ .Values.frontend.service.type }}
+  {{- if and (eq .Values.frontend.service.type "LoadBalancer") .Values.frontend.service.allowedCidrs }}
+  loadBalancerSourceRanges: {{- toYaml .Values.frontend.service.allowedCidrs | nindent 4 }}
+  {{- end }}
   selector: {{- include "studio.selector" $part | nindent 4 }}
   ports:
     - { name: http, port: 80, targetPort: http }

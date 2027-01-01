@@ -128,6 +128,15 @@ def test_two_of_a_kind_never_leave_together(render: Render) -> None:
     assert names == {"studio-api", "studio-worker", "studio-frontend"}
 
 
+def test_a_load_balancer_lets_in_only_the_networks_that_are_named(render: Render) -> None:
+    public = {"auth__existingSecret": "studio-auth", "frontend__service__type": "LoadBalancer"}
+    everybody = render(**public)["Service", "studio-frontend"]["spec"]
+    assert everybody["type"] == "LoadBalancer"
+    assert "loadBalancerSourceRanges" not in everybody
+    some = render(**public, frontend__service__allowedCidrs=["203.0.113.7/32"])
+    assert some["Service", "studio-frontend"]["spec"]["loadBalancerSourceRanges"] == ["203.0.113.7/32"]
+
+
 def test_the_ingress_name_is_one_that_the_studio_answers_to(render: Render) -> None:
     objects = render("external")
     assert objects["Ingress", "studio"]["spec"]["rules"][0]["host"] == "studio.example.com"
