@@ -16,3 +16,24 @@ Deviations from the plan:
 - The test of a changed status begins with `run_created`, as every run does, and uses real statuses. Without it the run would be new.
 - `traces` is the database's name, so `SQLite` on SQLite. The plan's `Postgres` would be untrue there.
 - Times are `UtcTime` and texts `Text`, as everywhere in the domain, and there is no `from __future__ import annotations`, which no file here uses.
+
+## Phase 2: Spans, waits, bookmarks, and writes
+
+Status: done. Files: `src/studio/steps.py`, `src/studio/graph/runner.py`, `tests/test_steps.py`, `tests/graph/test_steps_runner.py`.
+
+Each step now has its part of the trace, the checkpoint it ended with, and what it put where. `WorkflowRunner.bookmarks` reads the checkpoints from LangGraph, the earliest first.
+
+- `python -m pytest tests/test_steps.py -v -k "spans or waits or bookmarks or writes"`: passed
+- `python -m pytest tests/graph/test_steps_runner.py -v`: passed (the Postgres half is skipped without a Postgres; CI has one)
+- `ruff check .`, `ruff format --check .`, `mypy`: clean
+
+Deviations from the plan, where it contradicts the design or the code:
+
+- There is no row class for checkpoints: LangGraph makes that table. They are a write to the store `checkpoints`, as the design says, and counted from the bookmarks.
+- `place` is the vector table, and `sources_read` is the event that fills it. The count is the span's `studio.evidence.pieces`, and None when no span tells it.
+- Spans are a write to the store `traces`, and not to `database` as well, or the same rows would be told twice.
+- `video.submit`, `video.poll` and `video.fetch` are top spans: they are attached by node, with every span below them and not only the direct children.
+- A span without a step joins the step right before it when that is of the same node, so that a render that has only just been sent does not become a second step.
+- A step begins and ends with its spans as well as its events: the gate's wait for a person is in the span.
+- `film/` stands at `assemble_film`, which writes the film, and only when `finalize` follows.
+- The bookmark steps are the workflow's own: `api`, `render_scene` and `compensate` have no checkpoints.

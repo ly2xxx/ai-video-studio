@@ -3,12 +3,14 @@
 Nothing here is saved. The audit trail, the scripts, the spans and the checkpoints hold it already; this puts them side
 by side."""
 
+from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field
 
+from studio.artifacts import clip_key, film_key, sources_prefix
 from studio.domain import (
     ApprovalGrant,
     AuditEvent,
@@ -31,6 +33,7 @@ from studio.settings import Settings
 from studio.store.changes import BOOKKEEPING
 from studio.store.tables import (
     ApprovalRow,
+    AuditEventRow,
     Base,
     Body,
     CompensationTaskRow,
@@ -40,9 +43,12 @@ from studio.store.tables import (
     RenderResultRow,
     ReviewCommandRow,
     RunRow,
+    RunSpanRow,
     ScriptRow,
 )
 from studio.telemetry.run_spans import SpanView
+
+type _Store = Literal["database", "vectors", "checkpoints", "files", "queue", "traces"]
 
 
 class ObjectChange(DomainModel):
@@ -60,7 +66,7 @@ class ObjectChange(DomainModel):
 
 
 class StoreWrite(DomainModel):
-    store: Literal["database", "vectors", "checkpoints", "files", "queue", "traces"]
+    store: _Store
     place: Text
     """A table, the beginning of a file's key, or a name in the queue."""
     count: Annotated[int, Field(ge=1)] | None
@@ -122,30 +128,35 @@ def build_run_steps(
     *,
     events: Sequence[AuditEvent],
     scripts: Sequence[FilmScript],
-    spans: Sequence[SpanView],  # noqa: ARG001  # the next phase
-    bookmarks: Sequence[Bookmark],  # noqa: ARG001
+    spans: Sequence[SpanView],
+    bookmarks: Sequence[Bookmark],
     settings: Settings,
-    vector_table_name: str,  # noqa: ARG001
+    vector_table_name: str,
 ) -> RunSteps:
     """`events` and `spans` with the earliest first. `scripts` has every version that the events name."""
-    memory = _Memory(scripts)
-    steps = tuple(
-        RunStep(
-            number=number,
-            node=draft.node,
-            actor=draft.events[0].actor if draft.events else AGENT,
-            began_at=draft.began,
-            ended_at=draft.ended,
-            waits=False,
-            events=tuple(event.event for event in draft.events),
-            objects=memory.take(draft.events),
-            spans=(),
-            bookmark=None,
-            writes=(),
+    memory, drafts = _Memory(scripts), _group(events)
+    _attach_spans(drafts, spans)
+    _place_bookmarks(drafts, bookmarks)
+    steps = []
+    for number, draft in enumerate(drafts, start=1):
+        draft.objects = memory.take(draft.events)
+        follower = drafts[number].node if number < len(drafts) else None
+        steps.append(
+            RunStep(
+                number=number,
+                node=draft.node,
+                actor=draft.events[0].actor if draft.events else AGENT,
+                began_at=draft.began,
+                ended_at=draft.ended,
+                waits=draft.waits,
+                events=tuple(event.event for event in draft.events),
+                objects=draft.objects,
+                spans=tuple(draft.spans),
+                bookmark=draft.bookmarks[-1] if draft.bookmarks else None,
+                writes=tuple(_writes(run_id, draft, follower, vector_table_name)),
+            )
         )
-        for number, draft in enumerate(_group(events), start=1)
-    )
-    return RunSteps(run_id=run_id, stores=store_names(settings), steps=steps)
+    return RunSteps(run_id=run_id, stores=store_names(settings), steps=tuple(steps))
 
 
 class _Draft:
@@ -154,14 +165,22 @@ class _Draft:
     def __init__(self, node: str) -> None:
         self.node = node
         self.events: list[AuditEvent] = []
+        self.spans: list[SpanView] = []
+        self.bookmarks: list[Bookmark] = []
+        self.objects: tuple[ObjectChange, ...] = ()
+        self.waits = False
 
     @property
     def began(self) -> datetime:
-        return min(event.at for event in self.events)
+        return min([*(event.at for event in self.events), *(span.started_at for span in self.spans)])
 
     @property
     def ended(self) -> datetime:
-        return max(event.at for event in self.events)
+        return max([*(event.at for event in self.events), *map(_end_of, self.spans)])
+
+
+def _end_of(span: SpanView) -> datetime:
+    return span.started_at + timedelta(milliseconds=span.duration_ms)
 
 
 def _group(events: Sequence[AuditEvent]) -> list[_Draft]:
@@ -173,6 +192,102 @@ def _group(events: Sequence[AuditEvent]) -> list[_Draft]:
             drafts.append(_Draft(node))
         drafts[-1].events.append(event)
     return drafts
+
+
+_BY_A_PART = {
+    "video.submit": "render_scene",
+    "video.poll": "render_scene",
+    "video.fetch": "render_scene",
+    "policy.evaluate": "api",  # when a person resumes a scene
+}
+"""The spans that hang from no step of the workflow, and who makes them."""
+_OUTSIDE_THE_GRAPH = frozenset({"api", "render_scene", "compensate"})
+
+
+def _attach_spans(drafts: list[_Draft], spans: Sequence[SpanView]) -> None:
+    """Node and time say where a span belongs: most events of a render are saved outside any span, so they can't."""
+    known = {span.id: span for span in spans}
+    homes: dict[str, _Draft] = {}
+    for span in spans:
+        top = span
+        while top.parent_id in known:
+            top = known[top.parent_id]
+        if top.id not in homes:
+            homes[top.id] = _home_of(top, drafts)
+        homes[top.id].spans.append(span)
+        if span is top:
+            homes[top.id].waits = top.attributes.get("studio.outcome") == "waits_for_a_person"
+
+
+def _home_of(top: SpanView, drafts: list[_Draft]) -> _Draft:
+    """The first step of its node that saved something afterwards. One that saved nothing, or not yet, stands by
+    itself, unless the step before it is of the same node."""
+    node = _BY_A_PART.get(top.name, top.name)
+    for draft in drafts:
+        if draft.node == node and draft.events and draft.events[-1].at >= top.started_at:
+            return draft
+    place = next((place for place, draft in enumerate(drafts) if draft.began > top.started_at), len(drafts))
+    if place == 0 or drafts[place - 1].node != node:
+        drafts.insert(place, _Draft(node))
+        return drafts[place]
+    return drafts[place - 1]
+
+
+def _place_bookmarks(drafts: Sequence[_Draft], bookmarks: Sequence[Bookmark]) -> None:
+    """A checkpoint is written at the end of a step, and two when the workflow starts."""
+    of_the_graph = [draft for draft in drafts if draft.node not in _OUTSIDE_THE_GRAPH]
+    for bookmark in bookmarks:
+        begun = [draft for draft in of_the_graph if draft.began <= bookmark.at] or of_the_graph[:1]
+        for draft in begun[-1:]:
+            draft.bookmarks.append(bookmark)
+
+
+def _writes(run_id: str, draft: _Draft, follower: str | None, vector_table: str) -> Iterator[StoreWrite]:
+    """What the step put where. The audit trail tells of the rows; the rest follows from what its events mean."""
+    happened = Counter(event.event for event in draft.events)
+    for (table, is_new), count in Counter((change.table, change.is_new) for change in draft.objects).items():
+        yield StoreWrite(store="database", place=table, count=count, what="new" if is_new else "changed")
+    if draft.events:
+        yield _new("database", AuditEventRow.__tablename__, len(draft.events))
+    if happened["sources_read"]:
+        pieces = [span.attributes.get("studio.evidence.pieces") for span in draft.spans]
+        yield _new("vectors", vector_table, next((count for count in pieces if isinstance(count, int) and count), None))
+    if draft.bookmarks:
+        yield _new("checkpoints", "checkpoints", len(draft.bookmarks))
+    if happened["run_created"]:
+        yield _new("files", sources_prefix(run_id), None)
+    if clips := happened["clip_stored"]:
+        yield _new("files", _folder_of(clip_key(run_id, "any")), clips)
+    if draft.node == "assemble_film" and follower == "finalize":
+        yield _new("files", _folder_of(film_key(run_id, 1)), 2)  # the film and its captions
+    decisions = sum(count for event, count in happened.items() if event.startswith("review_"))
+    if happened["run_created"] or decisions or (draft.node == "render_scene" and follower == "assemble_film"):
+        yield _new("queue", f"advance:{run_id}", 1)
+    for job_id, attempt in _ordered_renders(draft):
+        yield _new("queue", f"render:{job_id}:{attempt}", 1)
+    if draft.spans:
+        yield _new("traces", RunSpanRow.__tablename__, len(draft.spans))
+
+
+def _folder_of(key: str) -> str:
+    return key.rpartition("/")[0] + "/"
+
+
+def _new(store: _Store, place: str, count: int | None) -> StoreWrite:
+    return StoreWrite(store=store, place=place, count=count, what="new")
+
+
+def _ordered_renders(draft: _Draft) -> Iterator[tuple[str, int]]:
+    """Each job and attempt that was queued: a new job at once, a retry when its time comes."""
+    jobs = {change.key: change for change in draft.objects if change.model == RenderJob.__name__}
+    for change in jobs.values():
+        if change.is_new:
+            yield change.after["id"], 1
+    for told in (told for event in draft.events for told in event.changes):
+        kind, _, rest = told.field.partition(".")
+        scene, _, field = rest.partition(".")
+        if kind == "render_jobs" and field == "attempt" and scene in jobs:
+            yield jobs[scene].after["id"], cast(int, told.after)
 
 
 type _Name = tuple[str, str | None]

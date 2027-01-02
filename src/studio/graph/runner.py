@@ -112,6 +112,16 @@ class WorkflowRunner:
                     raise
                 log.info("run %s was stopped while it went on", run_id)
 
+    def bookmarks(self, run_id: str) -> tuple[Bookmark, ...]:
+        """Every checkpoint of a run, the earliest first."""
+        config: RunnableConfig = {"configurable": {"thread_id": run_id}}
+        found = (
+            Bookmark(at=datetime.fromisoformat(snapshot.created_at), next=next(iter(snapshot.next), None))
+            for snapshot in self._graph.get_state_history(config)
+            if snapshot.created_at is not None
+        )
+        return tuple(reversed(list(found)))
+
     def _advance(self, run_id: str) -> None:
         config: RunnableConfig = {"configurable": {"thread_id": run_id}}
         while self._can_go_on(run_id, snapshot := self._graph.get_state(config)):
