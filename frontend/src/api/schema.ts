@@ -256,8 +256,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        readonly _Store: "database" | "vectors" | "checkpoints" | "files" | "queue" | "traces";
         /** ApiError */
         readonly ApiError: {
             /** Code */
@@ -814,6 +812,8 @@ export interface components {
             /** Field */
             readonly field: string;
         };
+        /** @enum {string} */
+        readonly StoreKind: "database" | "vectors" | "checkpoints" | "files" | "queue" | "traces";
         /**
          * StoreNames
          * @description What each store is in this studio.
@@ -838,7 +838,7 @@ export interface components {
             readonly count: number | null;
             /** Place */
             readonly place: string;
-            readonly store: components["schemas"]["_Store"];
+            readonly store: components["schemas"]["StoreKind"];
             /**
              * What
              * @enum {string}
@@ -878,7 +878,6 @@ export interface components {
     headers: never;
     pathItems: never;
 }
-export type Store = components['schemas']['_Store'];
 export type ApiError = components['schemas']['ApiError'];
 export type ApprovalDecision = components['schemas']['ApprovalDecision'];
 export type ApprovalGrant = components['schemas']['ApprovalGrant'];
@@ -921,6 +920,7 @@ export type RunView = components['schemas']['RunView'];
 export type SceneSpec = components['schemas']['SceneSpec'];
 export type SpanView = components['schemas']['SpanView'];
 export type StateChange = components['schemas']['StateChange'];
+export type StoreKind = components['schemas']['StoreKind'];
 export type StoreNames = components['schemas']['StoreNames'];
 export type StoreWrite = components['schemas']['StoreWrite'];
 export type VideoModelConfig = components['schemas']['VideoModelConfig'];

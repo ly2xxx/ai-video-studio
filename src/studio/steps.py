@@ -48,7 +48,7 @@ from studio.store.tables import (
 )
 from studio.telemetry.run_spans import SpanView
 
-type _Store = Literal["database", "vectors", "checkpoints", "files", "queue", "traces"]
+type StoreKind = Literal["database", "vectors", "checkpoints", "files", "queue", "traces"]
 
 
 class ObjectChange(DomainModel):
@@ -66,7 +66,7 @@ class ObjectChange(DomainModel):
 
 
 class StoreWrite(DomainModel):
-    store: _Store
+    store: StoreKind
     place: Text
     """A table, the beginning of a file's key, or a name in the queue."""
     count: Annotated[int, Field(ge=1)] | None
@@ -273,7 +273,7 @@ def _folder_of(key: str) -> str:
     return key.rpartition("/")[0] + "/"
 
 
-def _new(store: _Store, place: str, count: int | None) -> StoreWrite:
+def _new(store: StoreKind, place: str, count: int | None) -> StoreWrite:
     return StoreWrite(store=store, place=place, count=count, what="new")
 
 
