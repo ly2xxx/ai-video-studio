@@ -715,6 +715,52 @@
           }
         }
       }
+    },
+    "/api/runs/{run_id}/steps": {
+      "get": {
+        "summary": "Show Steps",
+        "description": "What each step changed, what its trace saw and where it all went. The last second may be missing.",
+        "operationId": "show_steps_api_runs__run_id__steps_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSteps"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -974,6 +1020,35 @@
           "files"
         ],
         "title": "Body_start_run_api_runs_post"
+      },
+      "Bookmark": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "next"
+        ],
+        "title": "Bookmark",
+        "description": "One checkpoint. Besides this it holds the run's id, and nothing else."
       },
       "CharacterSpec": {
         "properties": {
@@ -1422,6 +1497,65 @@
         ],
         "title": "NextStep"
       },
+      "ObjectChange": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Model"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "table": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Table"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "key",
+          "table",
+          "is_new",
+          "before",
+          "after"
+        ],
+        "title": "ObjectChange",
+        "description": "One object before a step and after it, without what is only bookkeeping."
+      },
       "OutcomePath": {
         "type": "string",
         "enum": [
@@ -1808,6 +1942,121 @@
         ],
         "title": "RunStatus"
       },
+      "RunStep": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Number"
+          },
+          "node": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Node"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Actor"
+          },
+          "began_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Began At"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ended At"
+          },
+          "waits": {
+            "type": "boolean",
+            "title": "Waits"
+          },
+          "events": {
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectChange"
+            },
+            "type": "array",
+            "title": "Objects"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SpanView"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "bookmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bookmark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "writes": {
+            "items": {
+              "$ref": "#/components/schemas/StoreWrite"
+            },
+            "type": "array",
+            "title": "Writes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "node",
+          "actor",
+          "began_at",
+          "ended_at",
+          "waits",
+          "events",
+          "objects",
+          "spans",
+          "bookmark",
+          "writes"
+        ],
+        "title": "RunStep"
+      },
+      "RunSteps": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Run Id"
+          },
+          "stores": {
+            "$ref": "#/components/schemas/StoreNames"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RunStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "stores",
+          "steps"
+        ],
+        "title": "RunSteps"
+      },
       "RunTrace": {
         "properties": {
           "run_id": {
@@ -2035,6 +2284,93 @@
         "title": "StateChange",
         "description": "One field before and after, as JSON values."
       },
+      "StoreNames": {
+        "properties": {
+          "database": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Database"
+          },
+          "vectors": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Vectors"
+          },
+          "checkpoints": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Checkpoints"
+          },
+          "files": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Files"
+          },
+          "queue": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Queue"
+          },
+          "traces": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Traces"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "database",
+          "vectors",
+          "checkpoints",
+          "files",
+          "queue",
+          "traces"
+        ],
+        "title": "StoreNames",
+        "description": "What each store is in this studio."
+      },
+      "StoreWrite": {
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/_Store"
+          },
+          "place": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Place"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "what": {
+            "type": "string",
+            "enum": [
+              "new",
+              "changed"
+            ],
+            "title": "What"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "store",
+          "place",
+          "count",
+          "what"
+        ],
+        "title": "StoreWrite"
+      },
       "VideoModelConfig": {
         "properties": {
           "profile": {
@@ -2089,6 +2425,17 @@
         ],
         "title": "VideoModelConfig",
         "description": "The video model a run renders with. It is part of every scene's idempotency key."
+      },
+      "_Store": {
+        "type": "string",
+        "enum": [
+          "database",
+          "vectors",
+          "checkpoints",
+          "files",
+          "queue",
+          "traces"
+        ]
       }
     },
     "securitySchemes": {
