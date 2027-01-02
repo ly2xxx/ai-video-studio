@@ -13,7 +13,17 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
 from studio.artifacts import ArtifactNotFound
-from studio.domain import ALLOWED_TRANSITIONS, InvalidTransition, RunStatus, clips_that_count, storable, utc_now
+from studio.domain import (
+    ALLOWED_TRANSITIONS,
+    DomainModel,
+    InvalidTransition,
+    RunStatus,
+    Text,
+    UtcTime,
+    clips_that_count,
+    storable,
+    utc_now,
+)
 from studio.film.joiner import AssemblyFailed
 from studio.gateways.catalog import UnknownProfile
 from studio.gateways.errors import ModelError, ModelUnavailable
@@ -32,6 +42,14 @@ MODEL_PATIENCE = timedelta(minutes=30)
 """How long a run waits for a model that can't be reached or is too busy. The recovery asks again every minute."""
 
 type StudioGraph = CompiledStateGraph[StudioState, None, StudioState, StudioState]
+
+
+class Bookmark(DomainModel):
+    """One checkpoint. Besides this it holds the run's id, and nothing else."""
+
+    at: UtcTime
+    next: Text | None
+    """The step that comes next. None: there is none left."""
 
 
 class Node(Protocol):
