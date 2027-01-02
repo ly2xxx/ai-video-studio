@@ -153,6 +153,12 @@ describe("the step's sheet", () => {
     expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
   });
 
+  test("asks for the run itself when the step has changed nothing", async () => {
+    await look(1, makeSteps({ steps: [makeStep(1, "approval_gate", { waits: true })] }));
+    const command = `docker compose exec postgres psql -U studio -c "select body from runs where id = '${RUN}'"`;
+    expect(screen.getByText(command)).toBeTruthy();
+  });
+
   test("says nothing of a next step after the last checkpoint", async () => {
     const last = [{ store: "checkpoints", place: "checkpoints", count: 1, what: "new" }] as const;
     const bookmark = { at: "2026-03-01T09:00:00Z", next: null };

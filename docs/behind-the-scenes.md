@@ -31,9 +31,11 @@ Read from the code on 2027-01-02, and from real runs. Use these exactly.
 **Piece 2** (#256): the tab at `/runs/:id/behind`, `useSteps(run)`, and:
 
 - `frontend/src/lib/steps.ts`: `wordsOf(step, earlier)`, `tracksOf(run)`, `cellsAt(track, at, steps)`. `frontend/src/parts/tracks.tsx`: `Tracks({ run, at, onPick })`.
-- `frontend/src/pages/behind.tsx`: `BehindPage`, and in it `Steps({ run })`, which holds the chosen number `at` (from 1, the place in `run.steps`) and shows `Tracks` and then `<section className="step-sheet" aria-live="polite" aria-labelledby="step">` with the `h2` "6. Mara edits" (`id="step"`), what it does, and `<code>` with where its code is. Piece 3 takes this section out of the page and into `parts/step-sheet.tsx`, with the same classes, heading and order.
+- `frontend/src/pages/behind.tsx`: `BehindPage`, and in it `Steps({ run })`, which holds the chosen number `at` (from 1, the place in `run.steps`) and shows `Tracks` and then `<section className="step-sheet" aria-live="polite" aria-labelledby="step">` with the `h2` "6. Mara edits" (`id="step"`), what it does, and `<code>` with where its code is. Piece 3 has taken this section into `parts/step-sheet.tsx`.
 - `frontend/src/styles.css`: the block "Behind the scenes", with `.step-sheet`, just before the last `@media (width < 30rem)`. `frontend/tests/behind.test.tsx` fails when that block has a colour that is no variable, a `box-shadow` or a `font-family`.
 - `frontend/tests/fake-studio.ts`: `makeSteps(more?)`, six steps with everything that the sheet shows, `makeStep(number, node, more?)`, `makeChange(model, key, table, after, before?, is_new?)`, `makeSpan(id, name, second, ms, more?)`. In step 6 Mara edits: `FilmRun` from `awaiting_approval` to `drafting`, a new `ScriptReview 1`, and `FilmScript 2`, whose `scenes[1].prompt` differs; two spans of `approval_gate` with a wait of ten seconds between them.
+
+**Piece 3** (#261): `StepSheet({ run, at })` in `frontend/src/parts/step-sheet.tsx`, under the timeline, and `stateAt`, `nameOf` and `changedFields` in `frontend/src/lib/state.ts`. Nothing is left to build.
 
 ## Piece 1: The steps of a run
 
