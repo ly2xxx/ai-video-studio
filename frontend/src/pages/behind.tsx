@@ -2,8 +2,8 @@ import { useSearchParams } from "react-router-dom";
 
 import { useSteps } from "../api/queries";
 import type { RunSteps } from "../api/schema";
-import { wordsOf } from "../lib/steps";
 import { Problem } from "../parts/problem";
+import { StepSheet } from "../parts/step-sheet";
 import { Tracks } from "../parts/tracks";
 import { useRunContext } from "./run";
 
@@ -35,21 +35,15 @@ function Steps({ run }: { readonly run: RunSteps }) {
   // Without a number, or with a wrong one, it is the newest, which follows a run that goes on.
   const index = steps.findIndex(({ number }) => String(number) === address.get("step"));
   const at = index < 0 ? steps.length : index + 1;
-  const step = steps[at - 1];
-  if (!step) return <p className="empty">No step has begun yet.</p>;
-  const words = wordsOf(step, steps.slice(0, at - 1));
+  if (steps.length === 0) return <p className="empty">No step has begun yet.</p>;
   return (
     <>
       <Tracks run={run} at={at} onPick={(number) => setAddress({ step: String(number) }, { replace: true })} />
-      <section className="step-sheet" aria-live="polite" aria-labelledby="step">
-        <h2 id="step">
-          {at}. {words.title}
-        </h2>
-        <p>{words.does}</p>
-        <p className="hint">
-          <code>{words.code}</code> in {words.file}
-        </p>
-      </section>
+      <StepSheet run={run} at={at} />
+      <p className="hint">
+        The checkpoint holds only the run's id, for everything else is in the database. The trace's id is the run's, so
+        either finds the other.
+      </p>
     </>
   );
 }
