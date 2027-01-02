@@ -18,10 +18,19 @@ from studio.gateways.catalog import EmbeddingProfile
 SETUP_LOCK = 7_301_845_120  # any number that no other code locks
 
 
+def vector_table(profile: EmbeddingProfile) -> str:
+    """The table in Postgres. The library puts `data_` before the name that it is given."""
+    return f"data_{_table_name(profile)}"
+
+
+def _table_name(profile: EmbeddingProfile) -> str:
+    return f"evidence_{profile.id.replace('-', '_')}_{profile.dimensions}"
+
+
 class PostgresVectors(PGVectorStore):
     def __init__(self, engine: Engine, schema: str, profile: EmbeddingProfile) -> None:
         super().__init__(
-            table_name=f"evidence_{profile.id.replace('-', '_')}_{profile.dimensions}",
+            table_name=_table_name(profile),
             schema_name=schema,
             embed_dim=profile.dimensions,
             use_jsonb=True,
