@@ -55,3 +55,18 @@ Deviations from the plan:
 - `container.traces.trace(run_id).spans` reads the spans. There is no `list`.
 - Versions of a script are saved in order, since the store refuses others, so the test does not save 2 before 1.
 - A test with Postgres also checks that `vector_table` names the table that is really made.
+
+## Phase 4: Scenario coverage and regression
+
+Status: done. Files: `tests/api/test_steps.py`.
+
+The steps are read over the API after an approval, an edit, a retry, a scene that a person resumes, a wait and a cancellation. Each test looks at what the audit trail, the trace and the checkpoints tell together.
+
+- `python -m pytest tests/api/test_steps.py -v -k "approve or edit or retry or waiting or cancelled"`: 5 passed
+- `python -m pytest -q && npm test`: passed
+
+Deviations from the plan:
+
+- A waiting run's gate has no events at all, so the test says just that.
+- One scenario more, a scene that a person resumes: its `policy.evaluate` span belongs to `api`, which no other scenario shows.
+- `tests/api/test_access.py` expected exactly 12 routes and is no target of this plan. It now compares the described routes with the served ones, changed on `main` in #248 and merged into this branch.
