@@ -5,14 +5,14 @@ Design: [`docs/behind-the-scenes.md`](../../docs/behind-the-scenes.md) · Base b
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | 1: The steps of a run | `020-behind-the-scenes-piece-1-the` | #244 | #250 | merged |
-| 2: The timeline | | | | planned |
+| 2: The timeline | `021-behind-the-scenes-piece-2-the` | #252 | #256 | merged |
 | 3: The step's sheet | | | | planned |
 
 Status is one of: `planned`, `building` (the run has started), `in review` (the pipeline's pull request is open), `merged`.
 
 ## Next
 
-Start piece 2.
+Start piece 3.
 
 ## Decisions
 
@@ -27,3 +27,6 @@ Start piece 2.
 - Piece 1's route broke a test outside its plan that counted the routes. It compares them now (#248).
 - CI doesn't start by itself on the pipeline's own pull request: GitHub waits for somebody to approve it. Piece 1 was merged because CI had passed on the very same files in its last phase (#249).
 - The name `_Store` in the contract is `StoreKind` since the record of piece 1.
+- Piece 2 was merged like piece 1: CI had passed on the same files in #255.
+- Piece 2's plan differed from its spec or from the API in some details, and the build followed the spec: only what begins in the chosen step is "written in this step", an approval without a question is known by its event, spans are in the store `traces`. Its build log has them all.
+- The look of the timeline was checked in a browser at 1280 and 390 px with a studio on SQLite. No test can do that, and nobody has seen it with Postgres, S3 and Redis yet.
