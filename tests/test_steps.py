@@ -7,10 +7,12 @@ from typing import Any
 import pytest
 
 from studio.domain import AuditEvent, DomainModel, StateChange
+from studio.graph.runner import Bookmark
 from studio.settings import Settings
 from studio.steps import ObjectChange, RunStep, StoreNames, build_run_steps, store_names
 from studio.store.changes import state_changes
 from studio.store.tables import EvidenceRow, RenderJobRow, RunRow, ScriptRow
+from studio.telemetry.run_spans import SpanView
 from tests.builders import (
     NOW,
     RUN_ID,
@@ -175,6 +177,168 @@ def test_objects_fold_by_the_version_or_scene_that_they_are_about() -> None:
     assert submitted.after == planned.after | {"status": "x"}
     assert (resumed.is_new, resumed.before, resumed.after["id"]) == (True, None, "job-2")
     assert names(steps[6].objects) == [("RenderJob", "s01"), ("CompensationTask", "task-1")]
+
+
+# Spans
+
+
+def span(name: str, second: float, seconds: float = 0.1, parent: str | None = None, **attributes: Any) -> SpanView:
+    return SpanView(
+        id=f"{name}-{second}",
+        parent_id=parent,
+        name=name,
+        started_at=at(second),
+        duration_ms=seconds * 1000,
+        status="ok",
+        attributes=attributes,
+    )
+
+
+def test_attaches_spans_with_their_children_and_maps_video() -> None:
+    trail = Trail()
+    trail.add("ingest_sources", "sources_read", second=10)
+    trail.add("render_scene", "render_submitted", second=20)
+    trail.add("assemble_film", "assembling_started", second=30)
+    top, below = span("video.submit", 19, 2), span("video.poll", 19.5, parent="video.submit-19")
+    deeper = span("anything", 19.6, parent=below.id)
+    read, film = span("ingest_sources", 9), span("assemble_film", 29.5, 5)
+    steps = steps_of(trail, spans=[read, top, below, deeper, film])
+    assert [step.spans for step in steps] == [(read,), (top, below, deeper), (film,)]
+    assert (steps[1].began_at, steps[1].ended_at) == (at(19), at(21))
+    assert steps[2].ended_at == at(34.5)
+
+
+def test_spans_go_to_the_step_that_follows_them_when_a_node_runs_twice() -> None:
+    trail = Trail()
+    for second, node in ((1, "evaluate_policy"), (5, "approval_gate"), (6, "evaluate_policy"), (9, "approval_gate")):
+        trail.add(node, "something", second=second)
+    spans = [span("evaluate_policy", 0.9), span("approval_gate", 2), span("evaluate_policy", 5.9)]
+    assert [step.spans for step in steps_of(trail, spans=spans)] == [(spans[0],), (spans[1],), (spans[2],), ()]
+
+
+def test_spans_of_the_api_belong_to_the_person_who_resumes() -> None:
+    trail = created()
+    trail.add("render_scene", "human_takeover", actor="worker", second=5)
+    trail.add("api", "scene_resumed", actor="mara", second=9)
+    judged = span("policy.evaluate", 8.9)
+    assert [step.spans for step in steps_of(trail, spans=[judged])] == [(), (), (judged,)]
+
+
+def test_spans_without_step_become_their_own_step() -> None:
+    trail = Trail()
+    trail.add("ingest_sources", "sources_read", second=10)
+    trail.add("assemble_film", "assembling_started", second=20)
+    orphan = span("orphan", 10.5)
+    steps = steps_of(trail, spans=[orphan])
+    assert [step.node for step in steps] == ["ingest_sources", "orphan", "assemble_film"]
+    alone = steps[1]
+    assert (alone.events, alone.objects, alone.spans, alone.actor) == ((), (), (orphan,), "agent")
+    assert (alone.began_at, alone.ended_at) == (at(10.5), at(10.6))
+
+
+def test_spans_that_have_saved_nothing_yet_stay_with_the_step_before_them() -> None:
+    trail = Trail()
+    trail.add("render_scene", "render_ordered", second=10)
+    sent = span("video.submit", 10.1)
+    assert [step.spans for step in steps_of(trail, spans=[sent])] == [(sent,)]
+
+
+def test_waits_uses_last_top_span() -> None:
+    waits: dict[str, Any] = {"studio.outcome": "waits_for_a_person"}
+    asks = span("approval_gate", 2, **waits)
+    acts = span("approval_gate", 8.9)
+    trail = Trail()
+    trail.add("evaluate_policy", "approval_requested", second=1)
+    evaluated, gate = steps_of(trail, spans=[asks])
+    assert (evaluated.waits, gate.waits, gate.node) == (False, True, "approval_gate")
+    trail.add("approval_gate", "script_approved", second=9)
+    evaluated, gate = steps_of(trail, spans=[asks, acts])
+    assert (gate.waits, gate.spans) == (False, (asks, acts))
+
+
+# Bookmarks
+
+
+def test_bookmarks_go_to_last_begun_step() -> None:
+    trail = Trail()
+    trail.add("api", "run_created", second=1)
+    for second, node in (
+        (10, "ingest_sources"),
+        (20, "dispatch_scene_renders"),
+        (21, "render_scene"),
+        (30, "finalize"),
+    ):
+        trail.add(node, "something", second=second)
+    marks = [
+        Bookmark(at=at(second), next=following)
+        for second, following in ((9, "ingest_sources"), (10.5, "a"), (21.5, "b"), (30.1, "c"), (30.5, None))
+    ]
+    steps = steps_of(trail, bookmarks=marks)
+    assert [step.bookmark for step in steps] == [None, marks[1], marks[2], None, marks[4]]
+    counts = [[write.count for write in step.writes if write.store == "checkpoints"] for step in steps]
+    assert counts == [[], [2], [1], [], [2]]
+    assert all(step.bookmark is None for step in steps_of(trail))
+
+
+def test_bookmarks_without_any_step_are_left_out() -> None:
+    assert steps_of(Trail(), bookmarks=[Bookmark(at=NOW, next=None)]) == ()
+
+
+# Writes
+
+
+def test_writes_include_database_vectors_files_queue_and_traces() -> None:
+    def put(step: RunStep) -> list[tuple[str, str, int | None, str]]:
+        return [(write.store, write.place, write.count, write.what) for write in step.writes]
+
+    trail = created()
+    trail.add("ingest_sources", "drafting_started", StateChange(field="status", before="created", after="drafting"))
+    trail.add("ingest_sources", "sources_read")
+    trail.add("api", "review_edit", actor="mara")
+    trail.add("dispatch_scene_renders", "renders_planned", whole("render_jobs.s01", make_job()))
+    attempt = StateChange(field="render_jobs.s01.attempt", before=1, after=2)
+    trail.add("render_scene", "retry_with_same_idempotency_key", attempt, actor="worker")
+    trail.add("render_scene", "clip_stored", actor="worker")
+    trail.add("assemble_film", "assembling_started")
+    trail.add("finalize", "film_completed")
+    read = span("ingest_sources", 1.9)
+    pieces = span("evidence.ingest", 1.95, parent=read.id, **{"studio.evidence.pieces": 7})
+    steps = steps_of(trail, spans=[read, pieces])
+    assert [put(step) for step in steps] == [
+        [
+            ("database", "runs", 1, "new"),
+            ("database", "audit_events", 1, "new"),
+            ("files", f"runs/{RUN_ID}/sources/", None, "new"),
+            ("queue", f"advance:{RUN_ID}", 1, "new"),
+        ],
+        [
+            ("database", "runs", 1, "changed"),
+            ("database", "audit_events", 2, "new"),
+            ("vectors", "data_evidence_test", 7, "new"),
+            ("traces", "run_spans", 2, "new"),
+        ],
+        [("database", "audit_events", 1, "new"), ("queue", f"advance:{RUN_ID}", 1, "new")],
+        [
+            ("database", "render_jobs", 1, "new"),
+            ("database", "audit_events", 1, "new"),
+            ("queue", "render:job-1:1", 1, "new"),
+        ],
+        [
+            ("database", "render_jobs", 1, "changed"),
+            ("database", "audit_events", 2, "new"),
+            ("files", f"runs/{RUN_ID}/clips/", 1, "new"),
+            ("queue", f"advance:{RUN_ID}", 1, "new"),
+            ("queue", "render:job-1:2", 1, "new"),
+        ],
+        [("database", "audit_events", 1, "new"), ("files", f"runs/{RUN_ID}/film/", 2, "new")],
+        [("database", "audit_events", 1, "new")],
+    ]
+
+
+def test_writes_of_a_film_that_was_not_joined_name_no_film() -> None:
+    trail = Trail()
+    trail.add("assemble_film", "run_failed")
+    assert {write.store for write in steps_of(trail)[0].writes} == {"database"}
 
 
 # Where it is
