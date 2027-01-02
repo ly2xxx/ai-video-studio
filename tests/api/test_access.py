@@ -4,7 +4,9 @@ import re
 from collections.abc import Iterator
 
 import pytest
+from fastapi.routing import APIRoute
 
+from studio.api.app import _studio_routes
 from tests.api.conftest import Desk, OpenStudio
 from tests.api.test_runs import refusal
 
@@ -13,12 +15,15 @@ TOKEN = "secret"  # noqa: S105
 
 @pytest.mark.parametrize("header", [None, "Bearer wrong", "Bearer ", "Basic c2VjcmV0", "secret"])
 def test_every_route_of_the_studio_asks_for_the_token(open_studio: OpenStudio, header: str | None) -> None:
-    client = open_studio(api_token=TOKEN).client
+    desk = open_studio(api_token=TOKEN)
+    client = desk.client
+    served = [route for route in _studio_routes(desk.container).routes if isinstance(route, APIRoute)]
     routes = [
         (path, method) for path, methods in client.get("/openapi.json").json()["paths"].items() for method in methods
     ]
     studio = [(path, method) for path, method in routes if path.startswith("/api")]
-    assert len(studio) == 12
+    assert studio
+    assert set(studio) == {(route.path, method.lower()) for route in served for method in route.methods or ()}
     for path, method in studio:
         answer = client.request(
             method, re.sub(r"{\w+}", "1", path), headers={"Authorization": header} if header else {}
