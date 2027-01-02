@@ -19,6 +19,9 @@ docker compose up --build --wait
 Open <http://localhost:8090>, add a text file or a PDF, and ask for a film. Then try one that fails: put `[busy]`, `[lost]` or
 `[blocked]` into a scene's prompt while you review the script, and watch what the studio does.
 
+Each film has a tab "Behind the scenes". Pick a step there, and it shows what the Pydantic objects were before and after it, which
+spans the trace has of it, and the table, file or queue that each of them went to.
+
 | To do this | Run |
 | :-- | :-- |
 | Make one film from the command line and check that it is one | `make smoke` |

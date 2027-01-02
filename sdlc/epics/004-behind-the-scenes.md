@@ -1,18 +1,20 @@
 # Behind the scenes: status
 
-Design: [`docs/behind-the-scenes.md`](../../docs/behind-the-scenes.md) · Base branch: `main` · State: in progress
+Design: [`docs/behind-the-scenes.md`](../../docs/behind-the-scenes.md) · Base branch: `main` · State: complete
 
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | 1: The steps of a run | `020-behind-the-scenes-piece-1-the` | #244 | #250 | merged |
 | 2: The timeline | `021-behind-the-scenes-piece-2-the` | #252 | #256 | merged |
-| 3: The step's sheet | | | | planned |
+| 3: The step's sheet | `022-behind-the-scenes-piece-3-the` | #258 | #261 | merged |
 
 Status is one of: `planned`, `building` (the run has started), `in review` (the pipeline's pull request is open), `merged`.
 
 ## Next
 
-Start piece 3.
+Nothing is left to build. What only the owner can do:
+
+- **A look at the tab with the whole studio** (`docker compose up --build --wait`). It was seen in a browser with SQLite and everything else in memory. With Postgres, S3 and Redis the names of the stores change, and "Look for yourself" appears with a `psql` command that nobody has run yet.
 
 ## Decisions
 
@@ -30,3 +32,6 @@ Start piece 3.
 - Piece 2 was merged like piece 1: CI had passed on the same files in #255.
 - Piece 2's plan differed from its spec or from the API in some details, and the build followed the spec: only what begins in the chosen step is "written in this step", an approval without a question is known by its event, spans are in the store `traces`. Its build log has them all.
 - The look of the timeline was checked in a browser at 1280 and 390 px with a studio on SQLite. No test can do that, and nobody has seen it with Postgres, S3 and Redis yet.
+- Piece 3 was merged like the others: CI had passed on the same files in #260.
+- The pipeline's review of piece 3 had six concerns. One led to a test (the command for a step that changed nothing). The others don't apply: the API always sends every field of an object, so none can vanish from a card; steps are numbered from 1 without a gap; only `FilmRun` has no key. A long value that changed is shown whole on purpose, because the change is what one came for.
+- The `psql` command is for Docker Compose. On Kubernetes the same question goes through `kubectl exec`, when the database is in the cluster.
