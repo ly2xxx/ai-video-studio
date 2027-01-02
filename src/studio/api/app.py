@@ -16,6 +16,8 @@ from studio.container import Container
 from studio.domain import FilmRun, FilmScript, ReviewCommand, ScriptVersion, Text, newest_jobs, next_step, utc_now
 from studio.gateways.catalog import ModelChoices
 from studio.graph.service import NewRun, SceneChange
+from studio.rag.stores import vector_table
+from studio.steps import RunSteps, build_run_steps
 from studio.telemetry.run_spans import RunTrace
 
 LINK_LASTS = timedelta(hours=1)
@@ -137,6 +139,20 @@ def _studio_routes(container: Container) -> APIRouter:
         """What the agent did so far. The last second may be missing."""
         store.get_run(run_id)
         return container.traces.trace(run_id)
+
+    @router.get("/runs/{run_id}/steps")
+    def show_steps(run_id: Text) -> RunSteps:
+        """What each step changed, what its trace saw and where it all went. The last second may be missing."""
+        store.get_run(run_id)
+        return build_run_steps(
+            run_id,
+            events=store.list_events(run_id),
+            scripts=store.list_scripts(run_id),  # after the events, so that no version is missing
+            spans=container.traces.trace(run_id).spans,
+            bookmarks=container.runner.bookmarks(run_id),
+            settings=container.settings,
+            vector_table_name=vector_table(catalog.embedding_profile(container.settings.embedding_profile)),
+        )
 
     return router
 

@@ -178,6 +178,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/runs/{run_id}/steps": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Show Steps
+         * @description What each step changed, what its trace saw and where it all went. The last second may be missing.
+         */
+        readonly get: operations["show_steps_api_runs__run_id__steps_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/runs/{run_id}/trace": {
         readonly parameters: {
             readonly query?: never;
@@ -236,6 +256,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        readonly _Store: "database" | "vectors" | "checkpoints" | "files" | "queue" | "traces";
         /** ApiError */
         readonly ApiError: {
             /** Code */
@@ -328,6 +350,19 @@ export interface components {
             readonly script_profile: string;
             /** Video Profile */
             readonly video_profile: string;
+        };
+        /**
+         * Bookmark
+         * @description One checkpoint. Besides this it holds the run's id, and nothing else.
+         */
+        readonly Bookmark: {
+            /**
+             * At
+             * Format: date-time
+             */
+            readonly at: string;
+            /** Next */
+            readonly next: string | null;
         };
         /** CharacterSpec */
         readonly CharacterSpec: {
@@ -493,6 +528,28 @@ export interface components {
             readonly provider_called: boolean;
         };
         /**
+         * ObjectChange
+         * @description One object before a step and after it, without what is only bookkeeping.
+         */
+        readonly ObjectChange: {
+            /** After */
+            readonly after: {
+                readonly [key: string]: unknown;
+            };
+            /** Before */
+            readonly before: {
+                readonly [key: string]: unknown;
+            } | null;
+            /** Is New */
+            readonly is_new: boolean;
+            /** Key */
+            readonly key: string | null;
+            /** Model */
+            readonly model: string;
+            /** Table */
+            readonly table: string;
+        };
+        /**
          * OutcomePath
          * @description The four ways a run can go once a decision or an error has been met.
          * @enum {string}
@@ -647,6 +704,44 @@ export interface components {
          * @enum {string}
          */
         readonly RunStatus: "created" | "drafting" | "awaiting_approval" | "rendering" | "human_takeover" | "assembling" | "completed" | "stopped_without_render" | "cancelled" | "failed";
+        /** RunStep */
+        readonly RunStep: {
+            /** Actor */
+            readonly actor: string;
+            /**
+             * Began At
+             * Format: date-time
+             */
+            readonly began_at: string;
+            readonly bookmark: components["schemas"]["Bookmark"] | null;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            readonly ended_at: string;
+            /** Events */
+            readonly events: readonly string[];
+            /** Node */
+            readonly node: string;
+            /** Number */
+            readonly number: number;
+            /** Objects */
+            readonly objects: readonly components["schemas"]["ObjectChange"][];
+            /** Spans */
+            readonly spans: readonly components["schemas"]["SpanView"][];
+            /** Waits */
+            readonly waits: boolean;
+            /** Writes */
+            readonly writes: readonly components["schemas"]["StoreWrite"][];
+        };
+        /** RunSteps */
+        readonly RunSteps: {
+            /** Run Id */
+            readonly run_id: string;
+            /** Steps */
+            readonly steps: readonly components["schemas"]["RunStep"][];
+            readonly stores: components["schemas"]["StoreNames"];
+        };
         /** RunTrace */
         readonly RunTrace: {
             /** Run Id */
@@ -720,6 +815,37 @@ export interface components {
             readonly field: string;
         };
         /**
+         * StoreNames
+         * @description What each store is in this studio.
+         */
+        readonly StoreNames: {
+            /** Checkpoints */
+            readonly checkpoints: string;
+            /** Database */
+            readonly database: string;
+            /** Files */
+            readonly files: string;
+            /** Queue */
+            readonly queue: string;
+            /** Traces */
+            readonly traces: string;
+            /** Vectors */
+            readonly vectors: string;
+        };
+        /** StoreWrite */
+        readonly StoreWrite: {
+            /** Count */
+            readonly count: number | null;
+            /** Place */
+            readonly place: string;
+            readonly store: components["schemas"]["_Store"];
+            /**
+             * What
+             * @enum {string}
+             */
+            readonly what: "new" | "changed";
+        };
+        /**
          * VideoModelConfig
          * @description The video model a run renders with. It is part of every scene's idempotency key.
          */
@@ -752,6 +878,7 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type Store = components['schemas']['_Store'];
 export type ApiError = components['schemas']['ApiError'];
 export type ApprovalDecision = components['schemas']['ApprovalDecision'];
 export type ApprovalGrant = components['schemas']['ApprovalGrant'];
@@ -759,6 +886,7 @@ export type ApproveScript = components['schemas']['ApproveScript'];
 export type AuditEvent = components['schemas']['AuditEvent'];
 export type AuditTrail = components['schemas']['AuditTrail'];
 export type BodyStartRunApiRunsPost = components['schemas']['Body_start_run_api_runs_post'];
+export type Bookmark = components['schemas']['Bookmark'];
 export type CharacterSpec = components['schemas']['CharacterSpec'];
 export type EditScript = components['schemas']['EditScript'];
 export type EvidenceRef = components['schemas']['EvidenceRef'];
@@ -773,6 +901,7 @@ export type ModelChoices = components['schemas']['ModelChoices'];
 export type ModelUsage = components['schemas']['ModelUsage'];
 export type NextAction = components['schemas']['NextAction'];
 export type NextStep = components['schemas']['NextStep'];
+export type ObjectChange = components['schemas']['ObjectChange'];
 export type OutcomePath = components['schemas']['OutcomePath'];
 export type PolicyDecision = components['schemas']['PolicyDecision'];
 export type PolicyViolation = components['schemas']['PolicyViolation'];
@@ -785,11 +914,15 @@ export type RetryState = components['schemas']['RetryState'];
 export type ReviseScript = components['schemas']['ReviseScript'];
 export type RunPage = components['schemas']['RunPage'];
 export type RunStatus = components['schemas']['RunStatus'];
+export type RunStep = components['schemas']['RunStep'];
+export type RunSteps = components['schemas']['RunSteps'];
 export type RunTrace = components['schemas']['RunTrace'];
 export type RunView = components['schemas']['RunView'];
 export type SceneSpec = components['schemas']['SceneSpec'];
 export type SpanView = components['schemas']['SpanView'];
 export type StateChange = components['schemas']['StateChange'];
+export type StoreNames = components['schemas']['StoreNames'];
+export type StoreWrite = components['schemas']['StoreWrite'];
 export type VideoModelConfig = components['schemas']['VideoModelConfig'];
 export type $defs = Record<string, never>;
 export interface operations {
@@ -1144,6 +1277,37 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["FilmScript"];
+                };
+            };
+            /** @description Default Response */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    readonly show_steps_api_runs__run_id__steps_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly run_id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["RunSteps"];
                 };
             };
             /** @description Default Response */

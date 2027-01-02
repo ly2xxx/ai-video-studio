@@ -37,3 +37,21 @@ Deviations from the plan, where it contradicts the design or the code:
 - A step begins and ends with its spans as well as its events: the gate's wait for a person is in the span.
 - `film/` stands at `assemble_film`, which writes the film, and only when `finalize` follows.
 - The bookmark steps are the workflow's own: `api`, `render_scene` and `compensate` have no checkpoints.
+
+## Phase 3: API endpoint, read helpers, and contracts
+
+Status: done. Files: `src/studio/api/app.py`, `src/studio/store/run_store.py`, `src/studio/rag/stores.py`, `contracts/openapi.json`, `frontend/src/api/schema.ts`, `tests/api/test_steps.py`, `tests/store/test_steps_store.py`.
+
+`GET /api/runs/{run_id}/steps` answers with `RunSteps`, for whoever may read the run. `RunStore.list_scripts` and `vector_table` are the two readers it lacked.
+
+- `python -m pytest tests/api/test_steps.py -v -k "returns_run_steps or missing_run or vectors"`: 3 passed
+- `python -m pytest tests/store/test_steps_store.py -v -k list_scripts`: passed (the Postgres half is skipped without a Postgres; CI has one)
+- `python -m studio.api.contract && npm run types`, twice: the same bytes
+- `ruff check .`, `ruff format --check .`, `mypy`: clean
+
+Deviations from the plan:
+
+- The routes are in `src/studio/api/app.py`; there is no `runs.py`. A missing run becomes a 404 in `errors.py`, so the handler raises nothing itself.
+- `container.traces.trace(run_id).spans` reads the spans. There is no `list`.
+- Versions of a script are saved in order, since the store refuses others, so the test does not save 2 before 1.
+- A test with Postgres also checks that `vector_table` names the table that is really made.

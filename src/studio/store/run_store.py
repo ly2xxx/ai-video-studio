@@ -183,6 +183,12 @@ class RunStore:
             query = query.where(ScriptRow.version == version)
         return self._read_one(query, FilmScript, f"script {version or ''} of run {run_id}")
 
+    def list_scripts(self, run_id: str) -> tuple[FilmScript, ...]:
+        """Every version, the oldest first."""
+        return self._read(
+            select(ScriptRow.body).where(ScriptRow.run_id == run_id).order_by(ScriptRow.version), FilmScript
+        )
+
     def record_policy(self, run_id: str, script_version: int, decision: PolicyDecision, step: Step) -> None:
         with self._locked(run_id) as (session, _):
             session.add(PolicyDecisionRow(run_id=run_id, script_version=script_version, body=_body(decision)))
