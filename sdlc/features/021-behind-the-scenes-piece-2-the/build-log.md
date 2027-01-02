@@ -37,3 +37,21 @@ Deviations from the plan:
 - The legend also has "still true from before" and "a person decides", the other two things that a colour means here.
 - Back and Next stand in the first cell of the head, where they stay while the strip scrolls.
 - vitest gives an empty text for an imported style sheet, and the project has no types of Node, so the test of the styles declares the one function that it needs.
+
+## Phase 3: The behind page, tab, and route
+
+Status: done. Files: `frontend/src/api/queries.ts`, `frontend/src/pages/behind.tsx`, `frontend/src/app.tsx`, `frontend/src/pages/run.tsx`, `frontend/tests/behind.test.tsx`.
+
+The tab "Behind the scenes" shows the timeline of a run at `/runs/:id/behind`, and under it what the chosen step does and where its code is. The step is in the address, and without one the page follows the newest.
+
+- `npm exec --workspace frontend -- vitest run tests/behind.test.tsx`: 19 passed
+- `npm run typecheck --workspace frontend` and `npm run lint --workspace frontend`: clean
+- `python -m pytest -q && npm test`, with the earlier phases' Verify blocks (`--full`): passed
+- Looked at in Chromium with two runs of a studio on SQLite, one finished and one that waits, at 1280 and 390 px: only the timeline scrolls sideways, no word is cut off, no error in the console.
+
+Deviations from the plan:
+
+- The heading is "What each step left behind" and an `h2`, because the film's title is the page's `h1`.
+- The tab is a `NavLink`, like the two beside it, which sets `aria-current` itself, and the scenes' strip is left out by `useMatch`, as the page does already for its playhead. No `data-testid`.
+- While the steps are read again, and when that fails, what is known stays on the page under the error, as in the other pages.
+- The sheet has no `aria-atomic`: its heading and sentences change together.
