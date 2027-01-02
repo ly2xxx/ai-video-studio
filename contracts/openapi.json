@@ -2284,6 +2284,17 @@
         "title": "StateChange",
         "description": "One field before and after, as JSON values."
       },
+      "StoreKind": {
+        "type": "string",
+        "enum": [
+          "database",
+          "vectors",
+          "checkpoints",
+          "files",
+          "queue",
+          "traces"
+        ]
+      },
       "StoreNames": {
         "properties": {
           "database": {
@@ -2333,7 +2344,7 @@
       "StoreWrite": {
         "properties": {
           "store": {
-            "$ref": "#/components/schemas/_Store"
+            "$ref": "#/components/schemas/StoreKind"
           },
           "place": {
             "type": "string",
@@ -2425,17 +2436,6 @@
         ],
         "title": "VideoModelConfig",
         "description": "The video model a run renders with. It is part of every scene's idempotency key."
-      },
-      "_Store": {
-        "type": "string",
-        "enum": [
-          "database",
-          "vectors",
-          "checkpoints",
-          "files",
-          "queue",
-          "traces"
-        ]
       }
     },
     "securitySchemes": {
