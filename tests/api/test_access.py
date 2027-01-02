@@ -23,7 +23,7 @@ def test_every_route_of_the_studio_asks_for_the_token(open_studio: OpenStudio, h
     ]
     studio = [(path, method) for path, method in routes if path.startswith("/api")]
     assert studio
-    assert set(studio) == {(route.path, method.lower()) for route in served for method in route.methods}
+    assert set(studio) == {(route.path, method.lower()) for route in served for method in route.methods or ()}
     for path, method in studio:
         answer = client.request(
             method, re.sub(r"{\w+}", "1", path), headers={"Authorization": header} if header else {}
