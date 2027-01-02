@@ -21,6 +21,7 @@ import type {
   ResumeScene,
   ReviseScript,
   RunPage,
+  RunSteps,
   RunTrace,
   RunView,
 } from "./schema";
@@ -101,6 +102,15 @@ export function useTrace(run: FilmRun, open: boolean) {
     queryKey: ["trace", run.id, run.updated_at],
     queryFn: ({ signal }) => read<RunTrace>(`/runs/${encodeURIComponent(run.id)}/trace`, signal),
     enabled: open,
+    placeholderData: keepPreviousData,
+    refetchInterval: ({ state }) => unlessRefused(state.error, needsWatching(run.status) ? 2000 : false),
+  });
+}
+
+export function useSteps(run: FilmRun) {
+  return useQuery({
+    queryKey: ["steps", run.id, run.updated_at],
+    queryFn: ({ signal }) => read<RunSteps>(`/runs/${encodeURIComponent(run.id)}/steps`, signal),
     placeholderData: keepPreviousData,
     refetchInterval: ({ state }) => unlessRefused(state.error, needsWatching(run.status) ? 2000 : false),
   });

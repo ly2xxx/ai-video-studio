@@ -31,6 +31,7 @@ function Run({ id }: { readonly id: string }) {
   const [playhead, setPlayhead] = useState<number | null>(null);
   const player = useRef<HTMLVideoElement>(null);
   const onFilmPage = useMatch("/runs/:id") !== null;
+  const behind = useMatch("/runs/:id/behind") !== null;
   const run = useRun(id, decided);
 
   if (run.isPending) {
@@ -84,12 +85,13 @@ function Run({ id }: { readonly id: string }) {
       </header>
       {run.isError && <Problem error={run.error} what="What you see may be out of date" />}
       <NextStep view={view} decided={decided} />
-      {scenes.length > 0 && <Cut scenes={scenes} playhead={onFilmPage ? playhead : null} onPick={show} />}
+      {scenes.length > 0 && !behind && <Cut scenes={scenes} playhead={onFilmPage ? playhead : null} onPick={show} />}
       <nav className="tabs" aria-label="This film">
         <NavLink to={`/runs/${id}/script`}>Script</NavLink>
         <NavLink to={`/runs/${id}`} end>
           Film
         </NavLink>
+        <NavLink to={`/runs/${id}/behind`}>Behind the scenes</NavLink>
       </nav>
       <Outlet context={context} />
     </div>
