@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 
+import { BehindPage } from "./pages/behind";
 import { FilmPage } from "./pages/film";
 import { Broken, NotFound } from "./pages/not-found";
 import { RunPage } from "./pages/run";
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <FilmPage /> },
           { path: "script", element: <ScriptPage /> },
+          { path: "behind", element: <BehindPage /> },
         ],
       },
       { path: "*", element: <NotFound /> },
